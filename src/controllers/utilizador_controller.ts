@@ -4,6 +4,7 @@ export const getUsers = async (req: Request, res: Response) => {
     const users = await userService.findAllUsers();
     res.json(users);
 };
+
 export const createUserController = async (req: Request, res: Response) => {
     try {
         const { fullName, email, password, avatar } = req.body;
