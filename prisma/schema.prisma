@@ -25,6 +25,6 @@ model Comunidade {
   id Int @id @default(autoincrement())
   nome String
   descricao String
-  data_criacao DateTime
+  data_criacao DateTime @default(now()) 
   regras String
 }
