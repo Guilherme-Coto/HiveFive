@@ -17,7 +17,6 @@ model Utilizador {
   email String @unique
   password String
   avatar String
-
 }
 
 model Comunidade {
@@ -26,4 +25,30 @@ model Comunidade {
   descricao String
   regras String
   data_criacao DateTime @default(now())
+  topicoId Int //Chave estrangeira para a tabela dos topicos
+  topico Topico @relation(fields: [topicoId], references: [id])
+  subComunidades SubComunidade[] //Relação inversa
+  eventos Evento[] //Relação inversa
+}
+
+model SubComunidade {
+  id Int @id @default(autoincrement())
+  comunidadePaiId Int //Chave estrangeira para a tabela das comunidades
+  comunidadePai Comunidade @relation(fields: [comunidadePaiId], references: [id])
+}
+
+model Topico {
+  id Int @id @default(autoincrement())
+  nome String
+  descricao String
+  comunidade Comunidade[] //Relação inversa
+}
+
+model Evento {
+  id Int @id @default(autoincrement())
+  nome String
+  duracao Int //em segundos
+  comunidadeId Int //Chave estrangeira para a tabela das comunidades
+  comunidade Comunidade @relation(fields: [comunidadeId], references: [id])
+  data_inicio DateTime
 }

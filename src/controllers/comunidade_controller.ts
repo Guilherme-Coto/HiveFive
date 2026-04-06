@@ -2,19 +2,31 @@ import { type Request, type Response } from 'express';
 import * as comunidade_service from '../services/comunidade_service.js';
 
 //Função que chama o serviço de ir buscar todas as comunidades
-export const getComunidades = async (req: Request, res: Response) => {
+export const getComunidadesController = async (req: Request, res: Response) => {
     const comunidade = await comunidade_service.findAllComunidades();
     res.json(comunidade); //retorna em formato json todas as comunidades
 };
 
 //Função que chama o serviço para criar uma comunidade
-export const createComunidade = async (req: Request, res: Response) => {
+export const createComunidadeController = async (req: Request, res: Response) => {
     try {
-        const { nome, descricao, regras} = req.body;
-        const newComunidade = await comunidade_service.createComunidade(nome, descricao, regras);
+        const { nome, descricao, regras, topicoId} = req.body;
+        const newComunidade = await comunidade_service.createComunidade(nome, descricao, regras, topicoId);
         res.status(201).json(newComunidade);
     } catch (error) {
-        console.error("Erro ao criar comunidade:", error);
         res.status(400).json({ error: "Invalid data" });
     }
 };
+
+//Função que chama o serviço para atualizar uma comunidade
+export const atualizarComunidadeController = async (req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id)
+        const { nome, descricao, regras, idTopico} = req.body;
+        const comunidade_atualizada = await comunidade_service.updateComunidade(id, nome, descricao, regras, idTopico)
+
+        res.status(201).json(comunidade_atualizada)
+    } catch(error){
+        res.status(400).json({ error: "Invalid data" });
+    }
+}

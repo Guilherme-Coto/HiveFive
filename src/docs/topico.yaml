@@ -1,0 +1,82 @@
+paths:
+  /topico/:
+    get:
+      tags: [Tópicos]
+      summary: Retorna a lista de todos os tópicos
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Tópicos]
+      summary: Cria um novo tópico
+      requestBody:
+        description: Dados necessários para criar um tópico
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Topico'
+      responses:
+        '201':
+          description: Tópico criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topico' 
+        '400': 
+          description: Erro ao criar o tópico
+  /topico/{id}:
+    put:
+      tags: [Tópicos]
+      summary: Atualiza um tópico existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Topico'
+      responses:
+        '200':
+          description: Tópico atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topico'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Tópico não encontrado
+    delete:
+      tags: [Tópicos]
+      summary: Remove um tópico
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Tópico removido com sucesso
+        '404':
+          description: Tópico não encontrado
+          
+components:
+  schemas:
+    Cria_Topico:
+      type: object
+      properties:
+        nome: { type: string }
+        descricao: { type: string }
+    Topico:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        descricao: { type: string }
