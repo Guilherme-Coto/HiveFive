@@ -20,7 +20,7 @@ export const updateSubComunidade = async (id : number, nome: string, descricao: 
     });
 }
 
-//Serviço que elimina uma sub-comunidade na base de dados e retorna-o
+//Serviço que elimina uma sub-comunidade na base de dados e retorna-a
 export const deleteSubComunidade = async (id: number) => {
     return await prisma.subComunidade.delete({
         where: { id }

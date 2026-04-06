@@ -4,7 +4,7 @@ import * as subcomunidade_service from '../services/subcomunidade_service.js';
 //Função que chama o serviço de ir buscar todas as sub-comunidades
 export const getSubComunidadesController = async (req: Request, res: Response) => {
     const subcomunidade = await subcomunidade_service.findAllSubComunidades();
-    res.json(subcomunidade); //retorna em formato json todas as comunidades
+    res.json(subcomunidade); //retorna em formato json todas as sub-comunidades
 };
 
 //Função que chama o serviço para criar uma sub-comunidade

@@ -4,7 +4,7 @@ import * as topico_service from '../services/topico_service.js';
 //Função que chama o serviço de ir buscar todas os tópicos
 export const getTopicoController = async (req: Request, res: Response) => {
     const topico = await topico_service.findAllTopicos();
-    res.json(topico); //retorna em formato json todas as comunidades
+    res.json(topico); //retorna em formato json todas os tópicos
 };
 
 //Função que chama o serviço para criar um tópico
