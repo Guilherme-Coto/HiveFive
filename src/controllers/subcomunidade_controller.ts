@@ -1,0 +1,43 @@
+import { type Request, type Response } from 'express';
+import * as subcomunidade_service from '../services/subcomunidade_service.js';
+
+//Função que chama o serviço de ir buscar todas as sub-comunidades
+export const getSubComunidadesController = async (req: Request, res: Response) => {
+    const subcomunidade = await subcomunidade_service.findAllSubComunidades();
+    res.json(subcomunidade); //retorna em formato json todas as comunidades
+};
+
+//Função que chama o serviço para criar uma sub-comunidade
+export const createSubComunidadeController = async (req: Request, res: Response) => {
+    try {
+        const { nome, descricao, regras, comunidadePaiId} = req.body;
+        const newSubComunidade = await subcomunidade_service.createSubComunidade(nome, descricao, regras, comunidadePaiId);
+        res.status(201).json(newSubComunidade);
+    } catch (error) {
+        res.status(400).json({ error: "Invalid data" });
+    }
+};
+
+//Função que chama o serviço para atualizar uma sub-comunidade
+export const atualizarSubComunidadeController = async (req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id)
+        const { nome, descricao, regras, comunidadePaiId} = req.body;
+        const comunidade_atualizada = await subcomunidade_service.updateSubComunidade(id, nome, descricao, regras, comunidadePaiId)
+        res.status(201).json(comunidade_atualizada)
+    } catch(error){
+        res.status(400).json({ error: "Invalid data" });
+    }
+}
+
+//Função que chama o serviço para eliminar uma sub comunidade
+export const eliminarSubComunidadeController = async (req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id)
+        const subcomunidade_eliminada = await subcomunidade_service.deleteSubComunidade(id)
+
+        res.status(200).json(subcomunidade_eliminada)
+    } catch(error){
+        res.status(404).json({ error: "Sub-Comunidade não encontrada" });
+    }
+}

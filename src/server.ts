@@ -3,6 +3,8 @@ import express, { type Request, type Response, Router } from 'express';
 import comunidade_route from './routes/comunidade_route.js'
 import utilizador_route from './routes/utilizador_route.js'
 import topico_route from './routes/topico_route.js'
+import subcomunidade_route from './routes/subcomunidade_route.js'
+
 
 //Imports do Swagger
 import swaggerUi from 'swagger-ui-express';
@@ -13,6 +15,7 @@ const app = express();
 app.use(express.json());
 app.use('/utilizador', utilizador_route);
 app.use('/comunidade', comunidade_route);
+app.use('/subcomunidade', subcomunidade_route)
 app.use('/topico', topico_route);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs)); //rota do swagger
