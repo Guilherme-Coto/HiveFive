@@ -14,6 +14,7 @@ export const createComunidade = async (req: Request, res: Response) => {
         const newComunidade = await comunidade_service.createComunidade(nome, descricao, regras);
         res.status(201).json(newComunidade);
     } catch (error) {
+        console.error("Erro ao criar comunidade:", error);
         res.status(400).json({ error: "Invalid data" });
     }
 };

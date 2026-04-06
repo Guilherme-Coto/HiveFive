@@ -1,0 +1,34 @@
+paths:
+  /comunidade/:
+    get:
+      tags: [Comunidades]
+      summary: Retorna a lista de todas as comunidades
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Comunidades]
+      summary: Cria uma nova comunidade
+      requestBody:
+        description: Dados necessários para criar uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome: { type: string }
+                descricao: { type: string }
+                regras: { type: string }
+      responses:
+        '201':
+          description: Comunidade criada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  nome: { type: string }
+                  descricao: { type: string }
+                  regras: { type: string }
