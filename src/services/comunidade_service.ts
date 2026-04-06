@@ -1,18 +1,28 @@
 import { prisma } from '../lib/prisma.js';
 
+//Serviço que retorna todas as comunidades na base de dados
 export const findAllComunidades = async () => {
     return await prisma.comunidade.findMany();
 };
 
+//Serviço que cria uma comunidade na base de dados e retorna-a
 export const createComunidade = async (nome: string, descricao: string, regras: string, topicoId: number) => {
     return await prisma.comunidade.create({
         data: { nome, descricao, regras, topicoId}
     });
 };
 
+//Serviço que atualiza uma comunidade na base de dados e retorna-a
 export const updateComunidade = async (id: number, nome: string, descricao: string, regras: string, topicoId: number) => {
     return await prisma.comunidade.update({
         where: { id },
         data: { nome, descricao, regras, topicoId}
     });
+}
+
+//Serviço que elimina uma comunidade na base de dados e retorna-o
+export const deleteComunidade = async (id: number) => {
+    return await prisma.comunidade.delete({
+        where: { id }
+    })
 }

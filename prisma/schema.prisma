@@ -28,13 +28,17 @@ model Comunidade {
   topicoId Int //Chave estrangeira para a tabela dos topicos
   topico Topico @relation(fields: [topicoId], references: [id])
   subComunidades SubComunidade[] //Relação inversa
-  eventos Evento[] //Relação inversa
 }
 
 model SubComunidade {
   id Int @id @default(autoincrement())
+  nome String
+  descricao String
+  regras String
   comunidadePaiId Int //Chave estrangeira para a tabela das comunidades
   comunidadePai Comunidade @relation(fields: [comunidadePaiId], references: [id])
+  data_criacao DateTime @default(now())
+  eventos Evento[] //Relação inversa
 }
 
 model Topico {
@@ -49,6 +53,6 @@ model Evento {
   nome String
   duracao Int //em segundos
   comunidadeId Int //Chave estrangeira para a tabela das comunidades
-  comunidade Comunidade @relation(fields: [comunidadeId], references: [id])
+  subComunidade SubComunidade @relation(fields: [comunidadeId], references: [id])
   data_inicio DateTime
 }

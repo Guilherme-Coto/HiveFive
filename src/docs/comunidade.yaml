@@ -15,20 +15,70 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                nome: { type: string }
-                descricao: { type: string }
-                regras: { type: string }
+              $ref: '#/components/schemas/Cria_Comunidade'
       responses:
         '201':
           description: Comunidade criada com sucesso
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  id: { type: integer }
-                  nome: { type: string }
-                  descricao: { type: string }
-                  regras: { type: string }
+                $ref: '#/components/schemas/Comunidade'
+/comunidade/{id}:
+    put:
+      tags: [Comunidades]
+      summary: Atualiza uma comunidade existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Comunidade'
+      responses:
+        '200':
+          description: Comunidade atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comunidade'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Tópico não encontrado
+    delete:
+      tags: [Comunidades]
+      summary: Remove uma comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Comunidade removido com sucesso
+        '404':
+          description: Comunidade não encontrado
+
+components:
+  schemas:
+    Cria_Comunidade:
+      type: object
+      properties:
+        nome: { type: string }
+        descricao: { type: string }
+        regras: { type: string }
+        topicoId: { type: integer }
+    Comunidade:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        descricao: { type: string }
+        regras: { type: string }
+        topicoId: { type: integer }

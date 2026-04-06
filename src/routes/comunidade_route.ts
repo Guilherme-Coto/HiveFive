@@ -5,6 +5,6 @@ const router = Router();
 
 router.get('/', getComunidadesController); //Rota GET para ir buscar todas as comunidades
 router.post('/', createComunidadeController); //Rota POST para criar uma comunidade
-router.put('/', atualizarComunidadeController); //Rota PUT para atualizar uma comunidade
+router.put('/:id', atualizarComunidadeController); //Rota PUT para atualizar uma comunidade
 
 export default router;

@@ -30,3 +30,15 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
         res.status(400).json({ error: "Invalid data" });
     }
 }
+
+//Função que chama o serviço para eliminar uma comunidade
+export const eliminarTopicoController = async (req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id)
+        const topico_eliminado = await comunidade_service.deleteComunidade(id)
+
+        res.status(200).json(topico_eliminado)
+    } catch(error){
+        res.status(404).json({ error: "Tópico não encontrado" });
+    }
+}
