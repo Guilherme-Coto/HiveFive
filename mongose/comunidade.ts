@@ -8,8 +8,6 @@ interface IComunidade extends Document {
 }
 
 const ComunidadeSchema: Schema = new Schema({
-  comunidadeId: { type: String, required: true },
-  action: { type: String, required: true },
   metadata: { type: Schema.Types.Mixed }, //permite inserir quaisquer dados
   timestamp: { type: Date, default: Date.now }
 });

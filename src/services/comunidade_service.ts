@@ -3,7 +3,8 @@ import { Comunidade } from '../../mongose/comunidade.js';
 
 //Serviço que retorna todas as comunidades na base de dados
 export const findAllComunidades = async () => {
-    return await prisma.comunidade.findMany();
+    //vai buscar as comunidades diretamente ao mongo ordenadas pelo ordem de inserção
+    return await Comunidade.find({}).sort({ timestamp: -1 });
 };
 
 //Serviço que cria uma comunidade na base de dados e retorna-a
@@ -15,9 +16,8 @@ export const createComunidade = async (nome: string, descricao: string, regras: 
 
     //insere a comunidade na base de dados Mongo
     const comunidade_mongo = await Comunidade.create({
-        comunidadeId: String(comunidade.id),
-        action: 'COMUNIDADE_CRIADA',
         metadata: {
+            comunidadeId: comunidade.id,
             nome: nome,
             descricao: descricao,
             regras: regras,
