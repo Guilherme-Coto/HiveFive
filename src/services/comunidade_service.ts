@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import { Comunidade } from '../../mongose/comunidade.js';
 
 //Serviço que retorna todas as comunidades na base de dados
 export const findAllComunidades = async () => {
@@ -7,9 +8,23 @@ export const findAllComunidades = async () => {
 
 //Serviço que cria uma comunidade na base de dados e retorna-a
 export const createComunidade = async (nome: string, descricao: string, regras: string, topicoId: number) => {
-    return await prisma.comunidade.create({
+    //insere a comunidade na base de dados SQL
+    const comunidade = await prisma.comunidade.create({
         data: { nome, descricao, regras, topicoId}
-    });
+    }); 
+
+    //insere a comunidade na base de dados Mongo
+    const comunidade_mongo = await Comunidade.create({
+        comunidadeId: String(comunidade.id),
+        action: 'COMUNIDADE_CRIADA',
+        metadata: {
+            nome: nome,
+            descricao: descricao,
+            regras: regras,
+        }
+    })
+
+    return comunidade
 };
 
 //Serviço que atualiza uma comunidade na base de dados e retorna-a

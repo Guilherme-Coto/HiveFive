@@ -1,4 +1,5 @@
 import express, { type Request, type Response, Router } from 'express';
+
 //Imports das rotas
 import comunidade_route from './routes/comunidade_route.js'
 import utilizador_route from './routes/utilizador_route.js'
