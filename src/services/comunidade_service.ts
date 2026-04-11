@@ -54,7 +54,13 @@ export const updateComunidade = async (id: number, nome: string, descricao: stri
 
 //Serviço que elimina uma comunidade na base de dados e retorna-o
 export const deleteComunidade = async (id: number) => {
-    return await prisma.comunidade.delete({
+    const comunidade = await prisma.comunidade.delete({
         where: { id }
     })
+
+    await Comunidade.deleteOne({
+        "metadata.comunidadeId": id
+    });
+
+    return comunidade
 }
