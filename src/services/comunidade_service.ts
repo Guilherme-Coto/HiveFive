@@ -22,7 +22,8 @@ export const createComunidade = async (nome: string, descricao: string, regras: 
             nome: nome,
             descricao: descricao,
             regras: regras,
-        }
+        },
+        tipo: "comunidade",
     })
 
     return comunidade
