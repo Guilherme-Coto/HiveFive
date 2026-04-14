@@ -1,0 +1,23 @@
+paths:
+  /like/{publicacaoId}:
+    post:
+      tags:
+        - Likes
+      summary: Alternar like numa publicação
+      parameters:
+        - in: path
+          description: ID da publicação
+          name: publicacaoId
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  liked:
+                    type: boolean

@@ -19,7 +19,8 @@
     "sparse-bitfield": "^3.0.3",
     "tr46": "^5.1.1",
     "webidl-conversions": "^7.0.0",
-    "whatwg-url": "^14.2.0"
+    "whatwg-url": "^14.2.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "prisma": "^7.7.0"

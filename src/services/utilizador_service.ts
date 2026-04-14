@@ -23,9 +23,9 @@ export const findOneUser = async (id: number) => {
         });
 }
 
-export const createUser = async (nome: string, email: string, password: string, avatar: string) => {
+export const createUser = async (nome: string, email: string, password: string, avatar?: string) => {
     return await prisma.utilizador.create({
-        data: { nome, email, password, avatar }
+        data: { nome, email, password, avatar: avatar || null  }
     });
 };
 
