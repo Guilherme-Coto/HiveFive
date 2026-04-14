@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as comunidade_service from '../services/comunidade_service.js';
+import { comunidadeCreateSchema } from '../schemas/comunidade_schema.js';
 
 //Função que chama o serviço de ir buscar todas as comunidades
 export const getComunidadesController = async (req: Request, res: Response) => {
@@ -10,8 +11,16 @@ export const getComunidadesController = async (req: Request, res: Response) => {
 //Função que chama o serviço para criar uma comunidade
 export const createComunidadeController = async (req: Request, res: Response) => {
     try {
-        const { nome, descricao, regras, topicoId} = req.body;
-        const newComunidade = await comunidade_service.createComunidade(nome, descricao, regras, topicoId);
+        const result = comunidadeCreateSchema.safeParse(req.body);
+        
+        if (!result.success) {
+            return res.status(400).json({
+                errors: result.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+
+        const newComunidade = await comunidade_service.createComunidade(result.data.nome, result.data.descricao, result.data.regras, result.data.topicoId);
         res.status(201).json(newComunidade);
     } catch (error) {
         res.status(400).json({ error: "Invalid data" });
@@ -31,6 +40,19 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
     }
 }
 
+
+export const atualizarCriadorComunidadeController = async (req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id)
+        const id_utilizador = Number(req.params.id_utilizador)
+        const criador_comunidade_atualizada = await comunidade_service.updateCriadorComunidade(id, id_utilizador)
+
+        res.status(201).json(criador_comunidade_atualizada)
+    } catch(error){
+        res.status(400).json({ error: "Invalid data" });
+    }
+}
+
 //Função que chama o serviço para eliminar uma comunidade
 export const eliminarComunidadeController = async (req: Request, res: Response) => {
     try{
@@ -41,4 +63,18 @@ export const eliminarComunidadeController = async (req: Request, res: Response) 
     } catch(error){
         res.status(404).json({ error: "Comunidade não encontrado" });
     }
+}
+
+//Função que chama o serviço para encontrar comunidades pelo tópico
+export const getComunidadesByTopicoController = async(req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id)
+        const comunidades = await comunidade_service.findComunidadeByTopico(id)
+
+        res.status(200).json(comunidades)
+    }
+    catch(error){
+        res.status(404).json({ error: "Tópico não encontrado"})
+    }
+
 }

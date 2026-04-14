@@ -15,12 +15,38 @@ model Utilizador {
   id Int @id @default(autoincrement())
   nome String
   email String @unique
-  password String
+  password String?
   avatar String
   likes Like[] //Relação inversa
   salvos Salvo[] //Relação inversa
   publicacoes  Publicacao[] //Relação inversa
   comentarios Comentario[] //Relação inversa
+  moderacoes Moderador[]
+  criacoes Criador[]
+  sessoes Sessao[]
+  createdAt DateTime @default(now())
+}
+
+model Moderador {
+  id            Int        @id @default(autoincrement())
+  id_utilizador Int
+  utilizador    Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
+  id_comunidade Int
+  comunidade    Comunidade @relation(fields: [id_comunidade], references: [id], onDelete: Cascade)
+}
+
+model Criador {
+  id            Int        @id @default(autoincrement())
+  id_utilizador Int
+  utilizador    Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
+  id_comunidade Int?
+  comunidade    Comunidade? @relation(fields: [id_comunidade], references: [id], onDelete: Cascade)
+}
+
+model Sessao {
+  id            Int        @id @default(autoincrement())
+  id_utilizador Int
+  utilizador    Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
 }
 
 model Comunidade {
@@ -33,6 +59,8 @@ model Comunidade {
   topico Topico @relation(fields: [topicoId], references: [id])
   subComunidades SubComunidade[] //Relação inversa
   publicacoes  Publicacao[] //Relação inversa
+  moderadores Moderador[]
+  criadores Criador[]
 }
 
 model SubComunidade {

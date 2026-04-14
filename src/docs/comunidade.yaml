@@ -23,7 +23,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Comunidade'
-/comunidade/{id}:
+  /comunidade/{id}:
     put:
       tags: [Comunidades]
       summary: Atualiza uma comunidade existente
@@ -64,7 +64,56 @@ paths:
           description: Comunidade removido com sucesso
         '404':
           description: Comunidade não encontrado
-
+  /comunidade/topico/{id}:
+    get:
+      tags: [Comunidades]
+      summary: Retorna a lista de todas as comunidades de um determinado tópico
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+        '404':
+          description: Tópico não encontrado       
+/comunidade/{id}/{id_utilizador}:
+      put:
+        summary: Atualiza o criador de uma comunidade específica
+        description: Permite alterar o utilizador associado como criador de uma comunidade.
+        tags: [ Comunidades ]
+        parameters:
+          - in: path
+            name: id
+            required: true
+            schema:
+              type: integer
+            description: ID da comunidade a atualizar
+          - in: path
+            name: id_utilizador
+            required: true
+            schema:
+              type: integer
+            description: ID do novo utilizador criador
+        responses:
+          201:
+            description: Criador da comunidade atualizado com sucesso.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Criador'
+          400:
+            description: Dados inválidos fornecidos.
+          401:
+            description:
+              Acesso negado. [cite_start]Token em falta ou inválido. [cite: 191]
+          403:
+            description:
+              Acesso proibido. [cite_start]Permissões insuficientes. [cite: 211]
+          404:
+            description: Comunidade ou utilizador não encontrado.
 components:
   schemas:
     Cria_Comunidade:
@@ -82,3 +131,4 @@ components:
         descricao: { type: string }
         regras: { type: string }
         topicoId: { type: integer }
+  

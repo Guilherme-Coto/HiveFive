@@ -1,0 +1,114 @@
+paths:
+  /notificacoes/{utilizador_id}:
+    get:
+      tags: [Notificações]
+      summary: Retorna a lista de notificações de um utilizador
+      parameters:
+        - name: utilizador_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaNotificacoes'
+  /notificacoes:
+    post:
+      tags: [Notificações]
+      summary: Cria uma nova notificação
+      requestBody:
+        description: Dados necessários para criar uma notificação
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriaNotificacao'
+      responses:
+        '201':
+          description: Notificação criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notificacao'
+  /notificacoes/{id}/lida:
+    put:
+      tags: [Notificações]
+      summary: Marca uma notificação como lida
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notificação atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notificacao'
+        '404':
+          description: Notificação não encontrada
+  /notificacoes/{id}:
+    delete:
+      tags: [Notificações]
+      summary: Remove uma notificação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Notificação removida com sucesso
+        '404':
+          description: Notificação não encontrada
+
+components:
+  schemas:
+    CriaNotificacao:
+      type: object
+      required:
+        - utilizador_id
+        - tipo
+        - titulo
+        - mensagem
+      properties:
+        utilizador_id:
+          type: integer
+        tipo:
+          type: string
+        titulo:
+          type: string
+        mensagem:
+          type: string
+    Notificacao:
+      type: object
+      properties:
+        _id:
+          type: string
+        utilizador_id:
+          type: integer
+        metadata:
+          type: object
+          properties:
+            tipo:
+              type: string
+            titulo:
+              type: string
+            mensagem:
+              type: string
+            lida:
+              type: boolean
+        timestamp:
+          type: string
+          format: date-time
+    ListaNotificacoes:
+      type: array
+      items:
+        $ref: '#/components/schemas/Notificacao'
