@@ -1,13 +1,13 @@
 import { Router } from 'express';
-import { getProdutosController, createProdutoController, seguirProdutoController, deixarSeguirProdutoController, atualizarPrecoProdutoController, eliminarProdutoController } from '../controllers/produto_controller.js';
+import { getVotacoesController, getVotacoesAtivasController, createVotacaoController, votarController, fecharVotacaoController, eliminarVotacaoController } from '../controllers/votacao_controller.js';
 
 const router = Router();
 
-router.get('/', getProdutosController);
-router.post('/', createProdutoController);
-router.post('/:id/seguir', seguirProdutoController);
-router.post('/:id/deixar_seguir', deixarSeguirProdutoController);
-router.put('/:id/preco', atualizarPrecoProdutoController);
-router.delete('/:id', eliminarProdutoController);
+router.get('/', getVotacoesController);
+router.get('/ativas', getVotacoesAtivasController);
+router.post('/', createVotacaoController);
+router.post('/:id/votar', votarController);
+router.put('/:id/fechar', fecharVotacaoController);
+router.delete('/:id', eliminarVotacaoController);
 
 export default router;
