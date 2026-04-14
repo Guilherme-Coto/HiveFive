@@ -78,8 +78,42 @@ paths:
         200:
           description: Sucesso
         '404':
-          description: Tópico não encontrado
-          
+          description: Tópico não encontrado       
+/comunidade/{id}/{id_utilizador}:
+      put:
+        summary: Atualiza o criador de uma comunidade específica
+        description: Permite alterar o utilizador associado como criador de uma comunidade.
+        tags: [ Comunidades ]
+        parameters:
+          - in: path
+            name: id
+            required: true
+            schema:
+              type: integer
+            description: ID da comunidade a atualizar
+          - in: path
+            name: id_utilizador
+            required: true
+            schema:
+              type: integer
+            description: ID do novo utilizador criador
+        responses:
+          201:
+            description: Criador da comunidade atualizado com sucesso.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Criador'
+          400:
+            description: Dados inválidos fornecidos.
+          401:
+            description:
+              Acesso negado. [cite_start]Token em falta ou inválido. [cite: 191]
+          403:
+            description:
+              Acesso proibido. [cite_start]Permissões insuficientes. [cite: 211]
+          404:
+            description: Comunidade ou utilizador não encontrado.
 components:
   schemas:
     Cria_Comunidade:

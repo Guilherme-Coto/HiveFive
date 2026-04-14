@@ -3,6 +3,8 @@ import express, { type Request, type Response, Router } from 'express';
 //Imports das rotas
 import comunidade_route from './routes/comunidade_route.js'
 import utilizador_route from './routes/utilizador_route.js'
+import moderador_route from './routes/moderador_route.js'
+import criador_route  from './routes/criador_route.js'
 import topico_route from './routes/topico_route.js'
 import subcomunidade_route from './routes/subcomunidade_route.js'
 import evento_route from './routes/evento_route.js'
@@ -18,7 +20,9 @@ import { specs } from './lib/swagger.js';
 const app = express();
 
 app.use(express.json());
-app.use('/utilizador', utilizador_route);
+app.use('/users', utilizador_route);
+app.use('/moderadores', moderador_route);
+app.use('/criador', criador_route);
 app.use('/comunidade', comunidade_route);
 app.use('/subcomunidade', subcomunidade_route)
 app.use('/topico', topico_route);
