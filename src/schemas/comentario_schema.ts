@@ -6,7 +6,7 @@ export const comentarioCreateSchema = z.object({
 });
 
 //Verifica se o id da comunidade é um número
-export const comunidadeID = z.object({
+export const utilizadorId = z.object({
     id: z.coerce.number({
         error: "O ID tem de ser um número válido",
     }).int().positive()

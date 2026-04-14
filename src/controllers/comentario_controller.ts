@@ -10,8 +10,10 @@ export const getComentarioController = async (req: Request, res: Response) => {
 //Função que chama o serviço para criar um comentário
 export const createComentarioController = async (req: Request, res: Response) => {
     try {
-        const { comentario, publicacaoId, comunidadeId } = req.body;
-        const newComentario = await comentario_service.createComentario(comentario, publicacaoId, comunidadeId);
+        const comentario = req.body.comentario;
+        const publicacaoId = Number(req.body.publicacaoId);
+        const utilizadorId = Number(req.body.utilizadorId);
+        const newComentario = await comentario_service.createComentario(comentario, publicacaoId, utilizadorId);
         res.status(201).json(newComentario);
     } catch (error) {
         res.status(400).json({ error: "Invalid data" });
@@ -22,8 +24,8 @@ export const createComentarioController = async (req: Request, res: Response) =>
 export const atualizarComentarioController = async (req: Request, res: Response) => {
     try{
         const id = Number(req.params.id)
-        const { comentario, publicacaoId, comunidadeId } = req.body;
-        const comentario_atualizado = await comentario_service.updateComentario(id, comentario, publicacaoId, comunidadeId)
+        const { comentario, publicacaoId, utilizadorId } = req.body;
+        const comentario_atualizado = await comentario_service.updateComentario(id, comentario, publicacaoId, utilizadorId)
         
         //Caso o comentário não tenha sido atualizado
         if (!comentario_atualizado) {

@@ -27,3 +27,14 @@ export const toggleSalvar = async (utilizadorId: number, publicacaoId: number) =
 
   return { saved: true };
 };
+
+export const findSalvoById = async (utilizadorId: number) => {
+  return await prisma.salvo.findMany({
+    where: {
+      utilizadorId,
+    },
+    include: {
+      publicacao: true,
+    },
+  });
+};

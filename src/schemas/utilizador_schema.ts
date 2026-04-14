@@ -8,7 +8,7 @@ export const userCreateSchema = z.object({
         .regex(/[A-Z]/, "Deve conter pelo menos uma letra maiúscula")
         .regex(/[0-9]/, "Deve conter pelo menos um número")
         .regex(/[^a-zA-Z0-9]/, "Deve conter pelo menos um símbolo"),
-    avatar: z.string().url("O avatar deve ser um URL válido")..optional().or(z.literal(""))
+    avatar: z.string().url("O avatar deve ser um URL válido").optional().or(z.literal(""))
 });
 
 export const userIdSchema = z.object({

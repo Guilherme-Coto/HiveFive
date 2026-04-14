@@ -34,7 +34,7 @@ app.use('/evento', evento_route);
 app.use('/comentario', comentario_route);
 app.use('/publicacao', publicacao_route);
 app.use('/like', like_route);
-app.use('/salvo', salvo_route);
+app.use('/salvos', salvo_route);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs)); //rota do swagger
 app.use('/notificacoes', notificacao_route);
 app.use('/denuncias', denuncia_route);
