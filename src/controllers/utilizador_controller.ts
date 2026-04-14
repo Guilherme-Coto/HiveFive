@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as userService from '../services/utilizador_service.js';
+import {userCreateSchema, userIdSchema, loginUserSchema } from '../schemas/utilizador_schema.js';
 
 export const getUsers = async (req: Request, res: Response) => {
     const users = await userService.findAllUsers();
@@ -8,8 +9,11 @@ export const getUsers = async (req: Request, res: Response) => {
 
 export const getOneUSer = async (req: Request, res: Response) => {
     try{
-        const id = Number(req.params.id)
-        const user = await userService.findOneUser(id)
+        const result = userIdSchema.safeParse(req.params);
+        if (!result.success) {
+            return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+        }
+        const user = await userService.findOneUser(result.data.id)
         res.status(200).json(user)
     } catch(error){
         res.status(404).json({ error: "Id não encontrado" });
@@ -18,9 +22,11 @@ export const getOneUSer = async (req: Request, res: Response) => {
 
 export const createUserController = async (req: Request, res: Response) => {
     try {
-        const { nome, email, password, avatar } = req.body;
-        console.log(nome)
-        const newUser = await userService.createUser(nome, email, password, avatar);
+        const result = userCreateSchema.safeParse(req.body);
+        if (!result.success) {
+            return res.status(400).json({errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`,),});
+        }
+        const newUser = await userService.createUser(result.data.nome, result.data.email, result.data.password, result.data.avatar);
     res.status(201).json(newUser);
     } catch (error) {
         console.log(error.message)
@@ -31,9 +37,15 @@ export const createUserController = async (req: Request, res: Response) => {
 
 export const atualizarUserController = async (req: Request, res: Response) => {
     try{
-        const id = Number(req.params.id)
-        const { nome, email, password, avatar} = req.body;
-        const user_atulizado = await userService.updateUser(id, {nome, email, password, avatar})
+        const parametros = userIdSchema.safeParse(req.params);
+        if (!parametros.success) {
+            return res.status(400).json({ errors: parametros.error.issues.map(i => i.message) });
+        }
+        const body = userCreateSchema.safeParse(req.body);
+        if (!body.success) {
+            return res.status(400).json({errors: body.error.issues.map((issue) => `${issue.path}: ${issue.message}`,),});
+        }
+        const user_atulizado = await userService.updateUser(parametros.data.id, body.data);
 
         res.status(200).json(user_atulizado)
     } catch(error){
@@ -44,8 +56,11 @@ export const atualizarUserController = async (req: Request, res: Response) => {
 //Função que chama o serviço para eliminar uma comunidade
 export const eliminarUserController = async (req: Request, res: Response) => {
     try{
-        const id = Number(req.params.id)
-        const user_eliminado = await userService.deleteUser(id)
+        const parametros = userIdSchema.safeParse(req.params);
+        if (!parametros.success) {
+            return res.status(400).json({ errors: parametros.error.issues.map(i => i.message) });
+        }
+        const user_eliminado = await userService.deleteUser(parametros.data.id)
 
         res.status(200).json(user_eliminado)
     } catch(error){
@@ -55,8 +70,11 @@ export const eliminarUserController = async (req: Request, res: Response) => {
 
 export const loginUserController = async (req: Request, res: Response) => {
     try {
-        const { email, password } = req.body;
-        const login = await userService.loginUser(email, password);
+        const body = loginUserSchema.safeParse(req.body);
+        if (!body.success) {
+            return res.status(400).json({errors: body.error.issues.map((issue) => `${issue.path}: ${issue.message}`,),});
+        }
+        const login = await userService.loginUser(body.data.email, body.data.password);
         res.status(201).json(login);
     } catch (error) {
         res.status(400).json({ error: "Invalid data" });
