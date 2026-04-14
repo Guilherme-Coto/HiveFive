@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { getComunidadesController, createComunidadeController, atualizarComunidadeController, eliminarComunidadeController, getComunidadesByTopicoController, atualizarCriadorComunidadeController } from '../controllers/comunidade_controller.js';
+import { getComunidadesController, createComunidadeController, atualizarComunidadeController, eliminarComunidadeController, getComunidadesByTopicoController, atualizarCriadorComunidadeController, joinUtilizadorToComunidadeController } from '../controllers/comunidade_controller.js';
 
 const router = Router();
 
@@ -11,5 +11,6 @@ router.delete('/:id', eliminarComunidadeController) //Rota DELETE para atualizar
 router.put('/:id/:id_utilizador', atualizarCriadorComunidadeController)
 
 router.get('/topico/:id', getComunidadesByTopicoController) //Rota GET para ir buscar as comunidades por tópico
+router.post('/utilizador/:id', joinUtilizadorToComunidadeController)
 
 export default router;
