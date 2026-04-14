@@ -77,6 +77,24 @@ paths:
       responses:
         200:
           description: Sucesso
+  /subcomunidade/utilizador/{id}:
+    post:
+      tags: [Sub-Comunidades]
+      summary: Adiciona um membro à Sub-Comunidade 
+      requestBody:
+        description: Dados necessários para adicionar um membro a uma sub-comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membro'
+      responses:
+        '201':
+          description: Membro adicionado com sucesso criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
 components:
   schemas:
     Cria_SubComunidade:

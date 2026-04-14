@@ -4,7 +4,6 @@ import * as membro_service from '../services/membro_service.js'
 import { comunidadeCreateSchema, comunidadeID } from '../schemas/comunidade_schema.js';
 import { membroSchema } from '../schemas/membro_schema.js';
 
-
 //Função que chama o serviço de ir buscar todas as comunidades
 export const getComunidadesController = async (req: Request, res: Response) => {
     const comunidade = await comunidade_service.findAllComunidades();
