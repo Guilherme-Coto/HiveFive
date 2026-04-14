@@ -33,11 +33,22 @@ export const atualizarSubComunidadeController = async (req: Request, res: Respon
 //Função que chama o serviço para eliminar uma sub comunidade
 export const eliminarSubComunidadeController = async (req: Request, res: Response) => {
     try{
-        const id = Number(req.params.id)
-        const subcomunidade_eliminada = await subcomunidade_service.deleteSubComunidade(id)
+        const id = Number(req.params.id);
+        const subcomunidade_eliminada = await subcomunidade_service.deleteSubComunidade(id);
 
-        res.status(204).json(subcomunidade_eliminada)
+        res.status(204).json(subcomunidade_eliminada);
     } catch(error){
         res.status(404).json({ error: "Sub-Comunidade não encontrada" });
+    }
+}
+
+//Função que chama o serviço de encontrar todas as subcomunidades de uma comunidade
+export const getSubComunidadesByComunidadesController = async(req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id);
+        const subcomunidades = await subcomunidade_service.findAllSubComunidadesByComunidade(id);
+        res.status(200).json(subcomunidades);
+    } catch(error){
+        res.status(404).json({ error: "Comunidade pai não encontrada"})
     }
 }

@@ -20,6 +20,7 @@ model Utilizador {
   moderacoes Moderador[]
   criacoes Criador[]
   sessoes Sessao[]
+  membros Membro[]
   createdAt DateTime @default(now())
 }
 
@@ -83,4 +84,13 @@ model Evento {
   comunidadeId Int //Chave estrangeira para a tabela das comunidades
   subComunidade SubComunidade @relation(fields: [comunidadeId], references: [id])
   data_inicio DateTime
+}
+
+model Membro {
+  id Int @id @default(autoincrement())
+  id_utilizador Int
+  utilizador Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
+  id_comunidade Int //Não vai ser possível garantir a integridade referencial
+  tipo String //Se é comunidade ou sub-comunidade
+  joinedAt DateTime @default(now())
 }

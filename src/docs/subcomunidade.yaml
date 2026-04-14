@@ -23,7 +23,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SubComunidade'
-/subcomunidade/{id}:
+  /subcomunidade/{id}:
     put:
       tags: [Sub-Comunidades]
       summary: Atualiza uma sub-comunidade existente
@@ -56,7 +56,7 @@ paths:
       parameters:
         - name: id
           in: path
-          required: true
+          required: trues
           schema:
             type: integer
       responses:
@@ -64,7 +64,19 @@ paths:
           description: Sub-Comunidade removido com sucesso
         '404':
           description: Sub-Comunidade não encontrado
-
+  /subcomunidade/comunidade/{id}:
+    get:
+      tags: [Sub-Comunidades]
+      summary: Retorna todas as sub-comunidades de uma comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
 components:
   schemas:
     Cria_SubComunidade:
@@ -87,3 +99,8 @@ components:
         nome: { type: string }
         descricao: { type: string }
         regras: { type: string }
+    Membro:
+      type: object
+      properties:
+        id_utilizador: { type: integer }
+        id_comunidade: { type: integer }
