@@ -31,6 +31,19 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
     }
 }
 
+
+export const atualizarCriadorComunidadeController = async (req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id)
+        const id_utilizador = Number(req.params.id_utilizador)
+        const criador_comunidade_atualizada = await comunidade_service.updateCriadorComunidade(id, id_utilizador)
+
+        res.status(201).json(criador_comunidade_atualizada)
+    } catch(error){
+        res.status(400).json({ error: "Invalid data" });
+    }
+}
+
 //Função que chama o serviço para eliminar uma comunidade
 export const eliminarComunidadeController = async (req: Request, res: Response) => {
     try{

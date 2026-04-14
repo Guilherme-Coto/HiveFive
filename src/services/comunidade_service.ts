@@ -53,6 +53,16 @@ export const updateComunidade = async (id: number, nome: string, descricao: stri
     return comunidade
 }
 
+
+export const updateCriadorComunidade = async (id_comunidade: number, id_utilizador: number) => {
+    const criador = await prisma.criador.create({
+        data: {id_utilizador,  id_comunidade}
+    });
+
+    return criador
+}
+
+
 //Serviço que elimina uma comunidade na base de dados e retorna-o
 export const deleteComunidade = async (id: number) => {
     const comunidade = await prisma.comunidade.delete({
