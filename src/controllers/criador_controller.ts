@@ -5,7 +5,7 @@ export const createCriadorController = async (req: Request, res: Response) => {
     try {
         const { id_utilizador, id_comunidade } = req.body;
         const newCriador = await criador_service.adicionarModerador(id_utilizador, id_comunidade);
-        res.status(201).json(newCriador);
+        res.status(201).json(newCriador);adici
     } catch (error) {
         res.status(400).json({ error: "Erro ao criar criador." });
     }
