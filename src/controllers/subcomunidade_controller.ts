@@ -22,8 +22,8 @@ export const createSubComunidadeController = async (req: Request, res: Response)
 export const atualizarSubComunidadeController = async (req: Request, res: Response) => {
     try{
         const id = Number(req.params.id)
-        const { nome, descricao, regras, comunidadePaiId} = req.body;
-        const comunidade_atualizada = await subcomunidade_service.updateSubComunidade(id, nome, descricao, regras, comunidadePaiId)
+        const { nome, descricao, regras} = req.body;
+        const comunidade_atualizada = await subcomunidade_service.updateSubComunidade(id, nome, descricao, regras)
         res.status(201).json(comunidade_atualizada)
     } catch(error){
         res.status(400).json({ error: "Invalid data" });
@@ -36,7 +36,7 @@ export const eliminarSubComunidadeController = async (req: Request, res: Respons
         const id = Number(req.params.id)
         const subcomunidade_eliminada = await subcomunidade_service.deleteSubComunidade(id)
 
-        res.status(200).json(subcomunidade_eliminada)
+        res.status(204).json(subcomunidade_eliminada)
     } catch(error){
         res.status(404).json({ error: "Sub-Comunidade não encontrada" });
     }

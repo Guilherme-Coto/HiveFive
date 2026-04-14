@@ -42,3 +42,17 @@ export const eliminarComunidadeController = async (req: Request, res: Response) 
         res.status(404).json({ error: "Comunidade não encontrado" });
     }
 }
+
+//Função que chama o serviço para encontrar comunidades pelo tópico
+export const getComunidadesByTopicoController = async(req: Request, res: Response) => {
+    try{
+        const id = Number(req.params.id)
+        const comunidades = await comunidade_service.findComunidadeByTopico(id)
+
+        res.status(200).json(comunidades)
+    }
+    catch(error){
+        res.status(404).json({ error: "Tópico não encontrado"})
+    }
+
+}

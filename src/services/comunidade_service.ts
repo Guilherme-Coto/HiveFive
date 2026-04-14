@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+//import { mongo } from '../lib/mongo.js';
 import { Comunidade } from '../../mongose/comunidade.js';
 
 //Serviço que retorna todas as comunidades na base de dados
@@ -8,6 +9,12 @@ export const findAllComunidades = async () => {
     return comunidades.map(c => c.metadata); //retorna apenas os metadados
 };
 
+//Serviço que retorna todas as comunidades com determinado topico
+export const findComunidadeByTopico = async (id: number) => {
+    const comunidades = await Comunidade.find({"metadata.topico.id": id}).sort({  timestamp: -1 }).lean();
+    return comunidades.map(c => c.metadata)
+}
+
 //Serviço que cria uma comunidade na base de dados e retorna-a
 export const createComunidade = async (nome: string, descricao: string, regras: string, topicoId: number) => {
     //insere a comunidade na base de dados SQL
@@ -15,16 +22,23 @@ export const createComunidade = async (nome: string, descricao: string, regras: 
         data: { nome, descricao, regras, topicoId}
     }); 
 
+    const id = topicoId; 
+    const topico = await prisma.topico.findUnique({ where: { id }});  //vai buscar o tópico
+
     //insere a comunidade na base de dados Mongo
-    const comunidade_mongo = await Comunidade.create({
+    await Comunidade.create({
         metadata: {
             comunidadeId: comunidade.id,
             nome: nome,
             descricao: descricao,
             regras: regras,
+            topico: {
+                nome: topico?.nome, //nesta altura obrigatoriamente vai existir um tópico
+                id: topico?.id,
+            },
         },
         tipo: "comunidade",
-    })
+    });
 
     return comunidade
 };
@@ -36,7 +50,7 @@ export const updateComunidade = async (id: number, nome: string, descricao: stri
         where: { id },
         data: { nome, descricao, regras, topicoId}
     });
-
+    
     //atualiza os dados na base de dados Mongo
     await Comunidade.findOneAndUpdate(
         { "metadata.comunidadeId": id }, //encontra pelo id

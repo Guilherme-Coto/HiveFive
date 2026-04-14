@@ -38,7 +38,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Cria_SubComunidade'
+              $ref: '#/components/schemas/Atualiza_SubComunidade'
       responses:
         '200':
           description: Sub-Comunidade atualizado com sucesso
@@ -81,4 +81,9 @@ components:
         nome: { type: string }
         descricao: { type: string }
         regras: { type: string }
-        comunidadePaiId: { type: integer }
+    Atualiza_SubComunidade:
+      type: object
+      properties:
+        nome: { type: string }
+        descricao: { type: string }
+        regras: { type: string }
