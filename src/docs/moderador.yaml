@@ -23,7 +23,7 @@ paths:
   /moderadores/{id}:
     delete:
       tags: [Moderadores]
-      summary: Remove o cargo de moderador (despromoção)
+      summary: Remove o cargo de moderador
       parameters:
         - name: id
           in: path
@@ -35,7 +35,7 @@ paths:
         '200':
           description: Moderador removido com sucesso
         '404':
-          description: Registo de moderador não encontrado
+          description: Moderador não encontrado
 
   /moderadores/{id_comunidade}:
     get:
