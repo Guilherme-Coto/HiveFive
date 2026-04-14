@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { getPublicacaoController, createPublicacaoController, atualizarPublicacaoController, eliminarPublicacaoController }from '../controllers/publicacao_controller.js';
+
+const router = Router();
+
+router.get('/', getPublicacaoController); //Rota GET para ir buscar todas as publicações
+router.post('/', createPublicacaoController); //Rota POST para criar uma publicação
+router.put('/:id', atualizarPublicacaoController); //Rota PUT para atualizar uma publicação
+router.delete('/:id', eliminarPublicacaoController); //Rota DELETE para eliminar uma publicação
+
+export default router;

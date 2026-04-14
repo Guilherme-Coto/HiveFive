@@ -17,6 +17,10 @@ model Utilizador {
   email String @unique
   password String
   avatar String
+  likes Like[] //Relação inversa
+  salvos Salvo[] //Relação inversa
+  publicacoes  Publicacao[] //Relação inversa
+  comentarios Comentario[] //Relação inversa
 }
 
 model Comunidade {
@@ -28,6 +32,7 @@ model Comunidade {
   topicoId Int //Chave estrangeira para a tabela dos topicos
   topico Topico @relation(fields: [topicoId], references: [id])
   subComunidades SubComunidade[] //Relação inversa
+  publicacoes  Publicacao[] //Relação inversa
 }
 
 model SubComunidade {
@@ -55,4 +60,46 @@ model Evento {
   comunidadeId Int //Chave estrangeira para a tabela das comunidades
   subComunidade SubComunidade @relation(fields: [comunidadeId], references: [id])
   data_inicio DateTime
+}
+
+model Publicacao {
+  id Int @id @default(autoincrement())
+  utilizadorId Int //Chave estrangeira para a tabela dos utilizadores
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id])
+  comunidadeId Int //Chave estrangeira para a tabela das comunidades
+  comunidade Comunidade @relation(fields: [comunidadeId], references: [id])
+  mensagem String
+  midia String
+  tipo String
+  total_likes Int @default(0)
+  likes Like[] //Relação inversa
+  salvos Salvo[] //Relação inversa
+  comentarios   Comentario[] //Relação inversa
+}
+
+model Comentario {
+  id Int @id @default(autoincrement())
+  publicacaoId Int //Chave estrangeira para a tabela das publicações
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id])
+  utilizadorId Int //Chave estrangeira para a tabela dos utilizadores
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id])
+  comentario String
+}
+
+model Like {
+  id Int @id @default(autoincrement())
+  utilizadorId Int
+  publicacaoId Int
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id])
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id])
+  @@unique([utilizadorId, publicacaoId]) //evita likes duplicados
+}
+
+model Salvo {
+  id Int @id @default(autoincrement())
+  utilizadorId Int
+  publicacaoId Int
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id])
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id])
+  @@unique([utilizadorId, publicacaoId]) //evita salvar duplicado
 }
