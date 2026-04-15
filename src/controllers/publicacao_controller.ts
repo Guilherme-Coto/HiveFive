@@ -24,6 +24,35 @@ export const getPublicacaoComunidadeIdController = async (req: Request, res: Res
     res.json(publicacao); //retorna em formato json todas as publicações de uma certa comunidade
 };
 
+//Função que chama o serviço de ir buscar todas as publicações de um utilizador
+export const getPublicacoesByUserController = async (req: Request, res: Response) => {
+  const utilizadorId = Number(req.params.utilizadorId);
+
+  if (isNaN(utilizadorId)) {
+    return res.status(400).json({ error: "ID inválido" });
+  }
+
+  const publicacoes = await publicacao_service.findPublicacoesByUser(utilizadorId);
+  res.json(publicacoes);
+};
+
+//Função que chama o serviço de ir buscar determinada publicação
+export const getPublicacaoByIdController = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+
+  if (isNaN(id)) {
+    return res.status(400).json({ error: "ID inválido" });
+  }
+
+  const publicacao = await publicacao_service.findPublicacaoById(id);
+
+  if (!publicacao) {
+    return res.status(404).json({ error: "Publicação não encontrada" });
+  }
+
+  res.json(publicacao);
+};
+
 //Função que chama o serviço para criar uma publicação
 export const createPublicacaoController = async (req: Request, res: Response) => {
   try {

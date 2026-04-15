@@ -25,7 +25,75 @@ paths:
                 $ref: '#/components/schemas/Publicacao' 
         '400': 
           description: Erro ao criar a publicação
+
+  /publicacao/utilizador/{utilizadorId}:
+    get:
+      tags: [Publicações]
+      summary: Retorna todas as publicações de um utilizador
+      parameters:
+        - name: utilizadorId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: ID inválido
+
+  /publicacao/comunidade/{id}:
+    get:
+      tags: [Publicações]
+      summary: Procura publicações de determinada comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Publicações encontradas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Publicações não encontradas
+
   /publicacao/{id}:
+    get:
+      tags: [Publicações]
+      summary: Retorna uma publicação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: ID inválido
+        '404':
+          description: Publicação não encontrada
+
     put:
       tags: [Publicações]
       summary: Atualiza uma publicação existente
@@ -52,6 +120,7 @@ paths:
           description: "Erro nos dados"
         '404':
           description: Publicação não encontrada
+
     delete:
       tags: [Publicações]
       summary: Remove uma publicação
@@ -66,27 +135,29 @@ paths:
           description: Publicação removida com sucesso
         '404':
           description: Publicaçao não encontrada
-  /publicacao/comunidade/{id}:
+
+  /salvos/utilizador/{utilizadorId}:
     get:
-      tags: [Publicações]
-      summary: Procura publicações de determinada comunidade
+      tags: [Salvos]
+      summary: Retorna todas as publicações salvas de um utilizador
       parameters:
-        - name: id
+        - name: utilizadorId
           in: path
           required: true
           schema:
             type: integer
       responses:
         '200':
-          description: Publicações encontradas com sucesso
+          description: Sucesso
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Publicacao'
+                type: array
+                items:
+                  $ref: '#/components/schemas/Salvo'
         '400':
-          description: "Erro nos dados"
-        '404':
-          description: Publicações não encontradas
+          description: ID inválido
+
 components:
   schemas:
     Cria_Publicacao:
@@ -97,6 +168,7 @@ components:
         tipo: { type: string }
         comunidadeId: { type: integer }
         utilizadorId: { type: integer }
+
     Publicacao:
       type: object
       properties:
@@ -106,3 +178,10 @@ components:
         tipo: { type: string }
         comunidadeId: { type: integer }
         utilizadorId: { type: integer }
+
+    Salvo:
+      type: object
+      properties:
+        id: { type: integer }
+        utilizadorId: { type: integer }
+        publicacaoId: { type: integer }
