@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import * as moderador_service from '../services/moderador_service.js';
-import { createModeradorSchema, idParamSchema} from '../schemas/moderador_schema.js';
+import { createModeradorSchema, idParamSchema, idComunidadeParamSchema} from '../schemas/moderador_schema.js';
 
 export const createModeradorController = async (req: Request, res: Response) => {
     try {
@@ -30,7 +30,7 @@ export const deleteModeradorController = async (req: Request, res: Response) => 
 
 export const getModeradoresController = async (req: Request, res: Response) => {
     try {
-        const parametros = idParamSchema.safeParse(req.params);
+        const parametros = idComunidadeParamSchema.safeParse(req.params);
         if (!parametros.success) {
             return res.status(400).json({ errors: parametros.error.issues.map(i => i.message) });
         }

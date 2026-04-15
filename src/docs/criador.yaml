@@ -1,5 +1,19 @@
 paths:
   /criador/:
+    get:
+      tags: [ Criadores ]
+      summary: Lista todos os criadores
+      responses:
+        '200':
+          description: Lista de criadores retornada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CriadorComDetalhes'
+        '400':
+          description: Erro ao listar criadores
     post:
       tags: [Criadores]
       summary: Adiciona um novo criador a uma comunidade
