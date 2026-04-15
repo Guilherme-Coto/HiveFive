@@ -6,6 +6,7 @@ paths:
       responses:
         200:
           description: Sucesso
+
     post:
       tags: [Comentários]
       summary: Cria um novo comentário
@@ -25,7 +26,73 @@ paths:
                 $ref: '#/components/schemas/Comentario' 
         '400': 
           description: Erro ao criar o comentário
+
+  /comentario/publicacao/{publicacaoId}:
+    get:
+      tags: [Comentários]
+      summary: Retorna todos os comentários de uma publicação
+      parameters:
+        - name: publicacaoId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comentario'
+        '400':
+          description: ID inválido
+
+  /comentario/utilizador/{utilizadorId}:
+    get:
+      tags: [Comentários]
+      summary: Retorna todos os comentários de um utilizador
+      parameters:
+        - name: utilizadorId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comentario'
+        '400':
+          description: ID inválido
+
   /comentario/{id}:
+    get:
+      tags: [Comentários]
+      summary: Retorna um comentário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comentario'
+        '400':
+          description: ID inválido
+        '404':
+          description: Comentário não encontrado
+
     put:
       tags: [Comentários]
       summary: Atualiza um comentário existente
@@ -52,6 +119,7 @@ paths:
           description: "Erro nos dados"
         '404':
           description: Comentário não encontrado
+
     delete:
       tags: [Comentários]
       summary: Remove um comentário
@@ -75,6 +143,7 @@ components:
         comentario: { type: string }
         publicacaoId: { type: integer }
         utilizadorId: { type: integer }
+
     Comentario:
       type: object
       properties:

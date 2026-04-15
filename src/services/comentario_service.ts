@@ -26,3 +26,24 @@ export const deleteComentario = async (id: number) => {
         where: { id }
     })
 }
+
+//Serviço que retorna determinado comentario
+export const findComentarioById = async (id: number) => {
+  return await prisma.comentario.findUnique({
+    where: { id },
+  });
+};
+
+//Serviço que retorna todos os comentários de uma publicação
+export const findComentariosByPublicacao = async (publicacaoId: number) => {
+  return await prisma.comentario.findMany({
+    where: { publicacaoId },
+  });
+};
+
+//Serviço que retorna todos os comentários do user
+export const findComentariosByUser = async (utilizadorId: number) => {
+  return await prisma.comentario.findMany({
+    where: { utilizadorId },
+  });
+};
