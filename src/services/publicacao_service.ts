@@ -7,7 +7,6 @@ export const findAllPublicacoes = async () => {
 
 //Serviço que retorna todos as publicações de uma determinada comunidade na base de dados
 export const findAllPublicacoesComunidadeId = async (comunidadeId: number) => {
-    console.log("aallallal")
     return await prisma.publicacao.findMany({
         where: { comunidadeId },
     });

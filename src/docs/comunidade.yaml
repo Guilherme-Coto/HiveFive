@@ -24,6 +24,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/Comunidade'
   /comunidade/{id}:
+    get:
+      tags: [Comunidades]
+      summary: Retorna uma comunidade com um id específico
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:  
+        200:
+          description: Sucesso
+        404:
+          description: Comunidade não encontrada.
     put:
       tags: [Comunidades]
       summary: Atualiza uma comunidade existente
@@ -114,6 +128,22 @@ paths:
             Acesso proibido. [cite_start]Permissões insuficientes. [cite: 211]
         404:
           description: Comunidade ou utilizador não encontrado.
+  /comunidade/{nome}:
+    get: 
+      tags: [Comunidades]
+      summary: Retorna a lista de todas as comunidades com dado nome
+      parameters:
+      - in: path
+        name: nome
+        required: true
+        schema:
+          type: string
+        description: Nome a procurar
+      responses:
+        200:
+          description: Sucesso.
+        400:
+          descript: Nome inválido.
   /comunidade/utilizador/{id_utilizador}:
     get:
       tags: [Comunidades]

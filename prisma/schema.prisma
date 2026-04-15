@@ -57,7 +57,7 @@ model Comunidade {
   regras String
   data_criacao DateTime @default(now())
   topicoId Int //Chave estrangeira para a tabela dos topicos
-  topico Topico @relation(fields: [topicoId], references: [id])
+  topico Topico @relation(fields: [topicoId], references: [id], onDelete: Cascade)
   subComunidades SubComunidade[] //Relação inversa
   publicacoes  Publicacao[] //Relação inversa
   moderadores Moderador[]
@@ -70,7 +70,7 @@ model SubComunidade {
   descricao String
   regras String
   comunidadePaiId Int //Chave estrangeira para a tabela das comunidades
-  comunidadePai Comunidade @relation(fields: [comunidadePaiId], references: [id])
+  comunidadePai Comunidade @relation(fields: [comunidadePaiId], references: [id], onDelete: Cascade)
   data_criacao DateTime @default(now())
   eventos Evento[] //Relação inversa
 }
@@ -87,7 +87,7 @@ model Evento {
   nome String
   duracao Int //em segundos
   comunidadeId Int //Chave estrangeira para a tabela das comunidades
-  subComunidade SubComunidade @relation(fields: [comunidadeId], references: [id])
+  subComunidade SubComunidade @relation(fields: [comunidadeId], references: [id], onDelete: Cascade)
   data_inicio DateTime
 }
 
@@ -105,9 +105,9 @@ model Membro {
 model Publicacao {
   id Int @id @default(autoincrement())
   utilizadorId Int //Chave estrangeira para a tabela dos utilizadores
-  utilizador Utilizador @relation(fields: [utilizadorId], references: [id])
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
   comunidadeId Int //Chave estrangeira para a tabela das comunidades
-  comunidade Comunidade @relation(fields: [comunidadeId], references: [id])
+  comunidade Comunidade @relation(fields: [comunidadeId], references: [id], onDelete: Cascade)
   mensagem String
   midia String
   tipo String
@@ -120,9 +120,9 @@ model Publicacao {
 model Comentario {
   id Int @id @default(autoincrement())
   publicacaoId Int //Chave estrangeira para a tabela das publicações
-  publicacao Publicacao @relation(fields: [publicacaoId], references: [id])
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
   utilizadorId Int //Chave estrangeira para a tabela dos utilizadores
-  utilizador Utilizador @relation(fields: [utilizadorId], references: [id])
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
   comentario String
 }
 
@@ -130,8 +130,8 @@ model Like {
   id Int @id @default(autoincrement())
   utilizadorId Int
   publicacaoId Int
-  utilizador Utilizador @relation(fields: [utilizadorId], references: [id])
-  publicacao Publicacao @relation(fields: [publicacaoId], references: [id])
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id],onDelete: Cascade)
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id],onDelete: Cascade)
   @@unique([utilizadorId, publicacaoId]) //evita likes duplicados
 }
 
@@ -139,7 +139,7 @@ model Salvo {
   id Int @id @default(autoincrement())
   utilizadorId Int
   publicacaoId Int
-  utilizador Utilizador @relation(fields: [utilizadorId], references: [id])
-  publicacao Publicacao @relation(fields: [publicacaoId], references: [id])
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id],onDelete: Cascade)
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id],onDelete: Cascade)
   @@unique([utilizadorId, publicacaoId]) //evita salvar duplicado
 }

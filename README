@@ -1,7 +1,9 @@
 Passoa para correr os ficheiros
 
 1.
-.env como os links corretos
+.env como os links corretos, nomeadamente a variável:
+DATABASE_URL: Deve ser a string de conexão do postgres.
+MONGO_DATABASE_URL: Deve ser a string de conexão do MongoDB
 
 2. Correr os seguintes comandos no terminal:
 npm install -g typescript

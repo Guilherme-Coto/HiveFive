@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as evento_service from '../services/evento_service.js';
+import { eventoCreateSchema, eventoID } from '../schemas/evento_schema.js';
 
 //Função que chama o serviço de ir buscar todas os eventos
 export const getEventoController = async (req: Request, res: Response) => {
@@ -10,9 +11,16 @@ export const getEventoController = async (req: Request, res: Response) => {
 //Função que chama o serviço para criar um evento
 export const createEventoController = async (req: Request, res: Response) => {
     try {
-        const { nome, duracao, comunidadeId, data_inicio } = req.body;
-        const dataConvertida = new Date(data_inicio);
-        const newEvento = await evento_service.createEvento(nome, duracao, comunidadeId, dataConvertida);
+        const result = eventoCreateSchema.safeParse(req.body);
+
+        if (!result.success) {
+            return res.status(400).json({
+                errors: result.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+        const dataConvertida = new Date(result.data.data_inicio);
+        const newEvento = await evento_service.createEvento(result.data.nome, result.data.duracao, result.data.comunidadeId, dataConvertida);
         res.status(201).json(newEvento);
     } catch (error) {
         res.status(400).json({ error: "Invalid data" });
@@ -22,11 +30,26 @@ export const createEventoController = async (req: Request, res: Response) => {
 //Função que chama o serviço para atualizar um evento
 export const atualizarEventoController = async (req: Request, res: Response) => {
     try{
-        const id = Number(req.params.id)
-        const { nome, duracao, comunidadeId, data_inicio } = req.body;
-        const dataConvertida = new Date(data_inicio);
+        const result = eventoID.safeParse(req.params);
+        if (!result.success) {
+            return res.status(400).json({
+                errors: result.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+        const id = result.data.id;
 
-        const evento_atualizado = await evento_service.updateEvento(id, nome, duracao, comunidadeId, dataConvertida)
+        const result2 = eventoCreateSchema.safeParse(req.body);
+  
+        if (!result2.success) {
+            return res.status(400).json({
+                errors: result2.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+        const dataConvertida = new Date(result2.data.data_inicio);
+
+        const evento_atualizado = await evento_service.updateEvento(id, result2.data.nome, result2.data.duracao, result2.data.comunidadeId, dataConvertida)
         
         //Caso o evento não tenha sido atualizado
         if (!evento_atualizado) {
@@ -42,8 +65,16 @@ export const atualizarEventoController = async (req: Request, res: Response) => 
 //Função que chama o serviço para eliminar um evento
 export const eliminarEventoController = async (req: Request, res: Response) => {
     try{
-        const id = Number(req.params.id)
-        const evento_eliminado = await evento_service.deleteEvento(id)
+        const result = eventoID.safeParse(req.params);
+        
+        if (!result.success) {
+            return res.status(400).json({
+                errors: result.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+        
+        const evento_eliminado = await evento_service.deleteEvento(result.data.id)
 
         res.status(200).json(evento_eliminado)
     } catch(error){

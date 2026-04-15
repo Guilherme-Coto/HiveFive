@@ -9,6 +9,12 @@ export const findAllComunidades = async () => {
     return comunidades.map(c => c.metadata); //retorna apenas os metadados
 };
 
+//Serviço que retorna uma comunidade com um determinado id
+export const findComunidadesById = async (id: number) => {
+    const comunidade = await prisma.comunidade.findUnique({ where: { id }})
+    return comunidade;
+}
+
 //Serviço que retorna todas as comunidades com determinado topico
 export const findComunidadeByTopico = async (id: number) => {
     const comunidades = await Comunidade.find({"metadata.topico.id": id}).sort({  timestamp: -1 }).lean();
@@ -96,3 +102,12 @@ export const deleteComunidade = async (id: number) => {
 
     return comunidade
 }
+
+//Serviço que encontra lista de comunidades com dado nome
+export const getComunidadeByNome = async (nome: string) => {
+    const comunidades = await Comunidade.find({
+        "metadata.nome": { $regex: nome, $options: "i" }
+    }).lean();
+
+    return comunidades.map(c => c.metadata);
+};

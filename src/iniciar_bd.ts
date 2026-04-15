@@ -3,6 +3,7 @@ import { Comunidade } from './../mongose/comunidade.js'
 
 
 async function eliminar_dados() {
+    //Eliminar dados do SQL
     await prisma.salvo.deleteMany();
     await prisma.like.deleteMany();
     await prisma.comentario.deleteMany();
@@ -16,6 +17,9 @@ async function eliminar_dados() {
     await prisma.comunidade.deleteMany();
     await prisma.topico.deleteMany();
     await prisma.utilizador.deleteMany();
+
+    //Eliminar dados da Mongo DB
+    await Comunidade.deleteMany({});
 
     console.log("Dados eliminados com sucesso.")
 }
@@ -103,40 +107,6 @@ async function inicializa_dados() {
         })
         )
     );
-
-
-    const membrosDados: { id_utilizador: number; id_comunidade: number; tipo: string }[] = [
-        { id_utilizador: utilizadores[0].id,  id_comunidade: comunidades[0].id,    tipo: "comunidade" },
-        { id_utilizador: utilizadores[1].id,  id_comunidade: comunidades[1].id,    tipo: "comunidade" },
-        { id_utilizador: utilizadores[2].id,  id_comunidade: comunidades[2].id,    tipo: "comunidade" },
-        { id_utilizador: utilizadores[3].id,  id_comunidade: comunidades[3].id,    tipo: "comunidade" },
-        { id_utilizador: utilizadores[4].id,  id_comunidade: comunidades[4].id,    tipo: "comunidade" },
-        { id_utilizador: utilizadores[5].id,  id_comunidade: subComunidades[0].id, tipo: "subcomunidade" },
-        { id_utilizador: utilizadores[6].id,  id_comunidade: subComunidades[1].id, tipo: "subcomunidade" },
-        { id_utilizador: utilizadores[7].id,  id_comunidade: subComunidades[2].id, tipo: "subcomunidade" },
-        { id_utilizador: utilizadores[8].id,  id_comunidade: subComunidades[3].id, tipo: "subcomunidade" },
-        { id_utilizador: utilizadores[9].id,  id_comunidade: subComunidades[4].id, tipo: "subcomunidade" },
-        { id_utilizador: utilizadores[10].id, id_comunidade: comunidades[0].id,    tipo: "comunidade" },
-        { id_utilizador: utilizadores[11].id, id_comunidade: comunidades[1].id,    tipo: "comunidade" },
-        { id_utilizador: utilizadores[12].id, id_comunidade: comunidades[2].id,    tipo: "comunidade" },
-        { id_utilizador: utilizadores[13].id, id_comunidade: subComunidades[0].id, tipo: "subcomunidade" },
-        { id_utilizador: utilizadores[14].id, id_comunidade: subComunidades[1].id, tipo: "subcomunidade" },
-    ];
-    
-    //insere os membros 
-    for (let i: number = 0; i < membrosDados.length; i++) {
-        await Comunidade.findOneAndUpdate(
-            { "metadata.comunidadeId": membrosDados[0].id_comunidade }, //encontra pelo id
-            { 
-            $push: { "metadata.membros": {
-                id: membrosDados[0].id_utilizador,
-            }}
-            }
-        );
-    }
-
-
-    await Promise.all(membrosDados.map((m) => prisma.membro.create({ data: m })));
 
     const criadoresComunidades = await Promise.all(
         comunidades.map((c, i) =>
@@ -276,5 +246,14 @@ async function inicializa_dados() {
     
 }
 
-eliminar_dados()
-inicializa_dados()
+async function run() {
+    try {
+        await eliminar_dados();
+        await inicializa_dados();
+        console.log("Processo concluído com sucesso!");
+    } catch (error) {
+        console.error("Erro durante a execução:", error);
+    } 
+}
+
+run();
