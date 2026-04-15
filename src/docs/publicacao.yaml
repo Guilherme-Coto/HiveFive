@@ -66,7 +66,27 @@ paths:
           description: Publicação removida com sucesso
         '404':
           description: Publicaçao não encontrada
-
+  /publicacao/comunidade/{id}:
+    get:
+      tags: [Publicações]
+      summary: Procura publicações de determinada comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Publicações encontradas com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Publicações não encontradas
 components:
   schemas:
     Cria_Publicacao:
