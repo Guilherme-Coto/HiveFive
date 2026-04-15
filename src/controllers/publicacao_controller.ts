@@ -62,15 +62,13 @@ export const createPublicacaoController = async (req: Request, res: Response) =>
       return res.status(400).json({ error: "Invalid data" });
     }
 
-    const publicacao = await prisma.publicacao.create({
-      data: {
-        mensagem,
-        midia,
-        tipo,
-        comunidadeId,
-        utilizadorId,
-      },
-    });
+    const publicacao = await publicacao_service.createPublicacao(
+      mensagem,
+      midia,
+      tipo,
+      comunidadeId,
+      utilizadorId
+    );
 
     return res.json(publicacao);
   } catch (error) {
