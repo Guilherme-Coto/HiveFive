@@ -1,4 +1,4 @@
-Passoa para correr os ficheiros
+Passos para correr os ficheiros
 
 1.
 .env como os links corretos, nomeadamente a variável:
@@ -25,10 +25,10 @@ npm install -D @types/mongoose
 npx prisma migrate reset
 npx prisma generate
 
-3. Ir para o Swagger
+3. Aceder ao Swagger
 http://localhost:3000/api-docs
 
-4. Correr o fihceiro de dados
+4. Correr o ficheiro de dados
 
 Existe um ficheiro que apaga todos os dados da base de dados e insere os dados que consideramos úteis
 para testar o nosso projeto. Basta correr o comando:
