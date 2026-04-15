@@ -17,6 +17,8 @@ npx prisma migrate dev --name criacao_utilizadores
 npx prisma generate
 npm install zod@^4.0.0 swagger-ui-express@^5.0.0 swagger-jsdoc@^6.0.0
 npm install -D @types/swagger-ui-express @types/swagger-jsdoc
+npm install mongoose
+npm install -D @types/mongoose
 
 npx tsx watch src/server.ts 
 

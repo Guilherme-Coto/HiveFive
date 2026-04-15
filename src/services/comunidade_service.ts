@@ -15,6 +15,13 @@ export const findComunidadeByTopico = async (id: number) => {
     return comunidades.map(c => c.metadata)
 }
 
+//Serviço que retorna todas as comunidades que um dado utilizador pertence
+export const findComunidadesByUtilizador = async (id: number) => {
+    console.log(id)
+    const comunidades = await Comunidade.find({"metadata.membros.id": id}).sort({  timestamp: -1 }).lean();
+    return comunidades.map(c => c.metadata)
+}
+
 //Serviço que cria uma comunidade na base de dados e retorna-a
 export const createComunidade = async (nome: string, descricao: string, regras: string, topicoId: number) => {
     //insere a comunidade na base de dados SQL

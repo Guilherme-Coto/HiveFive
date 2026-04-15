@@ -1,8 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as comunidade_service from '../services/comunidade_service.js';
-import * as membro_service from '../services/membro_service.js'
 import { comunidadeCreateSchema, comunidadeID } from '../schemas/comunidade_schema.js';
-import { membroSchema } from '../schemas/membro_schema.js';
 
 //Função que chama o serviço de ir buscar todas as comunidades
 export const getComunidadesController = async (req: Request, res: Response) => {
@@ -88,22 +86,16 @@ export const getComunidadesByTopicoController = async(req: Request, res: Respons
     }
 }
 
-//Função que chama o serviço para juntar alguém a uma dada comunidade
-export const joinUtilizadorToComunidadeController = async(req: Request, res: Response) => {
+//Função que chama o serviço para encontrar as comunidades que um utilizador pertence
+export const getComunidadesByUtilizadorController = async(req: Request, res: Response) => {
     try{
-        const result = membroSchema.safeParse(req.body);
-        
-        if (!result.success) {
-            return res.status(400).json({
-                errors: result.error.issues.map(
-                (issue) => `${issue.path}: ${issue.message}`,),
-            });
-        }
+        const id_utilizador = Number(req.params.id);
+        const comunidades = await comunidade_service.findComunidadesByUtilizador(id_utilizador)
 
-        const registo_membro = await membro_service.joinUtilizadorToComunidade(result.data.id_utilizador, result.data.id_comunidade, "comunidade");
-        res.status(200).json(registo_membro);
+        res.status(200).json(comunidades)
     }
     catch(error){
-        res.status(404).json({ error: "Utilizador ou comunidade não encontrado"})
+        res.status(404).json({ error: "Utilizador não encontrado"})
     }
 }
+

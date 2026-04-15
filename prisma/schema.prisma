@@ -98,6 +98,8 @@ model Membro {
   id_comunidade Int //Não vai ser possível garantir a integridade referencial
   tipo String //Se é comunidade ou sub-comunidade
   joinedAt DateTime @default(now())
+  @@unique([id_utilizador, id_comunidade, tipo]) //evita salvar duplicado
+
 }
 
 model Publicacao {
