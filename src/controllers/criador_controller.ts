@@ -40,3 +40,8 @@ export const getCriadorController = async (req: Request, res: Response) => {
         res.status(400).json({ error: "Erro ao listar." });
     }
 };
+
+export const getTodosCriadorController = async (req: Request, res: Response) => {
+        const criadores = await criador_service.listarTodosCriador();
+        res.json(criadores);
+};

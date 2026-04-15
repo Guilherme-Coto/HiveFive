@@ -6,5 +6,5 @@ export const createCriadorSchema = z.object({
 });
 
 export const idParamSchema = z.object({
-    id: z.coerce.number().int().positive("O ID deve ser um número inteiro positivo")
+    id_comunidade: z.coerce.number().int().positive("O ID deve ser um número inteiro positivo")
 });
