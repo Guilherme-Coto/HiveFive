@@ -8,15 +8,11 @@ export const joinUtilizadorToComunidade = async(id_utilizador: number, id_comuni
         data: {id_utilizador, id_comunidade, tipo }
     }); 
 
-    const id = id_utilizador; //para procurar na tabela utilizadors
-    const utilizador = await prisma.utilizador.findUnique({ where: { id }})
-
     await Comunidade.findOneAndUpdate(
         { "metadata.comunidadeId": id_comunidade }, //encontra pelo id
         { 
            $push: { "metadata.membros": {
                 id: id_utilizador,
-                nome: utilizador?.nome //o ? é apenas por sintaxe, porque aqui é garantido que o utilizador exista
            }}
         }
     );

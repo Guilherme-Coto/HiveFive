@@ -114,24 +114,20 @@ paths:
             Acesso proibido. [cite_start]Permissões insuficientes. [cite: 211]
         404:
           description: Comunidade ou utilizador não encontrado.
-  /comunidade/utilizador/{id}:
-    post:
+  /comunidade/utilizador/{id_utilizador}:
+    get:
       tags: [Comunidades]
-      summary: Adiciona um membro à comunidade
-      requestBody:
-        description: Dados necessários para adicionar um membro a uma comunidade
+      summary: Retorna a lista de todas as comunidades que um dado utilizador pertence.
+      parameters:
+      - in: path
+        name: id_utilizador
         required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Membro'
+        schema:
+          type: integer
+        description: ID do utilizador a procurar
       responses:
-        '201':
-          description: Membro adicionado com sucesso criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Membro'
+        200:
+          description: Sucesso
 components:
   schemas:
     Cria_Comunidade:
@@ -149,8 +145,3 @@ components:
         descricao: { type: string }
         regras: { type: string }
         topicoId: { type: integer }
-    Membro:
-      type: object
-      properties:
-        id_utilizador: { type: integer }
-        id_comunidade: { type: integer }
