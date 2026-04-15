@@ -144,20 +144,6 @@ paths:
           description: Sucesso.
         400:
           descript: Nome inválido.
-  /comunidade/utilizador/{id_utilizador}:
-    get:
-      tags: [Comunidades]
-      summary: Retorna a lista de todas as comunidades que um dado utilizador pertence.
-      parameters:
-      - in: path
-        name: id_utilizador
-        required: true
-        schema:
-          type: integer
-        description: ID do utilizador a procurar
-      responses:
-        200:
-          description: Sucesso
 components:
   schemas:
     Cria_Comunidade:
