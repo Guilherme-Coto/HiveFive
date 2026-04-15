@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as notificacao_service from '../services/notificacao_service.js';
+import { notificacaoCreateSchema, notificacaoID } from '../schemas/notificacao_schema.js';
 
 //Função que chama o serviço de ir buscar todas as notificações
 export const getAllNotificacoesController = async (req: Request, res: Response) => {
@@ -9,7 +10,12 @@ export const getAllNotificacoesController = async (req: Request, res: Response) 
 
 //Função que chama o serviço de ir buscar uma notificação pelo ID
 export const getNotificacaoByIdController = async (req: Request, res: Response) => {
-    const id = req.params.id as string;
+    const result = notificacaoID.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    const id = result.data.id;
     const notificacao = await notificacao_service.findNotificacaoById(id);
     if (!notificacao) return res.status(404).json({ error: "Notificação não encontrada" });
     res.json(notificacao);
@@ -18,10 +24,7 @@ export const getNotificacaoByIdController = async (req: Request, res: Response) 
 //Função que chama o serviço de ir buscar todas as notificações de um utilizador
 export const getNotificacoesByUtilizadorController = async (req: Request, res: Response) => {
     const utilizador_id = parseInt(req.params.id as string);
-    
-    if (isNaN(utilizador_id)) {
-        return res.status(400).json({ error: "ID do utilizador inválido" });
-    }
+    if (isNaN(utilizador_id)) return res.status(400).json({ error: "ID do utilizador inválido" });
     
     const notificacoes = await notificacao_service.findNotificacoesByUtilizador(utilizador_id);
     res.json(notificacoes);
@@ -30,10 +33,7 @@ export const getNotificacoesByUtilizadorController = async (req: Request, res: R
 //Função que chama o serviço de ir buscar notificações lidas de um utilizador
 export const getNotificacoesLidasByUtilizadorController = async (req: Request, res: Response) => {
     const utilizador_id = parseInt(req.params.id as string);
-    
-    if (isNaN(utilizador_id)) {
-        return res.status(400).json({ error: "ID do utilizador inválido" });
-    }
+    if (isNaN(utilizador_id)) return res.status(400).json({ error: "ID do utilizador inválido" });
     
     const notificacoes = await notificacao_service.findNotificacoesLidasByUtilizador(utilizador_id);
     res.json(notificacoes);
@@ -42,10 +42,7 @@ export const getNotificacoesLidasByUtilizadorController = async (req: Request, r
 //Função que chama o serviço de ir buscar notificações não lidas de um utilizador
 export const getNotificacoesNaoLidasByUtilizadorController = async (req: Request, res: Response) => {
     const utilizador_id = parseInt(req.params.id as string);
-    
-    if (isNaN(utilizador_id)) {
-        return res.status(400).json({ error: "ID do utilizador inválido" });
-    }
+    if (isNaN(utilizador_id)) return res.status(400).json({ error: "ID do utilizador inválido" });
     
     const notificacoes = await notificacao_service.findNotificacoesNaoLidasByUtilizador(utilizador_id);
     res.json(notificacoes);
@@ -53,8 +50,13 @@ export const getNotificacoesNaoLidasByUtilizadorController = async (req: Request
 
 //Função que chama o serviço para criar uma notificação
 export const createNotificacaoController = async (req: Request, res: Response) => {
+    const result = notificacaoCreateSchema.safeParse(req.body);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+
     try {
-        const { utilizador_id, tipo, titulo, mensagem, metadata } = req.body;
+        const { utilizador_id, tipo, titulo, mensagem, metadata } = result.data;
         const newNotificacao = await notificacao_service.createNotificacao(utilizador_id, tipo, titulo, mensagem, metadata);
         res.status(201).json(newNotificacao);
     } catch (error) {
@@ -68,9 +70,10 @@ export const updateNotificacaoController = async (req: Request, res: Response) =
         const id = req.params.id as string;
         const updates = req.body;
         const updated = await notificacao_service.updateNotificacao(id, updates);
+        if (!updated) return res.status(404).json({ error: "Notificação não encontrada" });
         res.json(updated);
     } catch (error) {
-        res.status(400).json({ error: "Erro ao atualizar notificação" });
+        res.status(400).json({ error: "Erro ao atualizar" });
     }
 };
 
