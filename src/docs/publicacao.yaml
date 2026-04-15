@@ -1,0 +1,88 @@
+paths:
+  /publicacao/:
+    get:
+      tags: [Publicações]
+      summary: Retorna a lista de todas as publicações
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Publicações]
+      summary: Cria uma nova publicação
+      requestBody:
+        description: Dados necessários para criar uma publicação
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Publicacao'
+      responses:
+        '201':
+          description: Publicação criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publicacao' 
+        '400': 
+          description: Erro ao criar a publicação
+  /publicacao/{id}:
+    put:
+      tags: [Publicações]
+      summary: Atualiza uma publicação existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Publicacao'
+      responses:
+        '200':
+          description: Publicação atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Publicação não encontrada
+    delete:
+      tags: [Publicações]
+      summary: Remove uma publicação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Publicação removida com sucesso
+        '404':
+          description: Publicaçao não encontrada
+
+components:
+  schemas:
+    Cria_Publicacao:
+      type: object
+      properties:
+        mensagem: { type: string }
+        midia: { type: string }
+        tipo: { type: string }
+        comunidadeId: { type: integer }
+        utilizadorId: { type: integer }
+    Publicacao:
+      type: object
+      properties:
+        id: { type: integer }
+        mensagem: { type: string }
+        midia: { type: string }
+        tipo: { type: string }
+        comunidadeId: { type: integer }
+        utilizadorId: { type: integer }

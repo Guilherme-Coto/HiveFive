@@ -1,14 +1,14 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 interface IComunidade extends Document {
-  comunidadeId: string;
-  action: string; //a ação
   metadata: any; //aqui podem ser guardados quaisquer dados
+  tipo: string;
   timestamp: Date;
 }
 
 const ComunidadeSchema: Schema = new Schema({
   metadata: { type: Schema.Types.Mixed }, //permite inserir quaisquer dados
+  tipo: { type: String, default: "comunidade" }, //Se é comunidade ou subcomunidade
   timestamp: { type: Date, default: Date.now }
 });
 

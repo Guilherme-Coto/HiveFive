@@ -1,0 +1,28 @@
+import { prisma } from '../lib/prisma.js';
+
+export const adicionarCriador = async (id_utilizador: number, id_comunidade: number) => {
+    const utilizadorExiste = await prisma.utilizador.findUnique({
+        where: { id: id_utilizador }
+    });
+
+    const criadorJaExiste = await prisma.criador.findFirst({
+        where: { id_comunidade }
+    });
+
+    return await prisma.criador.create({
+        data: { id_utilizador, id_comunidade }
+    });
+};
+
+export const removerCriador = async (id: number) => {
+    return await prisma.criador.delete({
+        where: { id }
+    });
+};
+
+export const listarCriador = async(id_comunidade: number) => {
+    return await prisma.criador.findMany({
+        where: { id_comunidade },
+        include: { utilizador: { select: { nome: true, email: true } } }
+    });
+};
