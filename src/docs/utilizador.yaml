@@ -1,5 +1,5 @@
 paths:
-  /users/:
+  /utilizador/:
     get:
       tags: [Utilizadores]
       summary: Retorna a lista de todos os utilizadores
@@ -25,7 +25,7 @@ paths:
                 $ref: '#/components/schemas/Utilizador'
         '400':
           description: Dados inválidos ou email já existente
-  /users/login:
+  /utilizador/login:
     post:
       tags: [Autenticação]
       summary: Realiza o login e cria uma sessão
@@ -48,7 +48,7 @@ paths:
         '400':
           description: Credenciais inválidas
 
-  /users/{id}:
+  /utilizador/{id}:
     get:
       tags: [ Utilizadores ]
       summary: Retorna os detalhes de um utilizador específico

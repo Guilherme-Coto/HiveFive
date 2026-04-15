@@ -12,4 +12,4 @@ const VotacaoSchema: Schema = new Schema({
   timestamp: { type: Date, default: Date.now }
 });
 
-export const Votacao = mongoose.model<IVotacao>('Votacao', VotacaoSchema);
+export const Votacao = mongoose.model<IVotacao>('Votacao', VotacaoSchema, 'votacoes');

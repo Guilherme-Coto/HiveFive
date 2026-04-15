@@ -24,8 +24,8 @@ import { specs } from './lib/swagger.js';
 const app = express();
 
 app.use(express.json());
-app.use('/users', utilizador_route);
-app.use('/moderadores', moderador_route);
+app.use('/utilizador', utilizador_route);
+app.use('/moderador', moderador_route);
 app.use('/criador', criador_route);
 app.use('/comunidade', comunidade_route);
 app.use('/subcomunidade', subcomunidade_route);
