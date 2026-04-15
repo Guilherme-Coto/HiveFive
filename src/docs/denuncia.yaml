@@ -1,47 +1,49 @@
 paths:
-  /denuncias:
+  /denuncia:
     get:
-      tags: [Denúncias]
-      summary: Retorna a lista de todas as denúncias
+      tags: [Denuncia]
+      summary: Lista todas as denúncias
       responses:
         200:
           description: Sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ListaDenuncias'
     post:
-      tags: [Denúncias]
+      tags: [Denuncia]
       summary: Cria uma nova denúncia
       requestBody:
-        description: Dados necessários para criar uma denúncia
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CriaDenuncia'
+              type: object
+              properties:
+                denunciante_id:
+                  type: integer
+                alvo_tipo:
+                  type: string
+                alvo_id:
+                  type: string
+                motivo:
+                  type: string
       responses:
-        '201':
-          description: Denúncia criada com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Denuncia'
-  /denuncias/pendentes:
+        201:
+          description: Denúncia criada
+
+  /denuncia/{id}:
     get:
-      tags: [Denúncias]
-      summary: Retorna a lista de denúncias pendentes
+      tags: [Denuncia]
+      summary: Lista uma denúncia pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
       responses:
         200:
           description: Sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ListaDenuncias'
-  /denuncias/{id}/resolver:
     put:
-      tags: [Denúncias]
-      summary: Resolve uma denúncia
+      tags: [Denuncia]
+      summary: Atualiza uma denúncia
       parameters:
         - name: id
           in: path
@@ -53,20 +55,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ResolveDenuncia'
+              type: object
       responses:
-        '200':
-          description: Denúncia resolvida com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Denuncia'
-        '404':
-          description: Denúncia não encontrada
-  /denuncias/{id}:
+        200:
+          description: Denúncia atualizada
     delete:
-      tags: [Denúncias]
-      summary: Remove uma denúncia
+      tags: [Denuncia]
+      summary: Elimina uma denúncia
       parameters:
         - name: id
           in: path
@@ -74,73 +69,51 @@ paths:
           schema:
             type: string
       responses:
-        '204':
-          description: Denúncia removida com sucesso
-        '404':
-          description: Denúncia não encontrada
+        204:
+          description: Denúncia eliminada
 
-components:
-  schemas:
-    CriaDenuncia:
-      type: object
-      required:
-        - denunciante_id
-        - alvo_tipo
-        - alvo_id
-        - motivo
-      properties:
-        denunciante_id:
-          type: integer
-        alvo_tipo:
-          type: string
-        alvo_id:
-          type: string
-        motivo:
-          type: string
-    ResolveDenuncia:
-      type: object
-      required:
-        - acao
-        - moderador_id
-      properties:
-        acao:
-          type: string
-        moderador_id:
-          type: integer
-        observacoes:
-          type: string
-    Denuncia:
-      type: object
-      properties:
-        _id:
-          type: string
-        denunciante_id:
-          type: integer
-        metadata:
-          type: object
-          properties:
-            alvo_tipo:
-              type: string
-            alvo_id:
-              type: string
-            motivo:
-              type: string
-            estado:
-              type: string
-            acao_tomada:
-              type: string
-              nullable: true
-            moderador_id:
-              type: integer
-              nullable: true
-            data_resolucao:
-              type: string
-              format: date-time
-              nullable: true
-        timestamp:
-          type: string
-          format: date-time
-    ListaDenuncias:
-      type: array
-      items:
-        $ref: '#/components/schemas/Denuncia'
+  /denuncia/tipo/utilizador:
+    get:
+      tags: [Denuncia]
+      summary: Lista denúncias feitas a utilizadores
+      responses:
+        200:
+          description: Sucesso
+
+  /denuncia/tipo/comunidades:
+    get:
+      tags: [Denuncia]
+      summary: Lista denúncias feitas a comunidades
+      responses:
+        200:
+          description: Sucesso
+
+  /denuncia/tipo/publicacoes:
+    get:
+      tags: [Denuncia]
+      summary: Lista denúncias feitas a publicações
+      responses:
+        200:
+          description: Sucesso
+
+  /denuncia/tipo/comentario:
+    get:
+      tags: [Denuncia]
+      summary: Lista denúncias feitas a comentários
+      responses:
+        200:
+          description: Sucesso
+
+  /denuncia/utilizador/{denunciante_id}:
+    get:
+      tags: [Denuncia]
+      summary: Lista denúncias feitas por um utilizador
+      parameters:
+        - name: denunciante_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
