@@ -76,34 +76,32 @@ export const createPublicacao = async (
 
 //Serviço que atualiza uma publicação na base de dados e retorna-a (SQL + Mongo)
 export const updatePublicacao = async (
-    id: number,
-    mensagem: string,
-    midia: string,
-    tipo: string,
-    comunidadeId: number,
-    utilizadorId: number
+  id: number,
+  mensagem: string,
+  midia: string,
+  tipo: string,
+  comunidadeId: number,
+  utilizadorId: number
 ) => {
 
-    //atualiza os dados na base de dados relacional
-    const publicacao = await prisma.publicacao.update({
-        where: { id },
-        data: { mensagem, midia, tipo, comunidadeId, utilizadorId }
-    });
+  const publicacao = await prisma.publicacao.update({
+    where: { id },
+    data: { mensagem, midia, tipo, comunidadeId, utilizadorId }
+  });
 
-    //atualiza os dados na base de dados Mongo
-    await PublicacaoMongo.findOneAndUpdate(
-        { "metadata.publicacaoId": id }, //encontra pelo id
-        {
-            $set: {
-                "metadata.mensagem": mensagem,
-                "metadata.midia": midia,
-                "metadata.tipo": tipo,
-                timestamp: new Date()
-            }
-        }
-    );
+  await PublicacaoMongo.findOneAndUpdate(
+    { "metadata.publicacaoId": Number(id) },
+    {
+      $set: {
+        "metadata.mensagem": mensagem,
+        "metadata.midia": midia,
+        "metadata.tipo": tipo,
+        "timestamp": new Date()
+      }
+    }
+  );
 
-    return publicacao;
+  return publicacao;
 };
 
 //Serviço que elimina uma publicação na base de dados e retorna-a (SQL + Mongo)
