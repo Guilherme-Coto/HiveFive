@@ -40,12 +40,8 @@ export const atualizarUserController = async (req: Request, res: Response) => {
         if (!parametros.success) {
             return res.status(400).json({ errors: parametros.error.issues.map(i => i.message) });
         }
-        const body = userCreateSchema.safeParse(req.body);
-        if (!body.success) {
-            return res.status(400).json({errors: body.error.issues.map((issue) => `${issue.path}: ${issue.message}`,),});
-        }
-        const user_atulizado = await userService.updateUser(parametros.data.id, body.data);
-
+        const body = req.body;
+        const user_atulizado = await userService.updateUser(parametros.data.id, body);
         res.status(200).json(user_atulizado)
     } catch(error){
         res.status(400).json({ error: "Invalid data" });

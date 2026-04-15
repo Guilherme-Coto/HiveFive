@@ -1,126 +1,37 @@
 paths:
-  /produtos:
+  /produto:
     get:
-      tags: [Produtos]
-      summary: Retorna a lista de todos os produtos
+      tags: [Produto]
+      summary: Lista todos os produtos
       responses:
         200:
           description: Sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ListaProdutos'
     post:
-      tags: [Produtos]
+      tags: [Produto]
       summary: Cria um novo produto
       requestBody:
-        description: Dados necessários para criar um produto
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CriaProduto'
-      responses:
-        '201':
-          description: Produto criado com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Produto'
-  /produtos/{id}/seguir:
-    post:
-      tags: [Produtos]
-      summary: Seguir um produto
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required:
-                - utilizador_id
               properties:
-                utilizador_id:
-                  type: integer
-      responses:
-        '200':
-          description: Produto seguido com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Produto'
-        '404':
-          description: Produto não encontrado
-  /produtos/{id}/deixar_seguir:
-    post:
-      tags: [Produtos]
-      summary: Deixar de seguir um produto
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - utilizador_id
-              properties:
-                utilizador_id:
-                  type: integer
-      responses:
-        '200':
-          description: Produto deixado de seguir com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Produto'
-        '404':
-          description: Produto não encontrado
-  /produtos/{id}/preco:
-    put:
-      tags: [Produtos]
-      summary: Atualiza o preço de um produto
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - preco
-              properties:
+                nome:
+                  type: string
                 preco:
                   type: number
+                url:
+                  type: string
+                loja:
+                  type: string
       responses:
-        '200':
-          description: Preço atualizado com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Produto'
-        '404':
-          description: Produto não encontrado
-  /produtos/{id}:
-    delete:
-      tags: [Produtos]
-      summary: Remove um produto
+        201:
+          description: Produto criado
+
+  /produto/{id}:
+    get:
+      tags: [Produto]
+      summary: Lista um produto pelo ID
       parameters:
         - name: id
           in: path
@@ -128,63 +39,49 @@ paths:
           schema:
             type: string
       responses:
-        '204':
-          description: Produto removido com sucesso
-        '404':
-          description: Produto não encontrado
+        200:
+          description: Sucesso
+    put:
+      tags: [Produto]
+      summary: Atualiza um produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        200:
+          description: Produto atualizado
+    delete:
+      tags: [Produto]
+      summary: Elimina um produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        204:
+          description: Produto eliminado
 
-components:
-  schemas:
-    CriaProduto:
-      type: object
-      required:
-        - nome
-        - preco
-        - url
-        - loja
-      properties:
-        nome:
-          type: string
-        preco:
-          type: number
-        url:
-          type: string
-        loja:
-          type: string
-    Produto:
-      type: object
-      properties:
-        _id:
-          type: string
-        metadata:
-          type: object
-          properties:
-            nome:
-              type: string
-            preco_atual:
-              type: number
-            url_produto:
-              type: string
-            loja:
-              type: string
-            seguidores:
-              type: array
-              items:
-                type: integer
-            historico_precos:
-              type: array
-              items:
-                type: object
-                properties:
-                  preco:
-                    type: number
-                  data:
-                    type: string
-                    format: date-time
-        timestamp:
-          type: string
-          format: date-time
-    ListaProdutos:
-      type: array
-      items:
-        $ref: '#/components/schemas/Produto'
+  /produto/utilizador/{utilizador_id}:
+    get:
+      tags: [Produto]
+      summary: Lista produtos que um utilizador segue
+      parameters:
+        - name: utilizador_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso

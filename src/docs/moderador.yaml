@@ -1,5 +1,5 @@
 paths:
-  /moderadores/:
+  /moderador/:
     post:
       tags: [Moderadores]
       summary: Promove um utilizador a moderador de uma comunidade
@@ -20,7 +20,7 @@ paths:
         '400':
           description: Erro ao promover utilizador
 
-  /moderadores/{id}:
+  /moderador/{id}:
     delete:
       tags: [Moderadores]
       summary: Remove o cargo de moderador
@@ -37,7 +37,7 @@ paths:
         '404':
           description: Moderador não encontrado
 
-  /moderadores/{id_comunidade}:
+  /moderador/{id_comunidade}:
     get:
       tags: [Moderadores]
       summary: Lista todos os moderadores de uma comunidade específica

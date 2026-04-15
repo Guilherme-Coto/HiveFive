@@ -1,23 +1,88 @@
 paths:
   /like/{publicacaoId}:
-    post:
-      tags:
-        - Likes
-      summary: Alternar like numa publicação
+
+    get:
+      tags: [Likes]
+      summary: Retorna todos os likes de uma publicação
       parameters:
-        - in: path
-          description: ID da publicação
-          name: publicacaoId
+        - name: publicacaoId
+          in: path
           required: true
           schema:
             type: integer
       responses:
-        200:
+        '200':
           description: Sucesso
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  liked:
-                    type: boolean
+                $ref: '#/components/schemas/Like_List'
+        '400':
+          description: ID inválido
+        '500':
+          description: Erro ao buscar likes
+          
+    post:
+      tags: [Likes]
+      summary: Alterna like numa publicação (dar like / remover like)
+      parameters:
+        - name: publicacaoId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sucesso ao alternar like
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like_Response'
+        '400':
+          description: ID inválido
+        '500':
+          description: Erro ao processar like
+
+    delete:
+      tags: [Likes]
+      summary: Remove um like de uma publicação
+      parameters:
+        - name: publicacaoId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Like removido com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like_Response'
+        '400':
+          description: ID inválido
+        '500':
+          description: Erro ao remover like
+
+components:
+  schemas:
+    Like:
+      type: object
+      properties:
+        id: { type: integer }
+        utilizadorId: { type: integer }
+        publicacaoId: { type: integer }
+
+    Like_Response:
+      type: object
+      properties:
+        liked: { type: boolean }
+
+    Like_List:
+      type: object
+      properties:
+        total: { type: integer }
+        likes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Like'

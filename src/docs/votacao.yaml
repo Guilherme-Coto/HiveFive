@@ -1,47 +1,28 @@
 paths:
-  /votacoes:
+  /votacao:
     get:
-      tags: [Votações]
-      summary: Retorna a lista de todas as votações
+      tags: [Votacao]
+      summary: Lista todas as votações
       responses:
         200:
           description: Sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ListaVotacoes'
-    post:
-      tags: [Votações]
-      summary: Cria uma nova votação
-      requestBody:
-        description: Dados necessários para criar uma votação
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CriaVotacao'
-      responses:
-        '201':
-          description: Votação criada com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Votacao'
-  /votacoes/ativas:
+
+  /votacao/{id}:
     get:
-      tags: [Votações]
-      summary: Retorna a lista de votações ativas
+      tags: [Votacao]
+      summary: Lista uma votação pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
       responses:
         200:
           description: Sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ListaVotacoes'
-  /votacoes/{id}/votar:
-    post:
-      tags: [Votações]
-      summary: Registar um voto
+    put:
+      tags: [Votacao]
+      summary: Atualiza uma votação
       parameters:
         - name: id
           in: path
@@ -53,19 +34,52 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Voto'
+              type: object
       responses:
-        '200':
-          description: Voto registado com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Votacao'
-        '400':
-          description: Erro no voto
-  /votacoes/{id}/fechar:
+        200:
+          description: Votação atualizada
+    delete:
+      tags: [Votacao]
+      summary: Elimina uma votação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        204:
+          description: Votação eliminada
+
+  /votacao/{id}/votar:
+    post:
+      tags: [Votacao]
+      summary: Regista um voto numa votação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                utilizador_id:
+                  type: integer
+                voto:
+                  type: string
+                  enum: [sim, nao, neutro]
+      responses:
+        200:
+          description: Voto registado
+
+  /votacao/{id}/fechar:
     put:
-      tags: [Votações]
+      tags: [Votacao]
       summary: Fecha uma votação manualmente
       parameters:
         - name: id
@@ -74,109 +88,156 @@ paths:
           schema:
             type: string
       responses:
-        '200':
-          description: Votação fechada com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Votacao'
-        '404':
-          description: Votação não encontrada
-  /votacoes/{id}:
-    delete:
-      tags: [Votações]
-      summary: Remove uma votação
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '204':
-          description: Votação removida com sucesso
-        '404':
-          description: Votação não encontrada
+        200:
+          description: Votação fechada
 
-components:
-  schemas:
-    CriaVotacao:
-      type: object
-      required:
-        - criador_id
-        - nome
-        - descricao
-        - data_fim
-        - total_votos_necessarios
-      properties:
-        criador_id:
-          type: integer
-        nome:
-          type: string
-        descricao:
-          type: string
-        data_fim:
-          type: string
-          format: date-time
-        total_votos_necessarios:
-          type: integer
-    Voto:
-      type: object
-      required:
-        - utilizador_id
-        - voto
-      properties:
-        utilizador_id:
-          type: integer
-        voto:
-          type: string
-          enum: [sim, nao, neutro]
-    Votacao:
-      type: object
-      properties:
-        _id:
-          type: string
-        criador_id:
-          type: integer
-        metadata:
-          type: object
-          properties:
-            nome:
-              type: string
-            descricao:
-              type: string
-            estado:
-              type: string
-            data_inicio:
-              type: string
-              format: date-time
-            data_fim:
-              type: string
-              format: date-time
-            total_votos_necessarios:
-              type: integer
-            votos_sim:
-              type: integer
-            votos_nao:
-              type: integer
-            votos_neutros:
-              type: integer
-            votantes:
-              type: array
-              items:
-                type: object
-                properties:
-                  utilizador_id:
-                    type: integer
-                  voto:
-                    type: string
-            resultado:
-              type: string
-              nullable: true
-        timestamp:
-          type: string
-          format: date-time
-    ListaVotacoes:
-      type: array
-      items:
-        $ref: '#/components/schemas/Votacao'
+  /votacao/comunidade:
+    get:
+      tags: [Votacao]
+      summary: Lista todas as votações de abertura de comunidade
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Votacao]
+      summary: Cria uma votação de abertura de comunidade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                criador_id:
+                  type: integer
+                nome:
+                  type: string
+                descricao:
+                  type: string
+                data_fim:
+                  type: string
+                total_votos_necessarios:
+                  type: integer
+                comunidade_proposta:
+                  type: string
+      responses:
+        201:
+          description: Votação criada
+
+  /votacao/comunidade/ativas:
+    get:
+      tags: [Votacao]
+      summary: Lista votações de abertura de comunidade ativas
+      responses:
+        200:
+          description: Sucesso
+
+  /votacao/comunidade/terminadas:
+    get:
+      tags: [Votacao]
+      summary: Lista votações de abertura de comunidade terminadas
+      responses:
+        200:
+          description: Sucesso
+
+  /votacao/moderadores:
+    get:
+      tags: [Votacao]
+      summary: Lista todas as votações para moderadores
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Votacao]
+      summary: Cria uma votação para moderador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                criador_id:
+                  type: integer
+                nome:
+                  type: string
+                descricao:
+                  type: string
+                data_fim:
+                  type: string
+                total_votos_necessarios:
+                  type: integer
+                comunidade_id:
+                  type: integer
+                candidato_id:
+                  type: integer
+      responses:
+        201:
+          description: Votação criada
+
+  /votacao/moderadores/ativas:
+    get:
+      tags: [Votacao]
+      summary: Lista votações para moderadores ativas
+      responses:
+        200:
+          description: Sucesso
+
+  /votacao/moderadores/terminadas:
+    get:
+      tags: [Votacao]
+      summary: Lista votações para moderadores terminadas
+      responses:
+        200:
+          description: Sucesso
+
+  /votacao/eventos:
+    get:
+      tags: [Votacao]
+      summary: Lista todas as votações para eventos
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Votacao]
+      summary: Cria uma votação para evento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                criador_id:
+                  type: integer
+                nome:
+                  type: string
+                descricao:
+                  type: string
+                data_fim:
+                  type: string
+                total_votos_necessarios:
+                  type: integer
+                comunidade_id:
+                  type: integer
+                evento_proposto:
+                  type: string
+      responses:
+        201:
+          description: Votação criada
+
+  /votacao/eventos/ativas:
+    get:
+      tags: [Votacao]
+      summary: Lista votações para eventos ativas
+      responses:
+        200:
+          description: Sucesso
+
+  /votacao/eventos/terminadas:
+    get:
+      tags: [Votacao]
+      summary: Lista votações para eventos terminadas
+      responses:
+        200:
+          description: Sucesso

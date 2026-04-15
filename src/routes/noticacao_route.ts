@@ -1,11 +1,24 @@
 import { Router } from 'express';
-import { getNotificacoesController, createNotificacaoController, marcarLidaNotificacaoController, eliminarNotificacaoController } from '../controllers/notificacao_controller.js';
+import {
+    getAllNotificacoesController,
+    getNotificacaoByIdController,
+    getNotificacoesByUtilizadorController,
+    getNotificacoesLidasByUtilizadorController,
+    getNotificacoesNaoLidasByUtilizadorController,
+    createNotificacaoController,
+    updateNotificacaoController,
+    deleteNotificacaoController
+} from '../controllers/notificacao_controller.js';
 
 const router = Router();
 
-router.get('/:utilizador_id', getNotificacoesController);
+router.get('/', getAllNotificacoesController);
+router.get('/:id', getNotificacaoByIdController);
+router.get('/utilizador/:id', getNotificacoesByUtilizadorController);
+router.get('/utilizador/lidas/:id', getNotificacoesLidasByUtilizadorController);
+router.get('/utilizador/naolidas/:id', getNotificacoesNaoLidasByUtilizadorController);
 router.post('/', createNotificacaoController);
-router.put('/:id/lida', marcarLidaNotificacaoController);
-router.delete('/:id', eliminarNotificacaoController);
+router.put('/:id', updateNotificacaoController);
+router.delete('/:id', deleteNotificacaoController);
 
 export default router;

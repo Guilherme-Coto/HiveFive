@@ -1,0 +1,30 @@
+Passoa para correr os ficheiros
+
+1.
+.env como os links corretos
+
+2. Correr os seguintes comandos no terminal:
+npm install -g typescript
+npm init -y
+npm install -D typescript ts-node @types/node
+npx tsc --init
+npm install express
+npm install -D @types/express
+npm install -D prisma
+npm install @prisma/client @prisma/adapter-pg pg
+npx prisma migrate reset
+npx prisma migrate dev --name criacao_utilizadores
+npx prisma generate
+npm install zod@^4.0.0 swagger-ui-express@^5.0.0 swagger-jsdoc@^6.0.0
+npm install -D @types/swagger-ui-express @types/swagger-jsdoc
+npm install mongoose
+npm install -D @types/mongoose
+
+npx tsx watch src/server.ts 
+
+3. Ir para o Swagger
+http://localhost:3000/api-docs
+
+4. Correr o fihceiro de dados
+
+5. Teste e divirta-se :)

@@ -26,3 +26,8 @@ export const listarCriador = async(id_comunidade: number) => {
         include: { utilizador: { select: { nome: true, email: true } } }
     });
 };
+
+
+export const listarTodosCriador = async() => {
+    return await prisma.criador.findMany();
+};

@@ -25,8 +25,9 @@ import { specs } from './lib/swagger.js';
 const app = express();
 
 app.use(express.json());
-app.use('/users', utilizador_route);
-app.use('/moderadores', moderador_route);
+
+app.use('/utilizador', utilizador_route);
+app.use('/moderador', moderador_route);
 app.use('/criador', criador_route);
 app.use('/comunidade', comunidade_route);
 app.use('/subcomunidade', subcomunidade_route);
@@ -35,12 +36,12 @@ app.use('/evento', evento_route);
 app.use('/comentario', comentario_route);
 app.use('/publicacao', publicacao_route);
 app.use('/like', like_route);
-app.use('/salvo', salvo_route);
+app.use('/salvos', salvo_route);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs)); //rota do swagger
-app.use('/notificacoes', notificacao_route);
-app.use('/denuncias', denuncia_route);
-app.use('/votacoes', votacao_route);
-app.use('/produtos', produto_route);
+app.use('/notificacao', notificacao_route);
+app.use('/denuncia', denuncia_route);
+app.use('/votacao', votacao_route);
+app.use('/produto', produto_route);
 app.use('/membro', membro_route)
 
 app.listen(3000, () => console.log("Servidor CRUD Prisma ativo em http://localhost:3000"));

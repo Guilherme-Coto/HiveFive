@@ -1,6 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as criador_service from '../services/criador_service.js';
-import { createCriadorSchema, idParamSchema} from '../schemas/criador_schema.js';
+import { createCriadorSchema, idParamSchema, idComunidadeParamSchema} from '../schemas/criador_schema.js';
 
 export const createCriadorController = async (req: Request, res: Response) => {
     try {
@@ -30,7 +30,8 @@ export const deleteCriadorController = async (req: Request, res: Response) => {
 
 export const getCriadorController = async (req: Request, res: Response) => {
     try {
-        const parametros = idParamSchema.safeParse(req.params);
+        const parametros = idComunidadeParamSchema.safeParse(req.params);
+        console.log(parametros)
         if (!parametros.success) {
             return res.status(400).json({ errors: parametros.error.issues.map(i => i.message) });
         }
@@ -40,3 +41,8 @@ export const getCriadorController = async (req: Request, res: Response) => {
         res.status(400).json({ error: "Erro ao listar." });
     }
 };
+
+export const getTodosCriadorController = async (req: Request, res: Response) => {
+        const criadores = await criador_service.listarTodosCriador();
+        res.json(criadores);
+}

@@ -1,8 +1,10 @@
-import express from "express";
-import { likePublicacao } from "../controllers/like_controller.js";
+import { Router } from 'express';
+import { getLikeController, createLikeController, deleteLikeController } from "../controllers/like_controller.js";
 
-const router = express.Router();
+const router = Router();
 
-router.post("/:publicacaoId", likePublicacao);
+router.post("/:publicacaoId", createLikeController);
+router.get("/:publicacaoId", getLikeController);
+router.delete("/:publicacaoId", deleteLikeController);
 
 export default router;
