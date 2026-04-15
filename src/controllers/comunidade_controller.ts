@@ -17,7 +17,6 @@ export const getComuncidadesByIdController = async(req: Request, res: Response) 
         });
     }
 
-
     const comunidade = await comunidade_service.findComunidadesById(result.data.id);
     res.status(200).json(comunidade);
 }

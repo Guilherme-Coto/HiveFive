@@ -23,7 +23,6 @@ export const findComunidadeByTopico = async (id: number) => {
 
 //Serviço que retorna todas as comunidades que um dado utilizador pertence
 export const findComunidadesByUtilizador = async (id: number) => {
-    console.log(id)
     const comunidades = await Comunidade.find({"metadata.membros.id": id}).sort({  timestamp: -1 }).lean();
     return comunidades.map(c => c.metadata)
 }

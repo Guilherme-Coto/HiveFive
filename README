@@ -22,11 +22,20 @@ npm install -D @types/swagger-ui-express @types/swagger-jsdoc
 npm install mongoose
 npm install -D @types/mongoose
 
-npx tsx watch src/server.ts 
+npx prisma migrate reset
+npx prisma generate
 
 3. Ir para o Swagger
 http://localhost:3000/api-docs
 
 4. Correr o fihceiro de dados
 
-5. Teste e divirta-se :)
+Existe um ficheiro que apaga todos os dados da base de dados e insere os dados que consideramos úteis
+para testar o nosso projeto. Basta correr o comando:
+
+npx tsx src/iniciar_bd.ts
+
+5. Correr o servidor
+
+npx tsx watch src/server.ts 
+
