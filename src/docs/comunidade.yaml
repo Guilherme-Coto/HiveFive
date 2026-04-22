@@ -93,7 +93,7 @@ paths:
           description: Sucesso
         '404':
           description: Tópico não encontrado       
-  /comunidade/{id}/{id_utilizador}:
+  /comunidade/{id}/criador/:
     put:
       summary: Atualiza o criador de uma comunidade específica
       description: Permite alterar o utilizador associado como criador de uma comunidade.
@@ -105,12 +105,12 @@ paths:
           schema:
             type: integer
           description: ID da comunidade a atualizar
-        - in: path
-          name: id_utilizador
-          required: true
-          schema:
-            type: integer
-          description: ID do novo utilizador criador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Atualiza_Criador'
       responses:
         201:
           description: Criador da comunidade atualizado com sucesso.
@@ -161,3 +161,10 @@ components:
         descricao: { type: string }
         regras: { type: string }
         topicoId: { type: integer }
+    Atualiza_Criador:
+      type: object
+      required:
+        - id_utilizador
+      properties:
+        id_utilizador:
+          type: integer
