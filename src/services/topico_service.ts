@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import { Comunidade } from '../../mongose/comunidade.js';
 
 //Serviço que retorna todos os tópicos na base de dados
 export const findAllTopicos = async () => {
@@ -25,4 +26,10 @@ export const deleteTopico = async (id: number) => {
     return await prisma.topico.delete({
         where: { id }
     })
+}
+
+//Serviço que retorna todas as comunidades com determinado topico
+export const findComunidadeByTopico = async (id: number) => {
+    const comunidades = await Comunidade.find({"metadata.topico.id": id}).sort({  timestamp: -1 }).lean();
+    return comunidades.map(c => c.metadata)
 }

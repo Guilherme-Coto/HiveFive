@@ -8,6 +8,7 @@ export const getComunidadesController = async (req: Request, res: Response) => {
     res.status(200).json(comunidade); //retorna em formato json todas as comunidades
 };
 
+//Função que chama o serviço de ir buscar uma comunidade por id
 export const getComuncidadesByIdController = async(req: Request, res: Response) => {
     const result = comunidadeID.safeParse(req.params);
     if (!result.success) {
@@ -94,26 +95,6 @@ export const eliminarComunidadeController = async (req: Request, res: Response) 
     }
 }
 
-//Função que chama o serviço para encontrar comunidades pelo tópico
-export const getComunidadesByTopicoController = async(req: Request, res: Response) => {
-    try{
-        const result = comunidadeID.safeParse(req.params);
-        
-        if (!result.success) {
-            return res.status(400).json({
-                errors: result.error.issues.map(
-                (issue) => `${issue.path}: ${issue.message}`,),
-            });
-        }
-
-        const comunidades = await comunidade_service.findComunidadeByTopico(result.data.id)
-
-        res.status(200).json(comunidades)
-    }
-    catch(error){
-        res.status(404).json({ error: "Tópico não encontrado"})
-    }
-}
 
 //Função que chama o serviço para encontrar as comunidades que um utilizador pertence
 export const getComunidadesByUtilizadorController = async(req: Request, res: Response) => {
@@ -136,11 +117,10 @@ export const getComunidadesByUtilizadorController = async(req: Request, res: Res
     }
 }
 
-//Função que chama o serviço para encontrar as comunidades com dado nome
+/*Função que chama o serviço para encontrar as comunidades com dado nome
 export const getComunidadeByNomeController = async(req: Request, res: Response) => {
     try{
-        const result = nomeValido.safeParse(req.params);
-
+        const result = nomeValido.safeParse(req.params.nome);
         if (!result.success) {
             return res.status(400).json({
                 errors: result.error.issues.map(
@@ -155,3 +135,4 @@ export const getComunidadeByNomeController = async(req: Request, res: Response) 
         res.status(400).json({ error: "Nome inválido."})
     }
 }
+*/

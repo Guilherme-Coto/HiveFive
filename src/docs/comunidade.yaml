@@ -77,22 +77,7 @@ paths:
         '204':
           description: Comunidade removido com sucesso
         '404':
-          description: Comunidade não encontrado
-  /comunidade/topico/{id}:
-    get:
-      tags: [Comunidades]
-      summary: Retorna a lista de todas as comunidades de um determinado tópico
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        200:
-          description: Sucesso
-        '404':
-          description: Tópico não encontrado       
+          description: Comunidade não encontrado      
   /comunidade/{id}/{id_utilizador}:
     put:
       summary: Atualiza o criador de uma comunidade específica

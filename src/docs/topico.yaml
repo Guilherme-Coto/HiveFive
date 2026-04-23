@@ -66,7 +66,21 @@ paths:
           description: Tópico removido com sucesso
         '404':
           description: Tópico não encontrado
-
+/topico/{id}/comunidade:
+  get:
+    tags: [Tópicos]
+    summary: Retorna a lista de todas as comunidades de um determinado tópico
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    responses:
+      200:
+        description: Sucesso
+      '404':
+        description: Tópico não encontrado 
 components:
   schemas:
     Cria_Topico:
