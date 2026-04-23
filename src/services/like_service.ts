@@ -1,4 +1,4 @@
-import { prisma } from "../lib/conexoes_bd.js";
+import { prisma } from "../lib/prisma.js";
 
 export const toggleLike = async (utilizadorId: number, publicacaoId: number) => {
   const existing = await prisma.like.findUnique({

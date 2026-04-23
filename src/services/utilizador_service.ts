@@ -1,4 +1,4 @@
-import { prisma } from '../lib/conexoes_bd.js';
+import { prisma } from '../lib/prisma.js';
 
 export const findAllUsers = async () => {
     return await prisma.utilizador.findMany({
