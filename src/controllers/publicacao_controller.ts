@@ -1,11 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as publicacao_service from '../services/publicacao_service.js';
-<<<<<<< HEAD
 
-=======
-import { prisma } from '../lib/prisma.js';
-import { idParamSchema } from '../schemas/publicacao_schema.js';
->>>>>>> e4bc26277aa754df22f78a589fd4014908d64a5a
 //Função que chama o serviço de ir buscar todas as publicações
 export const getPublicacaoController = async (req: Request, res: Response) => {
     const publicacao = await publicacao_service.findAllPublicacoes();
