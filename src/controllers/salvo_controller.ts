@@ -1,5 +1,5 @@
 import { type Request, type Response } from 'express';
-import { prisma } from "../lib/conexoes_bd.js";
+import { prisma } from "../lib/prisma.js";
 import * as salvo_service from "../services/salvo_service.js";
 export const createSalvoController = async (req: Request, res: Response) => {
   try {

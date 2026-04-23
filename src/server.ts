@@ -1,4 +1,5 @@
 import express, { type Request, type Response, Router } from 'express';
+import { connectMongo } from './lib/mongo.js';
 
 //Imports das rotas
 import comunidade_route from './routes/comunidade_route.js'
@@ -23,6 +24,8 @@ import swaggerUi from 'swagger-ui-express';
 import { specs } from './lib/swagger.js';
 
 const app = express();
+
+connectMongo(); //conecta à mongodb
 
 app.use(express.json());
 

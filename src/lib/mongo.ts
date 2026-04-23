@@ -1,15 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from "@prisma/adapter-pg";
-import dotenv from 'dotenv';
 import mongoose from 'mongoose'; //o mongose é usado para o mongo
-
-dotenv.config();
-
-const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL,
-});
-
-export const prisma = new PrismaClient({adapter });
 
 //faz a conexão ao mongo
 export const connectMongo = async () => {
@@ -23,4 +12,3 @@ export const connectMongo = async () => {
     }
 };
 
-connectMongo();

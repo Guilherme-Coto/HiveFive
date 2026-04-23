@@ -1,4 +1,4 @@
-import { prisma } from '../lib/conexoes_bd.js';
+import { prisma } from '../lib/prisma.js';
 import { Comunidade } from '../../mongose/comunidade.js';
 
 //Serviço que retorna todos os tópicos na base de dados
