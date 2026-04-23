@@ -1,4 +1,4 @@
-import { prisma } from '../lib/prisma.js';
+import { prisma } from '../lib/conexoes_bd.js';
 
 export const adicionarCriador = async (id_utilizador: number, id_comunidade: number) => {
     const utilizadorExiste = await prisma.utilizador.findUnique({

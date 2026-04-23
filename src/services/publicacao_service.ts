@@ -1,4 +1,4 @@
-import { prisma } from '../lib/prisma.js';
+import { prisma } from '../lib/conexoes_bd.js';
 import { PublicacaoMongo } from '../../mongose/publicacao.js';
 
 //Serviço que retorna todos as publicações na base de dados (FEED - Mongo)

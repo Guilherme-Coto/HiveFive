@@ -1,4 +1,4 @@
-import { prisma } from '../lib/prisma.js';
+import { prisma } from '../lib/conexoes_bd.js';
 
 //Serviço que retorna todos eventos na base de dados
 export const findAllEventos = async () => {

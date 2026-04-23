@@ -1,4 +1,4 @@
-import { prisma } from '../lib/prisma.js';
+import { prisma } from '../lib/conexoes_bd.js';
 import { Comunidade } from '../../mongose/comunidade.js';
 
 //Serviço que retorna todas as sub comunidades na base de dados

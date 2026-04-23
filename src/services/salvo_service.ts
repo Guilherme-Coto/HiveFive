@@ -1,4 +1,4 @@
-import { prisma } from '../lib/prisma.js';
+import { prisma } from '../lib/conexoes_bd.js';
 
 export const toggleSalvar = async (utilizadorId: number, publicacaoId: number) => {
   const existing = await prisma.salvo.findUnique({
