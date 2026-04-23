@@ -38,12 +38,3 @@ export const findSalvoById = async (utilizadorId: number) => {
     },
   });
 };
-
-export const findSalvosByUser = async (utilizadorId: number) => {
-  return await prisma.salvo.findMany({
-    where: { utilizadorId },
-    include: {
-      publicacao: true,
-    },
-  });
-};

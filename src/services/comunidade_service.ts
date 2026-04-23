@@ -1,7 +1,7 @@
 import { prisma } from '../lib/conexoes_bd.js';
 //import { mongo } from '../lib/mongo.js';
 import { Comunidade } from '../../mongose/comunidade.js';
-
+import {PublicacaoMongo } from '../../mongose/publicacao.js';
 //Serviço que retorna todas as comunidades na base de dados
 export const findAllComunidades = async () => {
     //vai buscar as comunidades diretamente ao mongo ordenadas pelo ordem de inserção
@@ -103,4 +103,15 @@ export const getComunidadeByNome = async (nome: string) => {
     }).lean();
 
     return comunidades.map(c => c.metadata);
+};
+
+//Serviço que retorna todos as publicações de uma determinada comunidade na base de dados (Mongo)
+export const findAllPublicacoesComunidadeId = async (comunidadeId: number) => {
+    const publicacoes = await PublicacaoMongo.find({
+        "metadata.comunidade.id": comunidadeId
+    })
+        .sort({ timestamp: -1 })
+        .lean();
+
+    return publicacoes.map(p => p.metadata);
 };

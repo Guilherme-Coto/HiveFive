@@ -1,7 +1,7 @@
 import { type Request, type Response } from 'express';
 import * as comunidade_service from '../services/comunidade_service.js';
 import { comunidadeCreateSchema, comunidadeID, nomeValido, utilizadorID } from '../schemas/comunidade_schema.js';
-
+import { idParamSchema } from '../schemas/comunidade_schema.js';
 //Função que chama o serviço de ir buscar todas as comunidades
 export const getComunidadesController = async (req: Request, res: Response) => {
     const comunidade = await comunidade_service.findAllComunidades();
@@ -21,6 +21,23 @@ export const getComuncidadesByIdController = async(req: Request, res: Response) 
     const comunidade = await comunidade_service.findComunidadesById(result.data.id);
     res.status(200).json(comunidade);
 }
+
+//Função que chama o serviço de ir buscar todas as publicações de determinada comunidade
+export const getPublicacaoComunidadeIdController = async (req: Request, res: Response) => {
+    const comunidadeId = Number(req.params.id) 
+    const result = idParamSchema.safeParse(req.params);
+
+    if (!result.success) {
+            return res.status(400).json({
+                errors: result.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+    
+    const publicacao = await comunidade_service.findAllPublicacoesComunidadeId(comunidadeId);
+    console.log("ola marco paulo")
+    res.json(publicacao); //retorna em formato json todas as publicações de uma certa comunidade
+};
 
 //Função que chama o serviço para criar uma comunidade
 export const createComunidadeController = async (req: Request, res: Response) => {

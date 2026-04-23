@@ -113,6 +113,29 @@ paths:
             Acesso proibido. [cite_start]Permissões insuficientes. [cite: 211]
         404:
           description: Comunidade ou utilizador não encontrado.
+  /comunidade/{id}/publicacao/:
+    get:
+      tags: [Comunidades]
+      summary: Procura publicações de determinada comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Publicações encontradas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Publicações não encontradas
   /comunidade/{nome}:
     get: 
       tags: [Comunidades]
@@ -153,3 +176,12 @@ components:
       properties:
         id_utilizador:
           type: integer
+    Publicacao:
+      type: object
+      properties:
+        id: { type: integer }
+        mensagem: { type: string }
+        midia: { type: string }
+        tipo: { type: string }
+        comunidadeId: { type: integer }
+        utilizadorId: { type: integer }

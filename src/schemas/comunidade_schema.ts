@@ -26,3 +26,7 @@ export const utilizadorID = z.object({
         error: "O ID tem de ser um número válido",
     }).int().positive()
 });
+
+export const idParamSchema = z.object({
+    id: z.coerce.number().int().positive("O ID deve ser um número inteiro positivo")
+});

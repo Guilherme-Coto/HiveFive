@@ -11,23 +11,6 @@ export const findAllPublicacoes = async () => {
     return publicacoes.map(p => p.metadata); //retorna apenas os metadados
 };
 
-//Serviço que retorna todos as publicações de uma determinada comunidade na base de dados (Mongo)
-export const findAllPublicacoesComunidadeId = async (comunidadeId: number) => {
-    const publicacoes = await PublicacaoMongo.find({
-        "metadata.comunidade.id": comunidadeId
-    })
-        .sort({ timestamp: -1 })
-        .lean();
-
-    return publicacoes.map(p => p.metadata);
-};
-
-//Serviço que retorna todos as publicações de um determinado user (SQL)
-export const findPublicacoesByUser = async (utilizadorId: number) => {
-    return await prisma.publicacao.findMany({
-        where: { utilizadorId },
-    });
-};
 
 //Serviço que retorna uma determinada publicação (SQL)
 export const findPublicacaoById = async (id: number) => {
@@ -118,4 +101,11 @@ export const deletePublicacao = async (id: number) => {
     });
 
     return publicacao;
+};
+
+//Serviço que retorna todos os comentários de uma publicação
+export const findComentariosByPublicacao = async (publicacaoId: number) => {
+  return await prisma.comentario.findMany({
+    where: { publicacaoId },
+  });
 };

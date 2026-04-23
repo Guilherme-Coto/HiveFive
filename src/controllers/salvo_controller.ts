@@ -32,18 +32,6 @@ export const getSalvoController = async (req: Request, res: Response) => {
   }
 };
 
-export const getSalvosByUserController = async (req: Request, res: Response) => {
-  const utilizadorId = Number(req.params.utilizadorId);
-
-  if (isNaN(utilizadorId)) {
-    return res.status(400).json({ error: "ID inválido" });
-  }
-
-  const salvos = await salvo_service.findSalvosByUser(utilizadorId);
-
-  res.json(salvos);
-};
-
 export const eliminarSalvoController = async (req: Request, res: Response) => {
   try {
     const utilizadorId = 1;

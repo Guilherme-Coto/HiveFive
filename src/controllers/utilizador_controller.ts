@@ -76,3 +76,35 @@ export const loginUserController = async (req: Request, res: Response) => {
     }
 };
 
+//Função que chama o serviço de ir buscar todas as publicações de um utilizador
+export const getPublicacoesByUserController = async (req: Request, res: Response) => {
+  const utilizadorId = Number(req.params.id);
+
+
+  const publicacoes = await userService.findPublicacoesByUser(utilizadorId);
+  res.json(publicacoes);
+};
+
+export const getComentariosByUserController = async (req: Request, res: Response) => {
+  const utilizadorId = Number(req.params.id);
+
+  if (isNaN(utilizadorId)) {
+    return res.status(400).json({ error: "ID inválido" });
+  }
+
+  const comentarios = await userService.findComentariosByUser(utilizadorId);
+
+  res.json(comentarios);
+};
+
+export const getSalvosByUserController = async (req: Request, res: Response) => {
+  const utilizadorId = Number(req.params.id);
+
+  if (isNaN(utilizadorId)) {
+    return res.status(400).json({ error: "ID inválido" });
+  }
+
+  const salvos = await userService.findSalvosByUser(utilizadorId);
+
+  res.json(salvos);
+};

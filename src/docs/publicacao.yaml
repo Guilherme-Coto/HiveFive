@@ -26,52 +26,6 @@ paths:
         '400': 
           description: Erro ao criar a publicação
 
-  /publicacao/utilizador/{utilizadorId}:
-    get:
-      tags: [Publicações]
-      summary: Retorna todas as publicações de um utilizador
-      parameters:
-        - name: utilizadorId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Sucesso
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Publicacao'
-        '400':
-          description: ID inválido
-
-  /publicacao/comunidade/{id}:
-    get:
-      tags: [Publicações]
-      summary: Procura publicações de determinada comunidade
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Publicações encontradas com sucesso
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Publicacao'
-        '400':
-          description: "Erro nos dados"
-        '404':
-          description: Publicações não encontradas
-
   /publicacao/{id}:
     get:
       tags: [Publicações]
@@ -136,12 +90,12 @@ paths:
         '404':
           description: Publicaçao não encontrada
 
-  /salvos/utilizador/{utilizadorId}:
+  /publicacao/{id}/comentario/:
     get:
-      tags: [Salvos]
-      summary: Retorna todas as publicações salvas de um utilizador
+      tags: [Publicações]
+      summary: Retorna todos os comentários de uma publicação
       parameters:
-        - name: utilizadorId
+        - name: id
           in: path
           required: true
           schema:
@@ -154,7 +108,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Salvo'
+                  $ref: '#/components/schemas/Comentario'
         '400':
           description: ID inválido
 
@@ -185,3 +139,11 @@ components:
         id: { type: integer }
         utilizadorId: { type: integer }
         publicacaoId: { type: integer }
+
+    Comentario:
+      type: object
+      properties:
+        id: { type: integer }
+        comentario: { type: string }
+        publicacaoId: { type: integer }
+        utilizadorId: { type: integer }

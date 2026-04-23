@@ -60,3 +60,26 @@ export const loginUser = async(email:string, password:string) => {
         }
     })
 }
+
+//Serviço que retorna todos as publicações de um determinado user (SQL)
+export const findPublicacoesByUser = async (utilizadorId: number) => {
+    return await prisma.publicacao.findMany({
+        where: { utilizadorId },
+    });
+};
+
+//Serviço que retorna todos os comentários do user
+export const findComentariosByUser = async (utilizadorId: number) => {
+  return await prisma.comentario.findMany({
+    where: { utilizadorId },
+  });
+};
+
+export const findSalvosByUser = async (utilizadorId: number) => {
+  return await prisma.salvo.findMany({
+    where: { utilizadorId },
+    include: {
+      publicacao: true,
+    },
+  });
+};
