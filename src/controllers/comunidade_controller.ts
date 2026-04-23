@@ -62,7 +62,7 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
     }
 }
 
-
+//Função que chama o serviço para atualizar uma comunidade
 export const atualizarCriadorComunidadeController = async (req: Request, res: Response) => {
     try{
         const id = Number(req.params.id)
@@ -71,7 +71,6 @@ export const atualizarCriadorComunidadeController = async (req: Request, res: Re
 
         res.status(201).json(criador_comunidade_atualizada)
     } catch(error){
-        console.log(error.message)
         res.status(400).json({ error: "Invalid data" });
     }
 }

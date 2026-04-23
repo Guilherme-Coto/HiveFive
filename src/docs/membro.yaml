@@ -1,19 +1,15 @@
 paths:
-  /membro/comunidade/{id_utilizador}/{id_comunidade}:
+  /membro/comunidade/:
     post:
       tags: [Membros]
       summary: Adiciona um membro à comunidade
-      parameters:
-        - name: id_utilizador
-          in: path
-          required: true
-          schema:
-            type: integer
-        - name: id_comunidade
-          in: path
-          required: true
-          schema:
-            type: integer
+      requestBody:
+        description: Dados necessários para juntar um membro a uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membro'
       responses:
         '201':
           description: Membro adicionado à comunidade com sucesso.
@@ -25,21 +21,17 @@ paths:
           description: Erro ao adicionar o membro à comunidade.
         '404':
           description: Utilizador ou comunidade não encontrados.
-  /membro/subcomunidade/{id_utilizador}/{id_comunidade}:
+  /membro/subcomunidade/:
     post:
       tags: [Membros]
-      summary: Adiciona um membro à comunidade
-      parameters:
-        - name: id_utilizador
-          in: path
-          required: true
-          schema:
-            type: integer
-        - name: id_comunidade
-          in: path
-          required: true
-          schema:
-            type: integer
+      summary: Adiciona um membro à sub-comunidade
+      requestBody:
+        description: Dados necessários para juntar um membro a uma sub-comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membro' 
       responses:
         '201':
           description: Membro adicionado à comunidade com sucesso.

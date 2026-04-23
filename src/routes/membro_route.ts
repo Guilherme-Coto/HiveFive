@@ -4,7 +4,7 @@ import { joinUtilizadorToComunidadeController, joinUtilizadorToSubComunidadeCont
 
 const router = Router();
 
-router.post('/comunidade/:id_utilizador/:id_comunidade', joinUtilizadorToComunidadeController) //Rota POST que adiciona um membro a uma comunidade
-router.post('/subcomunidade/:id_utilizador/:id_comunidade',joinUtilizadorToSubComunidadeController) //Rota POST que adiciona um membro a uma subcomunidade
+router.post('/comunidade', joinUtilizadorToComunidadeController) //Rota POST que adiciona um membro a uma comunidade
+router.post('/subcomunidade',joinUtilizadorToSubComunidadeController) //Rota POST que adiciona um membro a uma subcomunidade
 
 export default router;

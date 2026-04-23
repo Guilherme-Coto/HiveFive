@@ -30,26 +30,24 @@ export const createEventoController = async (req: Request, res: Response) => {
 //Função que chama o serviço para atualizar um evento
 export const atualizarEventoController = async (req: Request, res: Response) => {
     try{
-        const result = eventoID.safeParse(req.params);
+        const resultID = eventoID.safeParse(req.params);
+        if (!resultID.success) {
+            return res.status(400).json({
+                errors: resultID.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+        const result= eventoCreateSchema.safeParse(req.body);
+  
         if (!result.success) {
             return res.status(400).json({
                 errors: result.error.issues.map(
                 (issue) => `${issue.path}: ${issue.message}`,),
             });
         }
-        const id = result.data.id;
+        const dataConvertida = new Date(result.data.data_inicio);
 
-        const result2 = eventoCreateSchema.safeParse(req.body);
-  
-        if (!result2.success) {
-            return res.status(400).json({
-                errors: result2.error.issues.map(
-                (issue) => `${issue.path}: ${issue.message}`,),
-            });
-        }
-        const dataConvertida = new Date(result2.data.data_inicio);
-
-        const evento_atualizado = await evento_service.updateEvento(id, result2.data.nome, result2.data.duracao, result2.data.comunidadeId, dataConvertida)
+        const evento_atualizado = await evento_service.updateEvento(resultID.data.id, result.data.nome, result.data.duracao, result.data.comunidadeId, dataConvertida)
         
         //Caso o evento não tenha sido atualizado
         if (!evento_atualizado) {

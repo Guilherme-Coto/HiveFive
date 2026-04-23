@@ -12,10 +12,10 @@ export const joinUtilizadorToSubComunidadeController = async(req: Request, res: 
     joinUtilizadorToComunidadeRealController(req, res, "subcomunidade");
 }
 
-//Função real que chama o serviço para juntar um utilizador a uma cul
+//Função real que chama o serviço para juntar um utilizador a uma comunidade
 export const joinUtilizadorToComunidadeRealController = async(req: Request, res: Response, tipo: String) => {
     try{
-        const result = membroSchema.safeParse(req.params);
+        const result = membroSchema.safeParse(req.body);
 
         if (!result.success) {
             return res.status(400).json({
@@ -24,10 +24,10 @@ export const joinUtilizadorToComunidadeRealController = async(req: Request, res:
             });
         }
 
-        const registo_membro = await membro_service.joinUtilizadorToComunidade(result.data.id_utilizador, result.data.id_comunidade, "subcomunidade");
+        const registo_membro = await membro_service.joinUtilizadorToComunidade(result.data.id_utilizador, result.data.id_comunidade, String(tipo));
         res.status(201).json(registo_membro);
     }
     catch(error){
-        res.status(404).json({ error: "Utilizador ou sub-comunidade não encontrado"})
+        res.status(404).json({ error: "Utilizador ou comunidade não encontrado"})
     }  
 }

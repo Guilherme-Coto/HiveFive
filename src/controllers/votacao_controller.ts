@@ -48,7 +48,7 @@ export const deleteVotacaoController = async (req: Request, res: Response) => {
 };
 
 export const votarController = async (req: Request, res: Response) => {
-    const resultID = votacaoID.safeParse(req.params);
+    const resultID = votacaoID.safeParse(req.params);    
     if (!resultID.success) {
         return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
