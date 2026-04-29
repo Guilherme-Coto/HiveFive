@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as publicacao_service from '../services/publicacao_service.js';
+import { publicacaoCreateSchema } from '../schemas/publicacao_schema.js';
 
 //Função que chama o serviço de ir buscar todas as publicações
 export const getPublicacaoController = async (req: Request, res: Response) => {
@@ -24,29 +25,28 @@ export const getPublicacaoByIdController = async (req: Request, res: Response) =
   res.json(publicacao);
 };
 
-//Função que chama o serviço para criar uma publicação
+//Função que chama o serviço para criar um comentário
 export const createPublicacaoController = async (req: Request, res: Response) => {
-  try {
-    const { mensagem, midia, tipo, comunidadeId, utilizadorId } = req.body;
+    try {
+        const result = publicacaoCreateSchema.safeParse(req.body);
 
-    if (!mensagem || !tipo || !comunidadeId) {
-      return res.status(400).json({ error: "Invalid data" });
+        if (!result.success) {
+            return res.status(400).json({
+                errors: result.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+
+        if (!result.data.mensagem || !result.data.utilizadorID || !result.data.comunidadeID || !result.data.tipo || !result.data.midia) {
+          return res.status(400).json({ error: "Invalid data" });
+        }
+
+        const newPublicacao = await publicacao_service.createPublicacao(result.data.mensagem, result.data.midia, result.data.tipo, result.data.comunidadeID, result.data.utilizadorID);
+        res.status(201).json(newPublicacao);
+    } catch (error) {
+        res.status(400).json({ error: "Invalid data" });
     }
-
-    const publicacao = await publicacao_service.createPublicacao(
-      mensagem,
-      midia,
-      tipo,
-      comunidadeId,
-      utilizadorId
-    );
-
-    return res.json(publicacao);
-  } catch (error) {
-    return res.status(500).json({ error: "Erro ao criar publicação" });
-  }
 };
-
 //Função que chama o serviço para atualizar uma publicação
 export const atualizarPublicacaoController = async (req: Request, res: Response) => {
     try{

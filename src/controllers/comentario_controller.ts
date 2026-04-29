@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as comentario_service from '../services/comentario_service.ts';
+import { comentarioCreateSchema } from '../schemas/comentario_schema.ts';
 
 //Função que chama o serviço de ir buscar todos os comentários
 export const getComentarioController = async (req: Request, res: Response) => {
@@ -10,15 +11,22 @@ export const getComentarioController = async (req: Request, res: Response) => {
 //Função que chama o serviço para criar um comentário
 export const createComentarioController = async (req: Request, res: Response) => {
     try {
-        const comentario = req.body.comentario;
-        const publicacaoId = Number(req.body.publicacaoId);
-        const utilizadorId = Number(req.body.utilizadorId);
-        const newComentario = await comentario_service.createComentario(comentario, publicacaoId, utilizadorId);
+        const result = comentarioCreateSchema.safeParse(req.body);
+        
+        if (!result.success) {
+            return res.status(400).json({
+                errors: result.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+
+        const newComentario = await comentario_service.createComentario(result.data.comentario, result.data.publicacaoId, result.data.utilizadorId);
         res.status(201).json(newComentario);
     } catch (error) {
         res.status(400).json({ error: "Invalid data" });
     }
 };
+
 
 //Função que chama o serviço para atualizar um comentário
 export const atualizarComentarioController = async (req: Request, res: Response) => {

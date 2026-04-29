@@ -3,6 +3,15 @@ import { z } from 'zod';
 //Verifica se os dados para criar o comentário são válidos
 export const comentarioCreateSchema = z.object({
     comentario: z.string().min(3, "Mínimo 3 caracteres").max(500, "Máximo 500 caracteres"),
+    
+    publicacaoId:  z.coerce.number({
+        error: "O ID tem de ser um número válido",
+    }).int().positive(),
+
+    utilizadorId: z.coerce.number({
+        error: "O ID tem de ser um número válido",
+    }).int().positive()
+    
 });
 
 //Verifica se o id da comunidade é um número
