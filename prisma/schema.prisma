@@ -73,6 +73,7 @@ model SubComunidade {
   comunidadePai Comunidade @relation(fields: [comunidadePaiId], references: [id], onDelete: Cascade)
   data_criacao DateTime @default(now())
   eventos Evento[] //Relação inversa
+  publicacoes  Publicacao[] //Relação inversa
 }
 
 model Topico {
@@ -104,17 +105,19 @@ model Membro {
 
 model Publicacao {
   id Int @id @default(autoincrement())
-  utilizadorId Int //Chave estrangeira para a tabela dos utilizadores
+  utilizadorId Int
   utilizador Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
-  comunidadeId Int //Chave estrangeira para a tabela das comunidades
-  comunidade Comunidade @relation(fields: [comunidadeId], references: [id], onDelete: Cascade)
+  comunidadeId Int?
+  comunidade Comunidade? @relation(fields: [comunidadeId], references: [id], onDelete: Cascade)
+  subComunidadeId Int?
+  subComunidade SubComunidade? @relation(fields: [subComunidadeId], references: [id], onDelete: Cascade)
   mensagem String
   midia String
   tipo String
   total_likes Int @default(0)
-  likes Like[] //Relação inversa
-  salvos Salvo[] //Relação inversa
-  comentarios   Comentario[] //Relação inversa
+  likes Like[]
+  salvos Salvo[]
+  comentarios Comentario[]
 }
 
 model Comentario {

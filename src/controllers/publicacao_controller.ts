@@ -27,32 +27,46 @@ export const getPublicacaoByIdController = async (req: Request, res: Response) =
 
 //Função que chama o serviço para criar um comentário
 export const createPublicacaoController = async (req: Request, res: Response) => {
+    const result = publicacaoCreateSchema.safeParse(req.body);
+
+    if (!result.success) {
+        return res.status(400).json({
+            errors: result.error.issues
+        });
+    }
+
+    const {
+        mensagem,
+        midia,
+        tipo,
+        utilizadorId,
+        comunidadeId,
+        subComunidadeId
+    } = result.data;
+
     try {
-        const result = publicacaoCreateSchema.safeParse(req.body);
+        const newPublicacao = await publicacao_service.createPublicacao(
+            mensagem,
+            midia,
+            tipo,
+            utilizadorId,
+            comunidadeId,
+            subComunidadeId
+        );
 
-        if (!result.success) {
-            return res.status(400).json({
-                errors: result.error.issues.map(
-                (issue) => `${issue.path}: ${issue.message}`,),
-            });
-        }
+        return res.status(201).json(newPublicacao);
 
-        if (!result.data.mensagem || !result.data.utilizadorID || !result.data.comunidadeID || !result.data.tipo || !result.data.midia) {
-          return res.status(400).json({ error: "Invalid data" });
-        }
-
-        const newPublicacao = await publicacao_service.createPublicacao(result.data.mensagem, result.data.midia, result.data.tipo, result.data.comunidadeID, result.data.utilizadorID);
-        res.status(201).json(newPublicacao);
     } catch (error) {
-        res.status(400).json({ error: "Invalid data" });
+        console.error(error);
+        return res.status(500).json({ error: "Erro interno" });
     }
 };
 //Função que chama o serviço para atualizar uma publicação
 export const atualizarPublicacaoController = async (req: Request, res: Response) => {
     try{
         const id = Number(req.params.id)
-        const { mensagem, midia, tipo, comunidadeId, utilizadorId } = req.body;
-        const Publicacao_atualizada = await publicacao_service.updatePublicacao(id, mensagem, midia, tipo, comunidadeId, utilizadorId)
+        const { mensagem, midia, tipo, utilizadorId, comunidadeId, subComunidadeId } = req.body;
+        const Publicacao_atualizada = await publicacao_service.updatePublicacao(id, mensagem, midia, tipo, utilizadorId, comunidadeId, subComunidadeId)
         
         //Caso a publicação não tenha sido atualizada
         if (!Publicacao_atualizada) {

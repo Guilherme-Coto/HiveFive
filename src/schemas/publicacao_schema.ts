@@ -1,36 +1,28 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-//Verifica se os dados para criar a publicação são válidos
 export const publicacaoCreateSchema = z.object({
     mensagem: z.string().max(500, "Máximo de 500 caracteres.").trim(),
-    
-    comunidadeID: z.coerce.number({
-        error: "O ID tem de ser um número válido",
+
+    comunidadeId: z.coerce.number({
+        error: "O ID da comunidade tem de ser um número válido",
+    }).int().positive().optional(),
+
+    subComunidadeId: z.coerce.number({
+        error: "O ID da subcomunidade tem de ser um número válido",
+    }).int().positive().optional(),
+
+    utilizadorId: z.coerce.number({
+        error: "O ID do utilizador tem de ser um número válido",
     }).int().positive(),
 
-    utilizadorID: z.coerce.number({
-        error: "O ID tem de ser um número válido",
-    }).int().positive(),
-    
-    tipo: z.string({
-        error: "Tem de ser uma string válida",
-    }),
+    tipo: z.string(),
+    midia: z.string()
+}).refine((data) => {
+    const hasComunidade = !!data.comunidadeId;
+    const hasSub = !!data.subComunidadeId;
 
-    midia: z.string({
-        error: "Tem de ser uma string válida",
-    })
-});
-
-//Verifica se o id da comunidade é um número
-export const comunidadeID = z.object({
-    id: z.coerce.number({
-        error: "O ID tem de ser um número válido",
-    }).int().positive()
-});
-
-//Verifica se o id do utilizador é um número
-export const utilizadorID = z.object({
-    id: z.coerce.number({
-        error: "O ID tem de ser um número válido",
-    }).int().positive()
+    return hasComunidade !== hasSub; // apenas um
+}, {
+    message: "Deve enviar comunidadeId OU subComunidadeId (apenas um)",
+    path: ["comunidadeId"]
 });
