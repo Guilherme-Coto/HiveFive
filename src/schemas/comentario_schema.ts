@@ -23,7 +23,13 @@ export const utilizadorId = z.object({
 
 //Verifica se o id do utilizador é um número
 export const publicacaoId = z.object({
-    id: z.coerce.number({
+    publicacaoId: z.coerce.number().int().positive({
         error: "O ID tem de ser um número válido",
-    }).int().positive()
+    })
+});
+
+export const comentarioId = z.object({
+    id: z.coerce.number().int().positive({
+        error: "O ID tem de ser um número válido",
+    })
 });

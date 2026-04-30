@@ -1,6 +1,11 @@
 import { type Request, type Response } from 'express';
 import * as userService from '../services/utilizador_service.js';
 import {userCreateSchema, userIdSchema, loginUserSchema } from '../schemas/utilizador_schema.js';
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+
+
+const JWT_SECRET = process.env.JWT_SECRET || "chave_super_secreta_aw";
 
 export const getUsers = async (req: Request, res: Response) => {
     const users = await userService.findAllUsers();
@@ -8,15 +13,24 @@ export const getUsers = async (req: Request, res: Response) => {
 };
 
 export const getOneUSer = async (req: Request, res: Response) => {
+    const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const requestedId = parseInt(result.data.id as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode consultar o seu próprio perfil." });
+    }
+
     try{
-        const result = userIdSchema.safeParse(req.params);
-        if (!result.success) {
-            return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
-        }
-        const user = await userService.findOneUser(result.data.id)
+        const user = await userService.findOneUser(requestedId)
+        if (!user) return res.status(404).json({ error: "Utilizador não encontrado." });
         res.status(200).json(user)
-    } catch(error){
-        res.status(404).json({ error: "Id não encontrado" });
+    }catch(error){
+        res.status(500).json({ error: "Erro interno do servidor." });
     }
 }
 
@@ -35,6 +49,17 @@ export const createUserController = async (req: Request, res: Response) => {
 
 
 export const atualizarUserController = async (req: Request, res: Response) => {
+    const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const requestedId = parseInt(result.data.id as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
+    }
     try{
         const parametros = userIdSchema.safeParse(req.params);
         if (!parametros.success) {
@@ -63,36 +88,56 @@ export const eliminarUserController = async (req: Request, res: Response) => {
     }
 }
 
+
+
 export const loginUserController = async (req: Request, res: Response) => {
     try {
         const body = loginUserSchema.safeParse(req.body);
         if (!body.success) {
             return res.status(400).json({errors: body.error.issues.map((issue) => `${issue.path}: ${issue.message}`,),});
         }
+        const user = await userService.findUserByEmail(body.data.email);
+        if (!user || !(await bcrypt.compare(body.data.password, user.password))) {
+            return res.status(401).json({ error: "Credenciais inválidas" });
+        }
+        const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: "24h" });
         const login = await userService.loginUser(body.data.email, body.data.password);
-        res.status(201).json(login);
+        res.status(201).json({
+            user: login,
+            token: token
+        });
     } catch (error) {
+        console.log(error.message)
         res.status(400).json({ error: "Invalid data" });
     }
-};
+}
+
+
 
 //Função que chama o serviço de ir buscar todas as publicações de um utilizador
 export const getPublicacoesByUserController = async (req: Request, res: Response) => {
-  const utilizadorId = Number(req.params.id);
+  const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
 
+  const comentarios = await userService.findPublicacoesByUser(result.data.id);
 
-  const publicacoes = await userService.findPublicacoesByUser(utilizadorId);
-  res.json(publicacoes);
+  res.json(comentarios);
 };
 
 export const getComentariosByUserController = async (req: Request, res: Response) => {
-  const utilizadorId = Number(req.params.id);
-
-  if (isNaN(utilizadorId)) {
-    return res.status(400).json({ error: "ID inválido" });
-  }
-
-  const comentarios = await userService.findComentariosByUser(utilizadorId);
+  const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+  const comentarios = await userService.findComentariosByUser(result.data.id);
 
   res.json(comentarios);
 };

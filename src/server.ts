@@ -4,6 +4,7 @@ import { connectMongo } from './lib/mongo.js';
 //Imports das rotas
 import comunidade_route from './routes/comunidade_route.js'
 import utilizador_route from './routes/utilizador_route.js'
+import login_route from './routes/login_route.js'
 import moderador_route from './routes/moderador_route.js'
 import criador_route  from './routes/criador_route.js'
 import topico_route from './routes/topico_route.js'
@@ -30,6 +31,7 @@ connectMongo(); //conecta à mongodb
 app.use(express.json());
 
 app.use('/utilizador', utilizador_route);
+app.use('/login', login_route);
 app.use('/moderador', moderador_route);
 app.use('/criador', criador_route);
 app.use('/comunidade', comunidade_route);
@@ -48,3 +50,25 @@ app.use('/produto', produto_route);
 app.use('/membro', membro_route)
 
 app.listen(3000, () => console.log("Servidor CRUD Prisma ativo em http://localhost:3000"));
+
+
+
+
+// Parte da segurança global da API
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
+// 1. Ocultar metadados do servidor e mitigar XSS
+app.use(helmet());
+// 2. Permitir apenas pedidos de origens confiáveis (ex: o frontend)
+app.use(cors({
+    origin:['http://localhost:5173'], //corresponde ao endereço de origem do pedido
+    methods: ['GET', 'POST', 'PUT', 'DELETE']
+}));
+// 3. Limitar o número de pedidos para prevenir Força Bruta e DDoS
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // Janela de 15 minutos
+    max: 100, // Limite de 100 pedidos por IP
+    message: { error: "Demasiados pedidos a partir deste IP, tente novamente mais tarde." }
+});
+app.use(limiter);

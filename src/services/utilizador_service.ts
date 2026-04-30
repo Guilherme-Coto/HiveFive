@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import bcrypt from 'bcryptjs';
 
 export const findAllUsers = async () => {
     return await prisma.utilizador.findMany({
@@ -23,9 +24,17 @@ export const findOneUser = async (id: number) => {
         });
 }
 
+export const findUserByEmail = async (email: string) => {
+    return await prisma.utilizador.findUnique({
+    where: { email }
+    });
+}
+
 export const createUser = async (nome: string, email: string, password: string, avatar?: string) => {
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     return await prisma.utilizador.create({
-        data: { nome, email, password, avatar: avatar || null  }
+        data: { nome, email, password: hashedPassword, avatar: avatar || null  }
     });
 };
 
