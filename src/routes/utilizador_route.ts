@@ -10,6 +10,6 @@ router.get('/:id/salvo',authGuard, getSalvosByUserController); // salvos de user
 router.post('/', createUserController);
 router.post('/login', loginUserController)
 router.put('/:id',authGuard, atualizarUserController);
-router.delete('/:id', eliminarUserController)
+router.delete('/:id',authGuard, eliminarUserController)
 
 export default router;

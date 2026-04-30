@@ -4,6 +4,9 @@ import { utilizadorId, comentarioId,comentarioCreateSchema } from '../schemas/co
 
 //Função que chama o serviço de ir buscar todos os comentários
 export const getComentarioController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     const comentario = await comentario_service.findAllComentarios();
     res.json(comentario); //retorna em formato json todas os comentários
 };

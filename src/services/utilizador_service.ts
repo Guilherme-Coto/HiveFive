@@ -34,14 +34,26 @@ export const createUser = async (nome: string, email: string, password: string, 
     const hashedPassword = await bcrypt.hash(password, 10);
 
     return await prisma.utilizador.create({
-        data: { nome, email, password: hashedPassword, avatar: avatar || null  }
+        data: { nome, email, password: hashedPassword, avatar: avatar || null  },
+        select: {
+            id: true,
+            nome: true,
+            email: true,
+            avatar: true,
+            }
     });
 };
 
 export const updateUser = async (id: number, data: { nome?: string, email?: string, password?: string, avatar?: string }) => {
     return await prisma.utilizador.update({
         where: { id },
-        data: data
+        data: data,
+        select: {
+            id: true,
+            nome: true,
+            email: true,
+            avatar: true,
+            }
     });
 }
 
