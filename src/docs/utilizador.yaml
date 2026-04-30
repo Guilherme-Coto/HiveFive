@@ -193,16 +193,6 @@ components:
         nome: { type: string }
         email: { type: string }
         avatar: { type: string }
-        password: { type: string }
-
-    UtilizadorExposto:
-      type: object
-      properties:
-        id: { type: integer }
-        nome: { type: string }
-        email: { type: string }
-        avatar: { type: string }
-
     Sessao:
       type: object
       properties:
