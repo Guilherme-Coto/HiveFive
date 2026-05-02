@@ -1,6 +1,8 @@
 import { type Request, type Response } from 'express';
 import * as evento_service from '../services/evento_service.js';
+
 import { eventoCreateSchema, eventoID, eventoUpdateSchema } from '../schemas/evento_schema.js';
+import * as membro_service from '../services/membro_service.js';
 
 //Função que chama o serviço de ir buscar todas os eventos
 export const getEventoController = async (req: Request, res: Response) => {
@@ -16,6 +18,12 @@ export const createEventoController = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
+    const eMembro = await membro_service.findMembro(req.user.id, req.body.comunidadeId)
+    if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
+            });
+        }
     try {
         const result = eventoCreateSchema.safeParse(req.body);
 
@@ -38,6 +46,12 @@ export const atualizarEventoController = async (req: Request, res: Response) => 
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
+    const eMembro = await membro_service.findMembro(req.user.id, req.body.comunidadeId)
+    if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
+            });
+        }
     try{
         const resultID = eventoID.safeParse(req.params);
         if (!resultID.success) {
@@ -69,11 +83,13 @@ export const atualizarEventoController = async (req: Request, res: Response) => 
     }
 }
 
+
 //Função que chama o serviço para eliminar um evento
 export const eliminarEventoController = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
+
     try{
         const result = eventoID.safeParse(req.params);
         
@@ -81,6 +97,13 @@ export const eliminarEventoController = async (req: Request, res: Response) => {
             return res.status(400).json({
                 errors: result.error.issues.map(
                 (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+        const evento = await evento_service.findEvento(result.data.id)
+        const eMembro = await membro_service.findMembroSub(req.user.id, evento.comunidadeId)
+        if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
             });
         }
         

@@ -5,6 +5,13 @@ export const findAllEventos = async () => {
     return await prisma.evento.findMany();
 };
 
+export const findEvento = async (id:number) => {
+    return await prisma.evento.findUnique({
+        where: { id },
+        select: { comunidadeId: true }
+        });
+};
+
 //Serviço que cria um evento na base de dados e retorna-o
 export const createEvento = async (nome: string, duracao: number, comunidadeId: number, data_inicio: Date) => {
     return await prisma.evento.create({
