@@ -10,6 +10,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Membro'
+      security:
+        - bearerAuth: [ ]
       responses:
         '201':
           description: Membro adicionado à comunidade com sucesso.
@@ -32,6 +34,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Membro' 
+      security:
+        - bearerAuth: [ ]
       responses:
         '201':
           description: Membro adicionado à comunidade com sucesso.
