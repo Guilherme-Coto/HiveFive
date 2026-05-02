@@ -2,6 +2,9 @@ import { type Request, type Response } from 'express';
 import * as comunidade_service from '../services/comunidade_service.js';
 import { comunidadeCreateSchema, comunidadeID, nomeValido, utilizadorID } from '../schemas/comunidade_schema.js';
 import { idParamSchema } from '../schemas/comunidade_schema.js';
+
+import * as gemini_service from '../services/llm/gemini_service.js';
+
 //Função que chama o serviço de ir buscar todas as comunidades
 export const getComunidadesController = async (req: Request, res: Response) => {
     const comunidade = await comunidade_service.findAllComunidades();
@@ -131,6 +134,33 @@ export const getComunidadesByUtilizadorController = async(req: Request, res: Res
     }
     catch(error){
         res.status(404).json({ error: "Utilizador não encontrado"});
+    }
+}
+
+//Função que gera uma descrição gerada por LLM sobre a comunidade
+export const geraDescricaoController = async(req: Request, res: Response) => {
+    try{
+        const result = comunidadeID.safeParse(req.params);
+        
+        if (!result.success) {
+            return res.status(400).json({
+                errors: result.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+
+        const comunidade = await comunidade_service.findComunidadesById(result.data.id);
+        
+        if (!comunidade) {
+            return res.status(404).json({ error: "Comunidade não encontrada" });
+        }
+        
+        const descricao = await gemini_service.gerarDescricao(comunidade.nome)
+        
+        res.status(200).json({Descricao: descricao});
+    }
+    catch(error){
+        res.status(400).json({ error: "Erro de request"});
     }
 }
 

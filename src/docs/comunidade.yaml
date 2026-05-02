@@ -152,6 +152,21 @@ paths:
           description: Sucesso.
         400:
           descript: Nome inválido.
+  /comunidade/{id}/descricao:
+    get:
+      tags: [Comunidades]
+      summay: Retorna uma descrição gerada por LLM para a comunidade.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso.
+        404:
+          descript: Comunidade não encontrada.
 components:
   schemas:
     Cria_Comunidade:
