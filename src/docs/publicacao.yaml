@@ -3,6 +3,8 @@ paths:
     get:
       tags: [Publicações]
       summary: Retorna a lista de todas as publicações
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sucesso
@@ -17,6 +19,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cria_Publicacao'
+      security:
+        - bearerAuth: [ ]
       responses:
         '201':
           description: Publicação criada com sucesso
@@ -37,6 +41,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sucesso
@@ -64,6 +70,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cria_Publicacao'
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Publicação atualizada com sucesso
@@ -85,6 +93,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '204':
           description: Publicação removida com sucesso
@@ -101,6 +111,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sucesso
