@@ -5,12 +5,18 @@ import { topicoCreateSchema,topicoID, comunidadeID } from '../schemas/topico_sch
 
 //Função que chama o serviço de ir buscar todas os tópicos
 export const getTopicoController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     const topico = await topico_service.findAllTopicos();
     res.json(topico); //retorna em formato json todas os tópicos
 };
 
 //Função que chama o serviço para criar um tópico
 export const createTopicoController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     try {
         const result = topicoCreateSchema.safeParse(req.body);
         
@@ -30,6 +36,9 @@ export const createTopicoController = async (req: Request, res: Response) => {
 
 //Função que chama o serviço para atualizar um tópico
 export const atualizarTopicoController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     try{
         const resultID = topicoID.safeParse(req.params);
 
@@ -64,6 +73,9 @@ export const atualizarTopicoController = async (req: Request, res: Response) => 
 
 //Função que chama o serviço para eliminar um tópico
 export const eliminarTopicoController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     try{
         const result = topicoID.safeParse(req.params);
         
@@ -84,6 +96,9 @@ export const eliminarTopicoController = async (req: Request, res: Response) => {
 
 //Função que chama o serviço para encontrar comunidades pelo tópico
 export const getComunidadesByTopicoController = async(req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     try{
         const result = comunidadeID.safeParse(req.params);
         

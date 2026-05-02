@@ -3,6 +3,8 @@ paths:
     get:
       tags: [Tópicos]
       summary: Retorna a lista de todos os tópicos
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -16,6 +18,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cria_Topico'
+      security:
+        - bearerAuth: [ ]
       responses:
         '201':
           description: Tópico criado com sucesso
@@ -41,6 +45,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cria_Topico'
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Tópico atualizado com sucesso
@@ -61,6 +67,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '204':
           description: Tópico removido com sucesso
@@ -76,6 +84,8 @@ paths:
         required: true
         schema:
           type: integer
+    security:
+      - bearerAuth: [ ]
     responses:
       200:
         description: Sucesso
