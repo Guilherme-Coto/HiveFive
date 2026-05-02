@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as evento_service from '../services/evento_service.js';
+import * as membro_service from '../services/membro_service.js';
 import { eventoCreateSchema, eventoID } from '../schemas/evento_schema.js';
 
 //Função que chama o serviço de ir buscar todas os eventos
@@ -16,6 +17,12 @@ export const createEventoController = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
+    const eMembro = await membro_service.findMembro(req.user.id, req.body.comunidadeId)
+    if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
+            });
+        }
     try {
         const result = eventoCreateSchema.safeParse(req.body);
 
@@ -38,6 +45,12 @@ export const atualizarEventoController = async (req: Request, res: Response) => 
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
+    const eMembro = await membro_service.findMembro(req.user.id, req.body.comunidadeId)
+    if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
+            });
+        }
     try{
         const resultID = eventoID.safeParse(req.params);
         if (!resultID.success) {
@@ -74,6 +87,12 @@ export const eliminarEventoController = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
+    const eMembro = await membro_service.findMembroSub(req.user.id, req.body.comunidadeId)
+    if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
+            });
+        }
     try{
         const result = eventoID.safeParse(req.params);
         

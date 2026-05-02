@@ -39,3 +39,27 @@ export const joinUtilizadorToComunidade = async(id_utilizador: number, id_comuni
 
     return membro;
 }
+
+
+export const findMembroSub = async(id_utilizador:number, id_comunidade:number) =>{
+    return await prisma.membro.findUnique({
+    where: {
+        id_utilizador_id_comunidade_tipo: {
+                    id_utilizador: id_utilizador,
+                    id_comunidade: id_comunidade,
+                    tipo: "subcomunidade"
+    }
+    }
+  });
+};
+export const findMembroCom = async(id_utilizador:number, id_comunidade:number) =>{
+    return await prisma.membro.findUnique({
+    where: {
+        id_utilizador_id_comunidade_tipo: {
+                    id_utilizador: id_utilizador,
+                    id_comunidade: id_comunidade,
+                    tipo: "comunidade"
+    }
+    }
+  });
+};
