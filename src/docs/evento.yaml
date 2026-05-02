@@ -44,7 +44,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Cria_Evento'
+              $ref: '#/components/schemas/Atualiza_Evento'
       security:
         - bearerAuth: [ ]
       responses:
@@ -93,6 +93,14 @@ components:
         nome: { type: string }
         duracao: { type: integer }
         comunidadeId: { type: integer }
+        data_inicio:
+          type: string
+          format: date-time
+    Atualiza_Evento:
+      type: object
+      properties:
+        nome: { type: string }
+        duracao: { type: integer }
         data_inicio:
           type: string
           format: date-time

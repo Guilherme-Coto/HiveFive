@@ -16,7 +16,7 @@ export const createEvento = async (nome: string, duracao: number, comunidadeId: 
 export const updateEvento = async (id : number, nome: string, duracao: number, comunidadeId: number, data_inicio: Date) => {
     return await prisma.evento.update({
         where: { id },
-        data: { nome, duracao, comunidadeId, data_inicio}
+        data: { nome, duracao, data_inicio}
     });
 }
 

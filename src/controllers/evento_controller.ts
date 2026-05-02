@@ -1,6 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as evento_service from '../services/evento_service.js';
-import { eventoCreateSchema, eventoID } from '../schemas/evento_schema.js';
+import { eventoCreateSchema, eventoID, eventoUpdateSchema } from '../schemas/evento_schema.js';
 
 //Função que chama o serviço de ir buscar todas os eventos
 export const getEventoController = async (req: Request, res: Response) => {
@@ -46,7 +46,7 @@ export const atualizarEventoController = async (req: Request, res: Response) => 
                 (issue) => `${issue.path}: ${issue.message}`,),
             });
         }
-        const result= eventoCreateSchema.safeParse(req.body);
+        const result= eventoUpdateSchema.safeParse(req.body);
   
         if (!result.success) {
             return res.status(400).json({
@@ -56,7 +56,7 @@ export const atualizarEventoController = async (req: Request, res: Response) => 
         }
         const dataConvertida = new Date(result.data.data_inicio);
 
-        const evento_atualizado = await evento_service.updateEvento(resultID.data.id, result.data.nome, result.data.duracao, result.data.comunidadeId, dataConvertida)
+        const evento_atualizado = await evento_service.updateEvento(resultID.data.id, result.data.nome, result.data.duracao, dataConvertida)
         
         //Caso o evento não tenha sido atualizado
         if (!evento_atualizado) {
