@@ -82,17 +82,13 @@ export const atualizarEventoController = async (req: Request, res: Response) => 
     }
 }
 
+
 //Função que chama o serviço para eliminar um evento
 export const eliminarEventoController = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-    const eMembro = await membro_service.findMembroSub(req.user.id, req.body.comunidadeId)
-    if (!eMembro) {
-            return res.status(403).json({
-                error: "Acesso negado. Não pertence a esta comunidade."
-            });
-        }
+
     try{
         const result = eventoID.safeParse(req.params);
         
@@ -100,6 +96,13 @@ export const eliminarEventoController = async (req: Request, res: Response) => {
             return res.status(400).json({
                 errors: result.error.issues.map(
                 (issue) => `${issue.path}: ${issue.message}`,),
+            });
+        }
+        const evento = await evento_service.findEvento(result.data.id)
+        const eMembro = await membro_service.findMembroSub(req.user.id, evento.comunidadeId)
+        if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
             });
         }
         
