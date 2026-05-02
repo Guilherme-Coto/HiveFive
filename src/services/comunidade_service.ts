@@ -5,7 +5,7 @@ import {PublicacaoMongo } from '../../mongose/publicacao.js';
 //Serviço que retorna todas as comunidades na base de dados
 export const findAllComunidades = async () => {
     //vai buscar as comunidades diretamente ao mongo ordenadas pelo ordem de inserção
-    const comunidades = await Comunidade.find({}).sort({ timestamp: -1 }).lean();
+    const comunidades = await Comunidade.find({"metadata.topico": { $exists: true}}).sort({ timestamp: -1 }).lean();
     return comunidades.map(c => c.metadata); //retorna apenas os metadados
 };
 
@@ -50,16 +50,17 @@ export const createComunidade = async (nome: string, descricao: string, regras: 
 };
 
 //Serviço que atualiza uma comunidade na base de dados e retorna-a
-export const updateComunidade = async (id: number, nome: string, descricao: string, regras: string, topicoId: number) => {
+export const updateComunidade = async (id: number, nome: string, descricao: string, regras: string) => {
     //atualiza os dados na base de dados relacional
     const comunidade = await prisma.comunidade.update({
         where: { id },
-        data: { nome, descricao, regras, topicoId}
+        data: { nome, descricao, regras}
     });
     
     //atualiza os dados na base de dados Mongo
     await Comunidade.findOneAndUpdate(
-        { "metadata.comunidadeId": id }, //encontra pelo id
+        //encontra pelo id e que seja mesmo uma comunidade
+        { "metadata.comunidadeId": id, "metadata.topico": { $exists: true}}, 
         { 
             $set: {  //alterações
                 "metadata.nome": nome,

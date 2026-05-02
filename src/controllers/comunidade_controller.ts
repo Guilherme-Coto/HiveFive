@@ -70,8 +70,8 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
             });
         }
 
-        const { nome, descricao, regras, idTopico} = req.body;
-        const comunidade_atualizada = await comunidade_service.updateComunidade(result.data.id, nome, descricao, regras, idTopico)
+        const { nome, descricao, regras} = req.body;
+        const comunidade_atualizada = await comunidade_service.updateComunidade(result.data.id, nome, descricao, regras)
 
         res.status(201).json(comunidade_atualizada)
     } catch(error){

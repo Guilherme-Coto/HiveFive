@@ -52,7 +52,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Cria_Comunidade'
+              $ref: '#/components/schemas/Atualiza_Comunidade'
       responses:
         '200':
           description: Comunidade atualizado com sucesso
@@ -89,7 +89,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: ID da comunidade a atualizar
+          description: ID do criador a atualizar
       requestBody:
         required: true
         content:
@@ -161,6 +161,12 @@ components:
         descricao: { type: string }
         regras: { type: string }
         topicoId: { type: integer }
+    Atualiza_Comunidade:
+      type: object
+      properties:
+        nome: { type: string }
+        descricao: { type: string }
+        regras: { type: string }
     Comunidade:
       type: object
       properties:
