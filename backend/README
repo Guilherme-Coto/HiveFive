@@ -1,0 +1,57 @@
+Passos para correr os ficheiros
+
+1.
+.env como os links corretos, nomeadamente a variável:
+DATABASE_URL: Deve ser a string de conexão do postgres.
+MONGO_DATABASE_URL: Deve ser a string de conexão do MongoDB
+GEMINI_API_KEY: Deve ser a string da chave do Gemini 
+
+(Descricao temp)
+Ir a https://aistudio.google.com/api-keys e gerar uma chave de API e colar no GEMINI_API_KEY
+
+
+2. Correr os seguintes comandos no terminal:
+
+npm install -g typescript
+npm init -y
+npm install -D typescript ts-node @types/node
+npx tsc --init
+npm install express
+npm install -D @types/express
+npm install -D prisma
+npm install @prisma/client @prisma/adapter-pg pg
+npx prisma migrate reset
+npx prisma migrate dev --name criacao_utilizadores
+npx prisma generate
+npm install zod@^4.0.0 swagger-ui-express@^5.0.0 swagger-jsdoc@^6.0.0
+npm install -D @types/swagger-ui-express @types/swagger-jsdoc
+npm install mongoose
+npm install -D @types/mongoose
+npm install helmet cors express-rate-limit jsonwebtoken bcryptjs
+npm install -D @types/jsonwebtoken @types/bcryptjs
+
+npm install @google/genai
+
+
+npx prisma migrate reset
+npx prisma generate
+
+Dentro da pasta do frontend:
+npm install
+npm install -D tailwindcss@3 postcss autoprefixer
+npm install axios
+
+3. Aceder ao Swagger
+http://localhost:3000/api-docs
+
+4. Correr o ficheiro de dados
+
+Existe um ficheiro que apaga todos os dados da base de dados e insere os dados que consideramos úteis
+para testar o nosso projeto. Basta correr o comando:
+
+npx tsx src/iniciar_bd.ts
+
+5. Correr o servidor
+
+npx tsx watch src/server.ts 
+

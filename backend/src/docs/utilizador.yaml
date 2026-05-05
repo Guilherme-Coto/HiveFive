@@ -1,0 +1,233 @@
+paths:
+  /utilizador/:
+    get:
+      tags: [Utilizadores]
+      summary: Retorna a lista de todos os utilizadores
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [ Utilizadores ]
+      summary: Regista um novo utilizador
+      requestBody:
+        description: Dados para criação de conta
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Utilizador'
+      responses:
+        '201':
+          description: Utilizador criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utilizador'
+        '400':
+          description: Dados inválidos ou email já existente
+  /login:
+    post:
+      tags: [Autenticação]
+      summary: Realiza o login e cria uma sessão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '201':
+          description: Login efetuado e sessão criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sessao'
+        '400':
+          description: Credenciais inválidas
+
+  /utilizador/{id}:
+    get:
+      tags: [ Utilizadores ]
+      summary: Retorna os detalhes de um utilizador específico
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID único do utilizador
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso - Utilizador encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utilizador'
+        '404':
+          description: Utilizador não encontrado
+    put:
+      tags: [Utilizadores]
+      summary: Atualiza um utilizador existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Utilizador'
+      responses:
+        '200':
+          description: Utilizador atualizado com sucesso
+        '400':
+          description: Dados inválidos
+
+    delete:
+      tags: [Utilizadores]
+      summary: Remove um utilizador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Utilizador removido com sucesso
+        '404':
+          description: Utilizador não encontrado
+
+  /utilizador/{id}/publicacao:
+    get:
+      tags: [Utilizadores]
+      summary: Retorna todas as publicações de um utilizador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: ID inválido
+
+  /utilizador/{id}/comentario:
+    get:
+      tags: [Utilizadores]
+      summary: Retorna todos os comentários de um utilizador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comentario'
+        '400':
+          description: ID inválido
+  /utilizador/{id}/salvo:
+    get:
+      tags: [Utilizadores]
+      summary: Retorna a lista de publicações guardadas de um utilizador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Salvo'
+        '400':
+          description: ID inválido
+components:
+  schemas:
+    Cria_Utilizador:
+      type: object
+      properties:
+        nome: { type: string }
+        email: { type: string }
+        password: { type: string }
+        avatar: { type: string }
+
+    Utilizador:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        email: { type: string }
+        avatar: { type: string }
+    Sessao:
+      type: object
+      properties:
+        id: { type: integer }
+        id_utilizador: { type: integer }
+
+    Publicacao:
+      type: object
+      properties:
+        id: { type: integer }
+        mensagem: { type: string }
+        midia: { type: string }
+        tipo: { type: string }
+        comunidadeId: { type: integer }
+        utilizadorId: { type: integer }
+    Comentario:
+      type: object
+      properties:
+        id: { type: integer }
+        comentario: { type: string }
+        publicacaoId: { type: integer }
+        utilizadorId: { type: integer }
+
+    Salvo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        utilizadorId:
+          type: integer
+          example: 10
+        publicacaoId:
+          type: integer
+          example: 25
+        publicacao:
+          type: object
+          description: Publicação associada ao salvo (quando incluída)

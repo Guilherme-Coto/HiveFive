@@ -1,0 +1,199 @@
+paths:
+  /publicacao/:
+    get:
+      tags: [Publicações]
+      summary: Retorna a lista de todas as publicações
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+
+    post:
+      tags: [Publicações]
+      summary: Cria uma nova publicação
+      requestBody:
+        description: Dados necessários para criar uma publicação (usar comunidadeId OU subComunidadeId)
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Publicacao'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Publicação criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: Erro ao criar a publicação
+
+  /publicacao/{id}:
+    get:
+      tags: [Publicações]
+      summary: Retorna uma publicação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: ID inválido
+        '404':
+          description: Publicação não encontrada
+
+    put:
+      tags: [Publicações]
+      summary: Atualiza uma publicação existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Publicacao'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Publicação atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: Erro nos dados
+        '404':
+          description: Publicação não encontrada
+
+    delete:
+      tags: [Publicações]
+      summary: Remove uma publicação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: Publicação removida com sucesso
+        '404':
+          description: Publicação não encontrada
+
+  /publicacao/{id}/comentario/:
+    get:
+      tags: [Publicações]
+      summary: Retorna todos os comentários de uma publicação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comentario'
+        '400':
+          description: ID inválido
+
+components:
+  schemas:
+    Cria_Publicacao:
+      type: object
+      description: "Enviar comunidadeId OU subComunidadeId (apenas um dos dois)"
+      properties:
+        mensagem:
+          type: string
+          maxLength: 500
+        midia:
+          type: string
+        tipo:
+          type: string
+        comunidadeId:
+          type: integer
+          nullable: true
+          description: "ID da comunidade (usar apenas se não enviar subComunidadeId)"
+        subComunidadeId:
+          type: integer
+          nullable: true
+          description: "ID da subcomunidade (usar apenas se não enviar comunidadeId)"
+        utilizadorId:
+          type: integer
+      required:
+        - mensagem
+        - midia
+        - tipo
+        - utilizadorId
+
+    Publicacao:
+      type: object
+      properties:
+        id:
+          type: integer
+        mensagem:
+          type: string
+        midia:
+          type: string
+        tipo:
+          type: string
+        comunidadeId:
+          type: integer
+          nullable: true
+        subComunidadeId:
+          type: integer
+          nullable: true
+        utilizadorId:
+          type: integer
+        total_likes:
+          type: integer
+
+    Salvo:
+      type: object
+      properties:
+        id:
+          type: integer
+        utilizadorId:
+          type: integer
+        publicacaoId:
+          type: integer
+
+    Comentario:
+      type: object
+      properties:
+        id:
+          type: integer
+        comentario:
+          type: string
+        publicacaoId:
+          type: integer
+        utilizadorId:
+          type: integer
