@@ -6,8 +6,7 @@ interface NavbarProps {
 export const Navbar = ({ setView, currentView }: NavbarProps) => {
     const navItems = [
         { id: 'home', label: 'Início' },
-        { id: 'countries', label: 'Países' },
-        { id: 'books', label: 'Meus Livros'},
+        { id: 'login', label: 'Login' },
     ];
 
     return (

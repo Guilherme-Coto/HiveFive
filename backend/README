@@ -39,6 +39,7 @@ npx prisma generate
 Dentro da pasta do frontend:
 npm install
 npm install -D tailwindcss@3 postcss autoprefixer
+npm install axios
 
 3. Aceder ao Swagger
 http://localhost:3000/api-docs

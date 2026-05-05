@@ -7,7 +7,7 @@ interface Topico {
 }
 
 export const BookList = () => {
-  const [topicos, setTopicos] = useState<Book[]>([]);
+  const [topicos, setTopicos] = useState<Topico[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchBooks = useCallback(() => {

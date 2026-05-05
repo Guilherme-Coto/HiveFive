@@ -23,12 +23,32 @@ import membro_route from './routes/membro_route.js';
 //Imports do Swagger
 import swaggerUi from 'swagger-ui-express';
 import { specs } from './lib/swagger.js';
+// Parte da segurança global da API
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
+
 
 const app = express();
 
 connectMongo(); //conecta à mongodb
 
 app.use(express.json());
+
+// 1. Ocultar metadados do servidor e mitigar XSS
+app.use(helmet());
+// 2. Permitir apenas pedidos de origens confiáveis (ex: o frontend)
+app.use(cors({
+    origin:['http://localhost:5173'], //corresponde ao endereço de origem do pedido
+    methods: ['GET', 'POST', 'PUT', 'DELETE']
+}));
+// 3. Limitar o número de pedidos para prevenir Força Bruta e DDoS
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // Janela de 15 minutos
+    max: 100, // Limite de 100 pedidos por IP
+    message: { error: "Demasiados pedidos a partir deste IP, tente novamente mais tarde." }
+});
+app.use(limiter);
 
 app.use('/utilizador', utilizador_route);
 app.use('/login', login_route);
@@ -54,21 +74,3 @@ app.listen(3000, () => console.log("Servidor CRUD Prisma ativo em http://localho
 
 
 
-// Parte da segurança global da API
-import helmet from 'helmet';
-import cors from 'cors';
-import rateLimit from 'express-rate-limit';
-// 1. Ocultar metadados do servidor e mitigar XSS
-app.use(helmet());
-// 2. Permitir apenas pedidos de origens confiáveis (ex: o frontend)
-app.use(cors({
-    origin:['http://localhost:5173'], //corresponde ao endereço de origem do pedido
-    methods: ['GET', 'POST', 'PUT', 'DELETE']
-}));
-// 3. Limitar o número de pedidos para prevenir Força Bruta e DDoS
-const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // Janela de 15 minutos
-    max: 100, // Limite de 100 pedidos por IP
-    message: { error: "Demasiados pedidos a partir deste IP, tente novamente mais tarde." }
-});
-app.use(limiter);
