@@ -3,6 +3,27 @@ paths:
     get:
       tags: [Denuncia]
       summary: Lista todas as denúncias
+      parameters:
+        - name: alvo_tipo
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [publicacao, utilizador, comunidade, comentario]
+          description: Tipo de alvo (opcional)
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [aberto, fechado]
+          description: Estado da denúncia (opcional)
+        - name: denunciante_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: ID do utilizador que fez a denúncia (opcional)
       responses:
         200:
           description: Sucesso
@@ -15,18 +36,33 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - denunciante_id
+                - alvo_tipo
+                - alvo_id
+                - motivo
               properties:
                 denunciante_id:
                   type: integer
                 alvo_tipo:
                   type: string
+                  enum: [publicacao, utilizador, comunidade, comentario]
                 alvo_id:
                   type: string
                 motivo:
                   type: string
+            example:
+              denunciante_id: 1
+              alvo_tipo: "publicacao"
+              alvo_id: "pub_123"
+              motivo: "Conteúdo ofensivo contra as regras da comunidade"
       responses:
         201:
           description: Denúncia criada
+        400:
+          description: Dados inválidos
+        409:
+          description: Já denunciou este conteúdo
 
   /denuncia/{id}:
     get:
@@ -41,6 +77,8 @@ paths:
       responses:
         200:
           description: Sucesso
+        404:
+          description: Denúncia não encontrada
     put:
       tags: [Denuncia]
       summary: Atualiza uma denúncia
@@ -56,9 +94,41 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                denunciante_id:
+                  type: integer
+                metadata:
+                  type: object
+                  properties:
+                    alvo_tipo:
+                      type: string
+                    alvo_id:
+                      type: string
+                    motivo:
+                      type: string
+                    estado:
+                      type: string
+                    acao_tomada:
+                      type: string
+                    moderador_id:
+                      type: integer
+                    observacoes:
+                      type: string
+            example:
+              denunciante_id: 1
+              metadata:
+                alvo_tipo: "publicacao"
+                alvo_id: "pub_123"
+                motivo: "Conteúdo ofensivo"
+                estado: "fechado"
+                acao_tomada: "removido"
+                moderador_id: 2
+                observacoes: "string"
       responses:
         200:
           description: Denúncia atualizada
+        404:
+          description: Denúncia não encontrada
     delete:
       tags: [Denuncia]
       summary: Elimina uma denúncia
@@ -71,38 +141,8 @@ paths:
       responses:
         204:
           description: Denúncia eliminada
-
-  /denuncia/tipo/utilizador:
-    get:
-      tags: [Denuncia]
-      summary: Lista denúncias feitas a utilizadores
-      responses:
-        200:
-          description: Sucesso
-
-  /denuncia/tipo/comunidades:
-    get:
-      tags: [Denuncia]
-      summary: Lista denúncias feitas a comunidades
-      responses:
-        200:
-          description: Sucesso
-
-  /denuncia/tipo/publicacoes:
-    get:
-      tags: [Denuncia]
-      summary: Lista denúncias feitas a publicações
-      responses:
-        200:
-          description: Sucesso
-
-  /denuncia/tipo/comentario:
-    get:
-      tags: [Denuncia]
-      summary: Lista denúncias feitas a comentários
-      responses:
-        200:
-          description: Sucesso
+        404:
+          description: Denúncia não encontrada
 
   /denuncia/utilizador/{denunciante_id}:
     get:
@@ -117,3 +157,5 @@ paths:
       responses:
         200:
           description: Sucesso
+        400:
+          description: ID inválido

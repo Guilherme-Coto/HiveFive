@@ -3,8 +3,6 @@ import {
     getAllNotificacoesController,
     getNotificacaoByIdController,
     getNotificacoesByUtilizadorController,
-    getNotificacoesLidasByUtilizadorController,
-    getNotificacoesNaoLidasByUtilizadorController,
     createNotificacaoController,
     updateNotificacaoController,
     deleteNotificacaoController
@@ -12,11 +10,10 @@ import {
 
 const router = Router();
 
+// GET com query params: ?utilizador_id=1&lida=true
 router.get('/', getAllNotificacoesController);
 router.get('/:id', getNotificacaoByIdController);
-router.get('/utilizador/:id', getNotificacoesByUtilizadorController);
-router.get('/utilizador/lidas/:id', getNotificacoesLidasByUtilizadorController);
-router.get('/utilizador/naolidas/:id', getNotificacoesNaoLidasByUtilizadorController);
+router.get('/utilizador/:id', getNotificacoesByUtilizadorController); // compatibilidade
 router.post('/', createNotificacaoController);
 router.put('/:id', updateNotificacaoController);
 router.delete('/:id', deleteNotificacaoController);

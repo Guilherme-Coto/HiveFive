@@ -3,6 +3,21 @@ paths:
     get:
       tags: [Votacao]
       summary: Lista todas as votações
+      parameters:
+        - name: tipo
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [comunidade, moderador, evento]
+          description: Tipo de votação (opcional)
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ativa, fechada, aprovada, rejeitada]
+          description: Estado da votação (opcional)
       responses:
         200:
           description: Sucesso
@@ -20,6 +35,40 @@ paths:
       responses:
         200:
           description: Sucesso
+        404:
+          description: Votação não encontrada
+    post:
+      tags: [Votacao]
+      summary: Votar numa votação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - utilizador_id
+                - voto
+              properties:
+                utilizador_id:
+                  type: integer
+                voto:
+                  type: string
+                  enum: [sim, nao, neutro]
+            example:
+              utilizador_id: 2
+              voto: "sim"
+      responses:
+        200:
+          description: Voto registado
+        400:
+          description: Erro no voto
     put:
       tags: [Votacao]
       summary: Atualiza uma votação
@@ -35,9 +84,43 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                criador_id:
+                  type: integer
+                metadata:
+                  type: object
+                  properties:
+                    nome:
+                      type: string
+                    descricao:
+                      type: string
+                    estado:
+                      type: string
+                    data_fim:
+                      type: string
+                    total_votos_necessarios:
+                      type: integer
+                    comunidade_proposta:
+                      type: string
+                    comunidade_id:
+                      type: integer
+                    candidato_id:
+                      type: integer
+                    evento_proposto:
+                      type: string
+            example:
+              criador_id: 1
+              metadata:
+                nome: "string"
+                descricao: "string"
+                estado: "fechada"
+                data_fim: "2026-12-31T23:59:59Z"
+                total_votos_necessarios: 10
       responses:
         200:
           description: Votação atualizada
+        404:
+          description: Votação não encontrada
     delete:
       tags: [Votacao]
       summary: Elimina uma votação
@@ -50,51 +133,21 @@ paths:
       responses:
         204:
           description: Votação eliminada
-
-  /votacao/{id}/votar:
-    post:
-      tags: [Votacao]
-      summary: Regista um voto numa votação
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                utilizador_id:
-                  type: integer
-                voto:
-                  type: string
-                  enum: [sim, nao, neutro]
-      responses:
-        200:
-          description: Voto registado
-
-  /votacao/{id}/fechar:
-    put:
-      tags: [Votacao]
-      summary: Fecha uma votação manualmente
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Votação fechada
+        404:
+          description: Votação não encontrada
 
   /votacao/comunidade:
     get:
       tags: [Votacao]
-      summary: Lista todas as votações de abertura de comunidade
+      summary: Lista votações de abertura de comunidade
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ativa, fechada, aprovada, rejeitada]
+          description: Filtrar por estado (opcional)
       responses:
         200:
           description: Sucesso
@@ -107,6 +160,13 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - criador_id
+                - nome
+                - descricao
+                - data_fim
+                - total_votos_necessarios
+                - comunidade_proposta
               properties:
                 criador_id:
                   type: integer
@@ -116,6 +176,7 @@ paths:
                   type: string
                 data_fim:
                   type: string
+                  format: date-time
                 total_votos_necessarios:
                   type: integer
                 comunidade_proposta:
@@ -123,39 +184,41 @@ paths:
       responses:
         201:
           description: Votação criada
+        400:
+          description: Dados inválidos
 
-  /votacao/comunidade/ativas:
+  /votacao/moderador:
     get:
       tags: [Votacao]
-      summary: Lista votações de abertura de comunidade ativas
-      responses:
-        200:
-          description: Sucesso
-
-  /votacao/comunidade/terminadas:
-    get:
-      tags: [Votacao]
-      summary: Lista votações de abertura de comunidade terminadas
-      responses:
-        200:
-          description: Sucesso
-
-  /votacao/moderadores:
-    get:
-      tags: [Votacao]
-      summary: Lista todas as votações para moderadores
+      summary: Lista votações para eleição de moderador
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ativa, fechada, aprovada, rejeitada]
+          description: Filtrar por estado (opcional)
       responses:
         200:
           description: Sucesso
     post:
       tags: [Votacao]
-      summary: Cria uma votação para moderador
+      summary: Cria uma votação para eleição de moderador
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required:
+                - criador_id
+                - nome
+                - descricao
+                - data_fim
+                - total_votos_necessarios
+                - comunidade_id
+                - candidato_id
               properties:
                 criador_id:
                   type: integer
@@ -165,6 +228,7 @@ paths:
                   type: string
                 data_fim:
                   type: string
+                  format: date-time
                 total_votos_necessarios:
                   type: integer
                 comunidade_id:
@@ -174,39 +238,41 @@ paths:
       responses:
         201:
           description: Votação criada
+        400:
+          description: Dados inválidos
 
-  /votacao/moderadores/ativas:
+  /votacao/evento:
     get:
       tags: [Votacao]
-      summary: Lista votações para moderadores ativas
-      responses:
-        200:
-          description: Sucesso
-
-  /votacao/moderadores/terminadas:
-    get:
-      tags: [Votacao]
-      summary: Lista votações para moderadores terminadas
-      responses:
-        200:
-          description: Sucesso
-
-  /votacao/eventos:
-    get:
-      tags: [Votacao]
-      summary: Lista todas as votações para eventos
+      summary: Lista votações para criação de evento
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ativa, fechada, aprovada, rejeitada]
+          description: Filtrar por estado (opcional)
       responses:
         200:
           description: Sucesso
     post:
       tags: [Votacao]
-      summary: Cria uma votação para evento
+      summary: Cria uma votação para criação de evento
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required:
+                - criador_id
+                - nome
+                - descricao
+                - data_fim
+                - total_votos_necessarios
+                - comunidade_id
+                - evento_proposto
               properties:
                 criador_id:
                   type: integer
@@ -216,6 +282,7 @@ paths:
                   type: string
                 data_fim:
                   type: string
+                  format: date-time
                 total_votos_necessarios:
                   type: integer
                 comunidade_id:
@@ -225,19 +292,5 @@ paths:
       responses:
         201:
           description: Votação criada
-
-  /votacao/eventos/ativas:
-    get:
-      tags: [Votacao]
-      summary: Lista votações para eventos ativas
-      responses:
-        200:
-          description: Sucesso
-
-  /votacao/eventos/terminadas:
-    get:
-      tags: [Votacao]
-      summary: Lista votações para eventos terminadas
-      responses:
-        200:
-          description: Sucesso
+        400:
+          description: Dados inválidos

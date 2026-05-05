@@ -1,5 +1,9 @@
 import { Votacao } from '../../mongose/votacao.js';
 
+// ============================================================
+// FUNÇÕES GERAIS
+// ============================================================
+
 //Serviço que retorna todas as votações na base de dados
 export const findAllVotacoes = async () => {
     const votacoes = await Votacao.find({}).sort({ timestamp: -1 }).lean();
@@ -12,52 +16,9 @@ export const findVotacaoById = async (id: string) => {
     return votacao;
 };
 
-//Serviço que retorna votações por tipo (comunidade, moderador, evento)
-export const findVotacoesByTipo = async (tipo: string) => {
-    const votacoes = await Votacao.find({ "metadata.tipo": tipo }).sort({ timestamp: -1 }).lean();
-    return votacoes;
-};
-
-//Serviço que retorna votações ativas por tipo
-export const findVotacoesAtivasByTipo = async (tipo: string) => {
-    const agora = new Date();
-    const votacoes = await Votacao.find({
-        "metadata.tipo": tipo,
-        "metadata.estado": "ativa",
-        "metadata.data_fim": { $gt: agora }
-    }).sort({ timestamp: -1 }).lean();
-    return votacoes;
-};
-
-//Serviço que retorna votações terminadas por tipo
-export const findVotacoesTerminadasByTipo = async (tipo: string) => {
-    const agora = new Date();
-    const votacoes = await Votacao.find({
-        "metadata.tipo": tipo,
-        $or: [
-            { "metadata.estado": { $ne: "ativa" } },
-            { "metadata.data_fim": { $lte: agora } }
-        ]
-    }).sort({ timestamp: -1 }).lean();
-    return votacoes;
-};
-
-//Serviço que retorna votações de uma comunidade específica
-export const findVotacoesByComunidade = async (comunidade_id: number) => {
-    const votacoes = await Votacao.find({
-        "metadata.comunidade_id": comunidade_id
-    }).sort({ timestamp: -1 }).lean();
-    return votacoes;
-};
-
-//Serviço que retorna votações ativas (genérico)
-export const findVotacoesAtivas = async () => {
-    const agora = new Date();
-    const votacoes = await Votacao.find({
-        "metadata.estado": "ativa",
-        "metadata.data_fim": { $gt: agora }
-    }).sort({ timestamp: -1 }).lean();
-    return votacoes;
+//Serviço que retorna votações com filtro
+export const findVotacoesComFiltro = async (filtro: any) => {
+    return await Votacao.find(filtro).sort({ timestamp: -1 }).lean();
 };
 
 //Serviço que atualiza uma votação
@@ -65,6 +26,39 @@ export const updateVotacao = async (id: string, updates: any) => {
     const votacao = await Votacao.findByIdAndUpdate(id, updates, { new: true });
     return votacao;
 };
+
+//Serviço que fecha uma votação manualmente (mantido para uso interno)
+export const fecharVotacao = async (id: string) => {
+    const votacao = await Votacao.findById(id);
+    if (!votacao) throw new Error("Votação não encontrada");
+    
+    const resultado = votacao.metadata.votos_sim >= votacao.metadata.total_votos_necessarios ? "aprovada" : "rejeitada";
+    
+    const updated = await Votacao.findByIdAndUpdate(
+        id,
+        {
+            $set: {
+                "metadata.estado": "fechada",
+                "metadata.resultado": resultado,
+                timestamp: new Date()
+            }
+        },
+        { new: true }
+    );
+    
+    return updated;
+};
+
+//Serviço que elimina uma votação na base de dados
+export const deleteVotacao = async (id: string) => {
+    const votacao = await Votacao.findByIdAndDelete(id);
+    if (!votacao) throw new Error("Votação não encontrada");
+    return votacao;
+};
+
+// ============================================================
+// CRIAÇÃO DE VOTAÇÕES
+// ============================================================
 
 //Serviço que cria uma votação de abertura de comunidade
 export const createVotacaoComunidade = async (
@@ -160,6 +154,10 @@ export const createVotacaoEvento = async (
     return votacao;
 };
 
+// ============================================================
+// VOTAÇÃO
+// ============================================================
+
 //Serviço que regista um voto
 export const votar = async (id: string, utilizador_id: number, voto: string) => {
     const votacao = await Votacao.findById(id);
@@ -205,33 +203,4 @@ export const votar = async (id: string, utilizador_id: number, voto: string) => 
     );
     
     return updated;
-};
-
-//Serviço que fecha uma votação manualmente
-export const fecharVotacao = async (id: string) => {
-    const votacao = await Votacao.findById(id);
-    if (!votacao) throw new Error("Votação não encontrada");
-    
-    const resultado = votacao.metadata.votos_sim >= votacao.metadata.total_votos_necessarios ? "aprovada" : "rejeitada";
-    
-    const updated = await Votacao.findByIdAndUpdate(
-        id,
-        {
-            $set: {
-                "metadata.estado": "fechada",
-                "metadata.resultado": resultado,
-                timestamp: new Date()
-            }
-        },
-        { new: true }
-    );
-    
-    return updated;
-};
-
-//Serviço que elimina uma votação na base de dados
-export const deleteVotacao = async (id: string) => {
-    const votacao = await Votacao.findByIdAndDelete(id);
-    if (!votacao) throw new Error("Votação não encontrada");
-    return votacao;
 };
