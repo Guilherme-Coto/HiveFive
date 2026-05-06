@@ -12,7 +12,7 @@ export const Navbar = ({ setView, currentView }: NavbarProps) => {
 
     return (
         <nav className="flex items-center justify-between px-6 py-4 bg-slate-900 text-white shadow-lg sticky top-0 z-50">
-        <h1 className="text-xl font-bold tracking-tight text-blue-400">ASW Portal</h1>
+        <h1 className="text-xl font-bold tracking-tight text-blue-400">HIVE FIVE</h1>
         <div className="flex gap-2">
             {navItems.map(({ id, label }) => (
             <button
