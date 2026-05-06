@@ -7,6 +7,7 @@ export const Navbar = ({ setView, currentView }: NavbarProps) => {
     const navItems = [
         { id: 'home', label: 'Início' },
         { id: 'login', label: 'Login' },
+        { id: 'topico', label: 'Topicos'}
     ];
 
     return (

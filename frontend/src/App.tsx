@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Login } from './components/Login';
+import { TopicoList } from './components/TopicoList'
 import { AuthProvider } from './context/AuthContext';
 
 //import { CountryList } from './components/CountryList';
 
-type View = 'home' | 'login' | 'books' | 'weather' | 'posts';
+type View = 'home' | 'login' | 'topico';
 
 function App() {
   const [view, setView] = useState<View>('home');
@@ -34,6 +35,8 @@ function App() {
               <Login />
             </section>
           )}
+
+          {view == 'topico' && <section> <TopicoList/></section>}
 
         </main>
       </div>
