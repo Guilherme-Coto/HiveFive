@@ -1,9 +1,23 @@
 import { type Request, type Response } from 'express';
 import * as denuncia_service from '../services/denuncia_service.js';
-import { denunciaCreateSchema, denunciaID } from '../schemas/denuncia_schema.js';
+import { denunciaCreateSchema, denunciaUpdateSchema, denunciaID } from '../schemas/denuncia_schema.js';
 
-//Função que chama o serviço de ir buscar todas as denúncias
+// Função principal: GET /denuncia?alvo_tipo=publicacao&estado=aberto&denunciante_id=1
 export const getAllDenunciasController = async (req: Request, res: Response) => {
+    const { alvo_tipo, estado, denunciante_id } = req.query;
+    
+    // Caso tenha filtros, usa query params
+    if (alvo_tipo || estado || denunciante_id) {
+        const filtro: any = {};
+        if (alvo_tipo) filtro["metadata.alvo_tipo"] = alvo_tipo;
+        if (estado) filtro["metadata.estado"] = estado;
+        if (denunciante_id) filtro.denunciante_id = parseInt(denunciante_id as string);
+        
+        const denuncias = await denuncia_service.findDenunciasComFiltro(filtro);
+        return res.json(denuncias);
+    }
+    
+    // Sem filtros, retorna todas
     const denuncias = await denuncia_service.findAllDenuncias();
     res.json(denuncias);
 };
@@ -21,28 +35,7 @@ export const getDenunciaByIdController = async (req: Request, res: Response) => 
     res.json(denuncia);
 };
 
-//Função que chama o serviço de ir buscar denúncias por tipo de alvo
-export const getDenunciasByTipoPublicacaoController = async (req: Request, res: Response) => {
-    const denuncias = await denuncia_service.findDenunciasByTipoAlvo('publicacao');
-    res.json(denuncias);
-};
-
-export const getDenunciasByTipoUtilizadorController = async (req: Request, res: Response) => {
-    const denuncias = await denuncia_service.findDenunciasByTipoAlvo('utilizador');
-    res.json(denuncias);
-};
-
-export const getDenunciasByTipoComunidadeController = async (req: Request, res: Response) => {
-    const denuncias = await denuncia_service.findDenunciasByTipoAlvo('comunidade');
-    res.json(denuncias);
-};
-
-export const getDenunciasByTipoComentarioController = async (req: Request, res: Response) => {
-    const denuncias = await denuncia_service.findDenunciasByTipoAlvo('comentario');
-    res.json(denuncias);
-};
-
-//Função que chama o serviço de ir buscar denúncias feitas por um utilizador
+//Função que chama o serviço de ir buscar denúncias feitas por um utilizador (path param - compatibilidade)
 export const getDenunciasByDenuncianteController = async (req: Request, res: Response) => {
     const denunciante_id = parseInt(req.params.denunciante_id as string);
     if (isNaN(denunciante_id)) return res.status(400).json({ error: "ID do denunciante inválido" });
@@ -63,16 +56,28 @@ export const createDenunciaController = async (req: Request, res: Response) => {
         const newDenuncia = await denuncia_service.createDenuncia(denunciante_id, alvo_tipo, alvo_id, motivo);
         res.status(201).json(newDenuncia);
     } catch (error) {
+        const err = error as Error;
+        if (err.message === "Já denunciou este conteúdo anteriormente") {
+            return res.status(409).json({ error: err.message });
+        }
         res.status(400).json({ error: "Invalid data" });
     }
 };
 
 //Função que chama o serviço para atualizar uma denúncia
 export const updateDenunciaController = async (req: Request, res: Response) => {
+    const resultID = denunciaID.safeParse(req.params);
+    if (!resultID.success) {
+        return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    const resultBody = denunciaUpdateSchema.safeParse(req.body);
+    if (!resultBody.success) {
+        return res.status(400).json({ errors: resultBody.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
     try {
-        const id = req.params.id as string;
-        const updates = req.body;
-        const updated = await denuncia_service.updateDenuncia(id, updates);
+        const updated = await denuncia_service.updateDenuncia(resultID.data.id, resultBody.data);
         if (!updated) return res.status(404).json({ error: "Denúncia não encontrada" });
         res.json(updated);
     } catch (error) {

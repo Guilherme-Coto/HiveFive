@@ -2,10 +2,6 @@ import { Router } from 'express';
 import {
     getAllDenunciasController,
     getDenunciaByIdController,
-    getDenunciasByTipoUtilizadorController,
-    getDenunciasByTipoComunidadeController,
-    getDenunciasByTipoPublicacaoController,
-    getDenunciasByTipoComentarioController,
     getDenunciasByDenuncianteController,
     createDenunciaController,
     updateDenunciaController,
@@ -14,13 +10,10 @@ import {
 
 const router = Router();
 
+// GET com query params: ?alvo_tipo=publicacao&estado=aberto&denunciante_id=1
 router.get('/', getAllDenunciasController);
 router.get('/:id', getDenunciaByIdController);
-router.get('/tipo/utilizador', getDenunciasByTipoUtilizadorController);
-router.get('/tipo/comunidade', getDenunciasByTipoComunidadeController);
-router.get('/tipo/publicacao', getDenunciasByTipoPublicacaoController);
-router.get('/tipo/comentario', getDenunciasByTipoComentarioController);
-router.get('/utilizador/:denunciante_id', getDenunciasByDenuncianteController);
+router.get('/utilizador/:denunciante_id', getDenunciasByDenuncianteController); // compatibilidade
 router.post('/', createDenunciaController);
 router.put('/:id', updateDenunciaController);
 router.delete('/:id', deleteDenunciaController);

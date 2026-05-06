@@ -3,6 +3,19 @@ paths:
     get:
       tags: [Notificacao]
       summary: Lista todas as notificações
+      parameters:
+        - name: utilizador_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: ID do utilizador (opcional)
+        - name: lida
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Filtrar por notificações lidas (true) ou não lidas (false)
       responses:
         200:
           description: Sucesso
@@ -15,6 +28,11 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - utilizador_id
+                - tipo
+                - titulo
+                - mensagem
               properties:
                 utilizador_id:
                   type: integer
@@ -26,9 +44,16 @@ paths:
                   type: string
                 metadata:
                   type: object
+            example:
+              utilizador_id: 1
+              tipo: "votacao"
+              titulo: "Nova votação disponível"
+              mensagem: "A votação para a comunidade F1 está aberta"
       responses:
         201:
           description: Notificação criada
+        400:
+          description: Dados inválidos
 
   /notificacao/{id}:
     get:
@@ -43,6 +68,8 @@ paths:
       responses:
         200:
           description: Sucesso
+        404:
+          description: Notificação não encontrada
     put:
       tags: [Notificacao]
       summary: Atualiza uma notificação
@@ -58,9 +85,32 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                utilizador_id:
+                  type: integer
+                metadata:
+                  type: object
+                  properties:
+                    tipo:
+                      type: string
+                    titulo:
+                      type: string
+                    mensagem:
+                      type: string
+                    lida:
+                      type: boolean
+            example:
+              utilizador_id: 1
+              metadata:
+                tipo: "votacao"
+                titulo: "string"
+                mensagem: "string"
+                lida: true
       responses:
         200:
           description: Notificação atualizada
+        404:
+          description: Notificação não encontrada
     delete:
       tags: [Notificacao]
       summary: Elimina uma notificação
@@ -73,11 +123,13 @@ paths:
       responses:
         204:
           description: Notificação eliminada
+        404:
+          description: Notificação não encontrada
 
   /notificacao/utilizador/{id}:
     get:
       tags: [Notificacao]
-      summary: Lista todas as notificações de um utilizador
+      summary: Lista notificações de um utilizador
       parameters:
         - name: id
           in: path
@@ -87,31 +139,5 @@ paths:
       responses:
         200:
           description: Sucesso
-
-  /notificacao/utilizador/lidas/{id}:
-    get:
-      tags: [Notificacao]
-      summary: Lista notificações lidas de um utilizador
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        200:
-          description: Sucesso
-
-  /notificacao/utilizador/naolidas/{id}:
-    get:
-      tags: [Notificacao]
-      summary: Lista notificações não lidas de um utilizador
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        200:
-          description: Sucesso
+        400:
+          description: ID inválido

@@ -12,12 +12,10 @@ export const denunciaCreateSchema = z.object({
 
 //Verifica se os dados para atualizar uma denúncia são válidos
 export const denunciaUpdateSchema = z.object({
-    metadata: z.object({
-        estado: z.enum(["aberto", "fechado"]).optional(),
-        acao_tomada: z.enum(["removido", "avisado", "banido", "ignorado"]).optional(),
-        moderador_id: z.number().int().positive().optional(),
-        observacoes: z.string().max(500, "Máximo 500 caracteres").optional()
-    }).optional()
+    estado: z.enum(["aberto", "fechado"]).optional(),
+    acao_tomada: z.enum(["removido", "avisado", "banido", "ignorado"]).optional(),
+    moderador_id: z.number().int().positive().optional(),
+    observacoes: z.string().max(500, "Máximo 500 caracteres").optional()
 });
 
 //Verifica se o id da denúncia é válido

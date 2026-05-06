@@ -2,13 +2,37 @@ import { type Request, type Response } from 'express';
 import * as notificacao_service from '../services/notificacao_service.js';
 import { notificacaoCreateSchema, notificacaoID } from '../schemas/notificacao_schema.js';
 
-//Função que chama o serviço de ir buscar todas as notificações
+// Função principal: GET /notificacao?utilizador_id=1&lida=true
 export const getAllNotificacoesController = async (req: Request, res: Response) => {
+    const { utilizador_id, lida } = req.query;
+    
+    // Caso 1: Filtrar por utilizador e estado (lida/não lida)
+    if (utilizador_id && lida !== undefined) {
+        const id = parseInt(utilizador_id as string);
+        if (isNaN(id)) return res.status(400).json({ error: "ID do utilizador inválido" });
+        
+        const lidaBool = lida === 'true';
+        const notificacoes = lidaBool 
+            ? await notificacao_service.findNotificacoesLidasByUtilizador(id)
+            : await notificacao_service.findNotificacoesNaoLidasByUtilizador(id);
+        return res.json(notificacoes);
+    }
+    
+    // Caso 2: Filtrar apenas por utilizador
+    if (utilizador_id) {
+        const id = parseInt(utilizador_id as string);
+        if (isNaN(id)) return res.status(400).json({ error: "ID do utilizador inválido" });
+        
+        const notificacoes = await notificacao_service.findNotificacoesByUtilizador(id);
+        return res.json(notificacoes);
+    }
+    
+    // Caso 3: Sem filtros, retorna todas
     const notificacoes = await notificacao_service.findAllNotificacoes();
     res.json(notificacoes);
 };
 
-//Função que chama o serviço de ir buscar uma notificação pelo ID
+// Função que chama o serviço de ir buscar uma notificação pelo ID
 export const getNotificacaoByIdController = async (req: Request, res: Response) => {
     const result = notificacaoID.safeParse(req.params);
     if (!result.success) {
@@ -21,7 +45,7 @@ export const getNotificacaoByIdController = async (req: Request, res: Response) 
     res.json(notificacao);
 };
 
-//Função que chama o serviço de ir buscar todas as notificações de um utilizador
+// Função que chama o serviço de ir buscar todas as notificações de um utilizador (path param - compatibilidade)
 export const getNotificacoesByUtilizadorController = async (req: Request, res: Response) => {
     const utilizador_id = parseInt(req.params.id as string);
     if (isNaN(utilizador_id)) return res.status(400).json({ error: "ID do utilizador inválido" });
@@ -30,25 +54,7 @@ export const getNotificacoesByUtilizadorController = async (req: Request, res: R
     res.json(notificacoes);
 };
 
-//Função que chama o serviço de ir buscar notificações lidas de um utilizador
-export const getNotificacoesLidasByUtilizadorController = async (req: Request, res: Response) => {
-    const utilizador_id = parseInt(req.params.id as string);
-    if (isNaN(utilizador_id)) return res.status(400).json({ error: "ID do utilizador inválido" });
-    
-    const notificacoes = await notificacao_service.findNotificacoesLidasByUtilizador(utilizador_id);
-    res.json(notificacoes);
-};
-
-//Função que chama o serviço de ir buscar notificações não lidas de um utilizador
-export const getNotificacoesNaoLidasByUtilizadorController = async (req: Request, res: Response) => {
-    const utilizador_id = parseInt(req.params.id as string);
-    if (isNaN(utilizador_id)) return res.status(400).json({ error: "ID do utilizador inválido" });
-    
-    const notificacoes = await notificacao_service.findNotificacoesNaoLidasByUtilizador(utilizador_id);
-    res.json(notificacoes);
-};
-
-//Função que chama o serviço para criar uma notificação
+// Função que chama o serviço para criar uma notificação
 export const createNotificacaoController = async (req: Request, res: Response) => {
     const result = notificacaoCreateSchema.safeParse(req.body);
     if (!result.success) {
@@ -64,7 +70,7 @@ export const createNotificacaoController = async (req: Request, res: Response) =
     }
 };
 
-//Função que chama o serviço para atualizar uma notificação
+// Função que chama o serviço para atualizar uma notificação
 export const updateNotificacaoController = async (req: Request, res: Response) => {
     try {
         const id = req.params.id as string;
@@ -77,7 +83,7 @@ export const updateNotificacaoController = async (req: Request, res: Response) =
     }
 };
 
-//Função que chama o serviço para eliminar uma notificação
+// Função que chama o serviço para eliminar uma notificação
 export const deleteNotificacaoController = async (req: Request, res: Response) => {
     try {
         const id = req.params.id as string;

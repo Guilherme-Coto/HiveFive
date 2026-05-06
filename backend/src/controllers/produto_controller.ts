@@ -1,14 +1,27 @@
 import { type Request, type Response } from 'express';
 import * as produto_service from '../services/produto_service.js';
-import { produtoCreateSchema, produtoID } from '../schemas/produto_schema.js';
+import { produtoCreateSchema, produtoUpdateSchema, produtoID } from '../schemas/produto_schema.js';
 
-//Função que chama o serviço de ir buscar todos os produtos
+// GET /produto?utilizador_id=1
 export const getAllProdutosController = async (req: Request, res: Response) => {
+    const { utilizador_id } = req.query;
+    
+    // Se tiver filtro de utilizador, retorna produtos que esse utilizador segue
+    if (utilizador_id) {
+        const id = parseInt(utilizador_id as string);
+        if (isNaN(id)) {
+            return res.status(400).json({ error: "ID do utilizador inválido" });
+        }
+        const produtos = await produto_service.findProdutosByUtilizador(id);
+        return res.json(produtos);
+    }
+    
+    // Sem filtros, retorna todos os produtos
     const produtos = await produto_service.findAllProdutos();
     res.json(produtos);
 };
 
-//Função que chama o serviço de ir buscar um produto pelo ID
+// GET /produto/:id
 export const getProdutoByIdController = async (req: Request, res: Response) => {
     const result = produtoID.safeParse(req.params);
     if (!result.success) {
@@ -21,16 +34,18 @@ export const getProdutoByIdController = async (req: Request, res: Response) => {
     res.json(produto);
 };
 
-//Função que chama o serviço de ir buscar produtos que um utilizador segue
+// GET /produto/utilizador/:utilizador_id (path param - compatibilidade)
 export const getProdutosByUtilizadorController = async (req: Request, res: Response) => {
     const utilizador_id = parseInt(req.params.utilizador_id as string);
-    if (isNaN(utilizador_id)) return res.status(400).json({ error: "ID do utilizador inválido" });
+    if (isNaN(utilizador_id)) {
+        return res.status(400).json({ error: "ID do utilizador inválido" });
+    }
     
     const produtos = await produto_service.findProdutosByUtilizador(utilizador_id);
     res.json(produtos);
 };
 
-//Função que chama o serviço para criar um produto
+// POST /produto
 export const createProdutoController = async (req: Request, res: Response) => {
     const result = produtoCreateSchema.safeParse(req.body);
     if (!result.success) {
@@ -46,12 +61,20 @@ export const createProdutoController = async (req: Request, res: Response) => {
     }
 };
 
-//Função que chama o serviço para atualizar um produto
+// PUT /produto/:id
 export const updateProdutoController = async (req: Request, res: Response) => {
+    const resultID = produtoID.safeParse(req.params);
+    if (!resultID.success) {
+        return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    const resultBody = produtoUpdateSchema.safeParse(req.body);
+    if (!resultBody.success) {
+        return res.status(400).json({ errors: resultBody.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
     try {
-        const id = req.params.id as string;
-        const updates = req.body;
-        const updated = await produto_service.updateProduto(id, updates);
+        const updated = await produto_service.updateProduto(resultID.data.id, resultBody.data);
         if (!updated) return res.status(404).json({ error: "Produto não encontrado" });
         res.json(updated);
     } catch (error) {
@@ -59,11 +82,15 @@ export const updateProdutoController = async (req: Request, res: Response) => {
     }
 };
 
-//Função que chama o serviço para eliminar um produto
+// DELETE /produto/:id
 export const deleteProdutoController = async (req: Request, res: Response) => {
+    const result = produtoID.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
     try {
-        const id = req.params.id as string;
-        await produto_service.deleteProduto(id);
+        await produto_service.deleteProduto(result.data.id);
         res.status(204).send();
     } catch (error) {
         res.status(404).json({ error: "Produto não encontrado" });
