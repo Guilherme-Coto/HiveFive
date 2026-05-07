@@ -88,6 +88,8 @@ components:
           type: integer
         id_comunidade:
           type: integer
+        id_subcomunidade:
+            type: integer
 
     Criador:
       type: object
@@ -98,6 +100,8 @@ components:
           type: integer
         id_comunidade:
           type: integer
+        id_subcomunidade:
+          type: integer
 
     CriadorComDetalhes:
       type: object
@@ -107,6 +111,8 @@ components:
         id_utilizador:
           type: integer
         id_comunidade:
+          type: integer
+        id_subcomunidade:
           type: integer
         utilizador:
           type: object

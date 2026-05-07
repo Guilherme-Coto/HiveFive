@@ -77,7 +77,6 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
     }
 
     const moderadores = await moderador_service.listarModeradoresDaComunidade(result.data.id)
-    //const requestedId = parseInt(comentarioBD.utilizadorId as string);
     const isModerator = moderadores.some(mod => mod.id_utilizador === req.user.id);
 
     if (!isModerator) {

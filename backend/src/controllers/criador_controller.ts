@@ -11,18 +11,23 @@ export const createCriadorController = async (req: Request, res: Response) => {
     if (req.user.id !== requestedId) {
         return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
     }
-    const eMembro = await membro_service.findMembroCom(req.user.id, Number(req.body.id_comunidade))
+    let eMembro = null;
+
+    if (req.body.id_comunidade) {
+        eMembro = await membro_service.findMembroCom(req.user.id, Number(req.body.id_comunidade));
+     }
+    if (!eMembro && req.body.id_subcomunidade) {
+        eMembro = await membro_service.findMembroSub(req.user.id, Number(req.body.id_subcomunidade));
+    }
     if (!eMembro) {
-            return res.status(403).json({
-                error: "Acesso negado. Não pertence a esta comunidade."
-            });
-        }
+        return res.status(403).json({
+            error: "Acesso negado. Não pertence a esta comunidade."
+           });
+       }
     try {
-        const body = createCriadorSchema.safeParse(req.body);
-        if (!body.success) {
-            return res.status(400).json({errors: body.error.issues.map((issue) => `${issue.path}: ${issue.message}`,),});
-        }
-        const newCriador = await criador_service.adicionarCriador(body.data.id_utilizador, body.data.id_comunidade);
+        const body = req.body;
+
+        const newCriador = await criador_service.adicionarCriador(body.id_utilizador, body.id_comunidade || null, body.id_subcomunidade || null);
         res.status(201).json(newCriador);
     } catch (error) {
         res.status(400).json({ error: "Erro ao criar criador." });
@@ -39,7 +44,7 @@ export const deleteCriadorController = async (req: Request, res: Response) => {
         }
     const requestedId = parseInt(criador.id_utilizador as string);
     if (req.user.id !== requestedId) {
-        return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
+        return res.status(403).json({ error: "Acesso negado. Apenas pode eliminar o seu próprio perfil." });
     }
     try {
         const parametros = idParamSchema.safeParse(req.params);

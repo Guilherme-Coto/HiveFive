@@ -1,8 +1,8 @@
 import { prisma } from '../lib/prisma.js';
 
-export const adicionarModerador = async (id_utilizador: number, id_comunidade: number) => {
+export const adicionarModerador = async (id_utilizador: number, id_comunidade?: number, id_subcomunidade?: number) => {
     return await prisma.moderador.create({
-        data: { id_utilizador, id_comunidade }
+        data: { id_utilizador, id_comunidade: id_comunidade || null, id_subcomunidade: id_subcomunidade || null }
     });
 };
 
@@ -14,13 +14,18 @@ export const removerModerador = async (id: number) => {
 
 export const listarModeradoresDaComunidade = async (id_comunidade: number) => {
     return await prisma.moderador.findMany({
-        where: { id_comunidade },
+        where: {
+            OR: [
+                { id_comunidade: id_comunidade },
+                { id_subcomunidade: id_comunidade }
+            ]
+        },
         include: { utilizador: { select: { nome: true, email: true } } }
     });
 };
 
-export const findModeradorById = async (id_utilizador: number) => {
+export const findModeradorById = async (id: number) => {
     return await prisma.moderador.findUnique({
-    where: { id_utilizador },
+    where: { id  },
     });
 }
