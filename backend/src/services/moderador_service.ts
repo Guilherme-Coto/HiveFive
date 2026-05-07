@@ -18,3 +18,9 @@ export const listarModeradoresDaComunidade = async (id_comunidade: number) => {
         include: { utilizador: { select: { nome: true, email: true } } }
     });
 };
+
+export const findModeradorById = async (id_utilizador: number) => {
+    return await prisma.moderador.findUnique({
+    where: { id_utilizador },
+    });
+}
