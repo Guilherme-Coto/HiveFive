@@ -223,7 +223,7 @@ export const getModeradoresComController = async (req: Request, res: Response) =
        }
     try {
         const parametros = Number(req.params.id);
-        const mods = await moderador_service.listarModeradoresDaComunidade(parametros.id_comunidade);
+        const mods = await moderador_service.listarModeradoresDaComunidade(parametros);
         res.json(mods);
     } catch (error) {
         res.status(400).json({ error: "Erro ao listar." });
