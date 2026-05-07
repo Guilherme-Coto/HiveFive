@@ -5,9 +5,6 @@ import { publicacaoCreateSchema } from '../schemas/publicacao_schema.js';
 
 //Função que chama o serviço de ir buscar todas as publicações
 export const getPublicacaoController = async (req: Request, res: Response) => {
-    if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
-    }
     const publicacao = await publicacao_service.findAllPublicacoes();
     res.json(publicacao); //retorna em formato json todas as publicações
 };

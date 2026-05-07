@@ -16,6 +16,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cria_Comunidade'
+      security:
+        - bearerAuth: [ ]
       responses:
         '201':
           description: Comunidade criada com sucesso
@@ -53,6 +55,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Atualiza_Comunidade'
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Comunidade atualizado com sucesso
@@ -73,6 +77,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '204':
           description: Comunidade removido com sucesso
@@ -89,13 +95,15 @@ paths:
           required: true
           schema:
             type: integer
-          description: ID do criador a atualizar
+          description: ID da comunidade
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Atualiza_Criador'
+      security:
+        - bearerAuth: [ ]
       responses:
         201:
           description: Criador da comunidade atualizado com sucesso.

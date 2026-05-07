@@ -1,5 +1,8 @@
 import { type Request, type Response } from 'express';
 import * as comunidade_service from '../services/comunidade_service.js';
+import * as membro_service from '../services/membro_service.js';
+import * as moderador_service from '../services/moderador_service.js';
+import * as criador_service from '../services/criador_service.js';
 import { comunidadeCreateSchema, comunidadeID, nomeValido, utilizadorID } from '../schemas/comunidade_schema.js';
 import { idParamSchema } from '../schemas/comunidade_schema.js';
 
@@ -43,6 +46,9 @@ export const getPublicacaoComunidadeIdController = async (req: Request, res: Res
 
 //Função que chama o serviço para criar uma comunidade
 export const createComunidadeController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     try {
         const result = comunidadeCreateSchema.safeParse(req.body);
         
@@ -54,6 +60,8 @@ export const createComunidadeController = async (req: Request, res: Response) =>
         }
 
         const newComunidade = await comunidade_service.createComunidade(result.data.nome, result.data.descricao, result.data.regras, result.data.topicoId);
+
+        const novoCriador = await criador_service.adicionarCriador(req.user.id, newComunidade.id)
         res.status(201).json(newComunidade);
     } catch (error) {
         res.status(400).json({ error: "Invalid data" });
@@ -62,6 +70,17 @@ export const createComunidadeController = async (req: Request, res: Response) =>
 
 //Função que chama o serviço para atualizar uma comunidade
 export const atualizarComunidadeController = async (req: Request, res: Response) => {
+    const result = comunidadeID.safeParse(req.params);
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
+    const moderadores = await moderador_service.listarModeradoresDaComunidade(result.data.id)
+    const isModerator = moderadores.some(mod => mod.id_utilizador === req.user.id);
+
+    if (!isModerator) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar a comunidade se for moderador da mesma" });
+    }
     try{
         const result = comunidadeID.safeParse(req.params);
         
@@ -83,6 +102,23 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
 
 //Função que chama o serviço para atualizar uma comunidade
 export const atualizarCriadorComunidadeController = async (req: Request, res: Response) => {
+    const result = Number(req.body.id_utilizador);
+    if (isNaN(result)) {
+        return res.status(400).json({ error: "ID inválido" });
+    }
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const requestedId = parseInt(result as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
+    }
+    const eMembro = await membro_service.findMembroCom(req.user.id, Number(req.params.id))
+    if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
+            });
+        }
     try{
         const id = Number(req.params.id)
         const id_utilizador = Number(req.body.id_utilizador)
@@ -96,6 +132,9 @@ export const atualizarCriadorComunidadeController = async (req: Request, res: Re
 
 //Função que chama o serviço para eliminar uma comunidade
 export const eliminarComunidadeController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     try{
         const result = comunidadeID.safeParse(req.params);
         

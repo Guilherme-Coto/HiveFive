@@ -66,10 +66,10 @@ components:
       properties:
         id_utilizador:
           type: integer
-          example: 10
         id_comunidade:
           type: integer
-          example: 2
+        id_subcomunidade:
+          type: integer
 
     Moderador:
       type: object
@@ -80,6 +80,8 @@ components:
           type: integer
         id_comunidade:
           type: integer
+        id_subcomunidade:
+          type: integer
 
     ModeradorComDetalhes:
       type: object
@@ -89,6 +91,8 @@ components:
         id_utilizador:
           type: integer
         id_comunidade:
+          type: integer
+        id_subcomunidade:
           type: integer
         utilizador:
           type: object
