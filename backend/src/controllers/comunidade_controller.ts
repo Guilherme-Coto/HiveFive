@@ -38,7 +38,6 @@ export const getPublicacaoComunidadeIdController = async (req: Request, res: Res
         }
     
     const publicacao = await comunidade_service.findAllPublicacoesComunidadeId(comunidadeId);
-    console.log("ola marco paulo")
     res.json(publicacao); //retorna em formato json todas as publicações de uma certa comunidade
 };
 

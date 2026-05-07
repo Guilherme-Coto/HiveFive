@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Login } from './components/Login';
-import { TopicoList } from './components/TopicoList'
+import { TopicoList } from './components/Topico'
 import { AuthProvider } from './context/AuthContext';
 
 //import { CountryList } from './components/CountryList';

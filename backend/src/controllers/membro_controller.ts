@@ -42,3 +42,26 @@ export const joinUtilizadorToComunidadeRealController = async(req: Request, res:
         res.status(404).json({ error: "Utilizador ou comunidade não encontrado"})
     }  
 }
+
+//Função que chama o serviço para ir buscar os membros de uma comunidade
+export const getMembrosFromComunidadeController = async(req: Request, res: Response) => {
+    getRealMembrosFromComunidadeController(req,res,"comunidade");
+}
+
+//Função que chama o serviço para ir buscar os membros de uma subcomunidade
+export const getMembrosFromSubComunidadeController = async(req: Request, res: Response) => {
+    getRealMembrosFromComunidadeController(req,res,"subcomunidade");
+}
+
+//Função que chama o serviço real de ver os membros de uma comunidade ou subcomunidade
+export const getRealMembrosFromComunidadeController = async(req: Request, res: Response, tipo: string) => {
+    try{
+        const id = Number(req.params.id);
+        const membros = await membro_service.listAllComunitidadesMembros(id, tipo);
+        res.status(200).json(membros);
+    }
+    catch(error){
+        res.status(404).json({ error: "Comunidade não encontrada"});
+    }
+}
+

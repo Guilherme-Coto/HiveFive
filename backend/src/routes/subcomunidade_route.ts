@@ -8,6 +8,6 @@ router.post('/', createSubComunidadeController); //Rota POST para criar uma sub-
 router.put('/:id', atualizarSubComunidadeController); //Rota PUT para atualizar uma sub-comunidade
 router.delete('/:id', eliminarSubComunidadeController); //Rota DELETE para eliminar uma sub-comunidade
 
-router.get('/comunidade/:id', getSubComunidadesByComunidadesController); //Rota GET para ir buscar todas as sub-comunidades da comunidade
+router.get('/:id/comunidade', getSubComunidadesByComunidadesController); //Rota GET para ir buscar todas as sub-comunidades da comunidade
 
 export default router;

@@ -40,6 +40,21 @@ export const joinUtilizadorToComunidade = async(id_utilizador: number, id_comuni
     return membro;
 }
 
+//Função responsável por ir buscar os membros de uma dada comunidade
+export const listAllComunitidadesMembros = async(id_comunidade: number, tipo: string) => {
+    //vai buscar todos os membros de uma comunidade pelo prisma
+   const membros = await prisma.membro.findMany({
+        where: {
+            id_comunidade: id_comunidade, 
+            tipo: tipo,
+        },
+        include: {
+            utilizador: true 
+        }
+    });
+
+    return membros
+}
 
 export const findMembroSub = async(id_utilizador:number, id_comunidade:number) =>{
     return await prisma.membro.findUnique({

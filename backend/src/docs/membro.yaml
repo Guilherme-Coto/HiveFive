@@ -1,4 +1,34 @@
 paths:
+  /membro/{id}/comunidade:
+    get:
+      tags: [Membros]
+      summary: Vai buscar todos os membros de uma comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses: 
+        '200':
+          description: "Sucesso."
+        '404':
+          description: "Comunidade não encontrada."
+  /membro/{id}/subcomunidade:
+    get:
+      tags: [Membros]
+      summary: Vai buscar todos os membros de uma subcomunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses: 
+        '200':
+          description: "Sucesso."
+        '404':
+          description: "Subcomunidade não encontrada."
   /membro/comunidade/:
     post:
       tags: [Membros]
