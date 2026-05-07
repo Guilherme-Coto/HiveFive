@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as comunidade_service from '../services/comunidade_service.js';
+import * as membro_service from '../services/membro_service.js';
 import * as moderador_service from '../services/moderador_service.js';
 import * as criador_service from '../services/criador_service.js';
 import { comunidadeCreateSchema, comunidadeID, nomeValido, utilizadorID } from '../schemas/comunidade_schema.js';
@@ -60,6 +61,7 @@ export const createComunidadeController = async (req: Request, res: Response) =>
         }
 
         const newComunidade = await comunidade_service.createComunidade(result.data.nome, result.data.descricao, result.data.regras, result.data.topicoId);
+
         const novoCriador = await criador_service.adicionarCriador(req.user.id, newComunidade.id)
         res.status(201).json(newComunidade);
     } catch (error) {
@@ -113,14 +115,15 @@ export const atualizarCriadorComunidadeController = async (req: Request, res: Re
     if (req.user.id !== requestedId) {
         return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
     }
-    const comunidade = Number(req.params.id);
-    const eMembro = comunidade.membros.some(membro => membro.id === req.user.id);
-
+    console.log(req.params.id)
+    console.log(req.user.id)
+    const eMembro = await membro_service.findMembroCom(req.user.id, Number(req.params.id))
+    console.log(eMembro)
     if (!eMembro) {
-        return res.status(403).json({
-            error: "Acesso negado. Não pertence a esta comunidade."
-        });
-    }
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
+            });
+        }
     try{
         const id = Number(req.params.id)
         const id_utilizador = Number(req.body.id_utilizador)
