@@ -6,7 +6,12 @@ export const adicionarCriador = async (id_utilizador: number, id_comunidade?: nu
     });
 
     const criadorJaExiste = await prisma.criador.findFirst({
-        where: { id_comunidade }
+        where: {
+            OR: [
+                { id_comunidade: id_comunidade },
+                { id_subcomunidade: id_comunidade }
+            ]
+        },
     });
 
     return await prisma.criador.create({

@@ -10,6 +10,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cria_Moderador'
+      security:
+        - bearerAuth: [ ]
       responses:
         '201':
           description: Utilizador promovido com sucesso
@@ -31,33 +33,13 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Moderador removido com sucesso
         '404':
           description: Moderador não encontrado
-
-  /moderador/{id_comunidade}:
-    get:
-      tags: [Moderadores]
-      summary: Lista todos os moderadores de uma comunidade específica
-      parameters:
-        - name: id_comunidade
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Lista de moderadores retornada com sucesso
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ModeradorComDetalhes'
-        '400':
-          description: Erro ao listar moderadores
 
 components:
   schemas:

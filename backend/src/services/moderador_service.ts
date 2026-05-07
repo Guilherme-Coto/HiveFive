@@ -14,11 +14,15 @@ export const removerModerador = async (id: number) => {
 
 export const listarModeradoresDaComunidade = async (id_comunidade: number) => {
     return await prisma.moderador.findMany({
-        where: {
-            OR: [
-                { id_comunidade: id_comunidade },
-                { id_subcomunidade: id_comunidade }
-            ]
+        where: {id_comunidade: id_comunidade
+        },
+        include: { utilizador: { select: { nome: true, email: true } } }
+    });
+};
+
+export const listarModeradoresDaSubComunidade = async (id_subcomunidade: number) => {
+    return await prisma.moderador.findMany({
+        where: {id_subcomunidade: id_subcomunidade
         },
         include: { utilizador: { select: { nome: true, email: true } } }
     });

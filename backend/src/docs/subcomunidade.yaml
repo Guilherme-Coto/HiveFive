@@ -3,6 +3,8 @@ paths:
     get:
       tags: [Sub-Comunidades]
       summary: Retorna a lista de todas as sub-comunidade
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -16,6 +18,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cria_SubComunidade'
+      security:
+        - bearerAuth: [ ]
       responses:
         '201':
           description: Comunidade criada com sucesso
@@ -23,6 +27,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SubComunidade'
+  /subcomunidade/{id}/moderadores/:
+    get:
+      tags: [ Sub-Comunidades ]
+      summary: Procura moderadoes de determinada subcomunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Moderadores encontradas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModeradorComDetalhes'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Moderadores não encontradas
   /subcomunidade/{id}:
     put:
       tags: [Sub-Comunidades]
@@ -39,6 +68,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Atualiza_SubComunidade'
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sub-Comunidade atualizado com sucesso
@@ -56,9 +87,11 @@ paths:
       parameters:
         - name: id
           in: path
-          required: trues
+          required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '204':
           description: Sub-Comunidade removido com sucesso
@@ -99,3 +132,21 @@ components:
         nome: { type: string }
         descricao: { type: string }
         regras: { type: string }
+    ModeradorComDetalhes:
+      type: object
+      properties:
+        id:
+          type: integer
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+          type: integer
+        utilizador:
+          type: object
+          properties:
+            nome:
+              type: string
+            email:
+              type: string

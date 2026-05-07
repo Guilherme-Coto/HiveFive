@@ -144,6 +144,31 @@ paths:
           description: "Erro nos dados"
         '404':
           description: Publicações não encontradas
+  /comunidade/{id}/moderadores/:
+    get:
+      tags: [ Comunidades ]
+      summary: Procura moderadoes de determinada comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Moderadores encontradas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModeradorComDetalhes'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Moderadores não encontradas
   /comunidade/{nome}:
     get: 
       tags: [Comunidades]
@@ -214,3 +239,21 @@ components:
         tipo: { type: string }
         comunidadeId: { type: integer }
         utilizadorId: { type: integer }
+    ModeradorComDetalhes:
+      type: object
+      properties:
+        id:
+          type: integer
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+          type: integer
+        utilizador:
+          type: object
+          properties:
+            nome:
+              type: string
+            email:
+              type: string
