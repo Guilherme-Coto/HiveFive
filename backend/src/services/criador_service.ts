@@ -23,7 +23,7 @@ export const removerCriador = async (id: number) => {
 export const listarCriador = async(id_comunidade: number) => {
     return await prisma.criador.findMany({
         where: { id_comunidade },
-        include: { utilizador: { select: { nome: true, email: true } } }
+        select: {id:true, id_utilizador:true, utilizador: { select: { nome: true, email: true } } }
     });
 };
 
@@ -31,3 +31,9 @@ export const listarCriador = async(id_comunidade: number) => {
 export const listarTodosCriador = async() => {
     return await prisma.criador.findMany();
 };
+
+export const findCriadorById = async(id: number) => {
+    return await prisma.criador.findUnique({
+        where:{id}
+    });
+}

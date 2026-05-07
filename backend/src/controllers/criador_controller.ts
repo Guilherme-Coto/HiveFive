@@ -1,8 +1,22 @@
 import { type Request, type Response } from 'express';
 import * as criador_service from '../services/criador_service.js';
+import * as membro_service from '../services/membro_service.js';
 import { createCriadorSchema, idParamSchema, idComunidadeParamSchema} from '../schemas/criador_schema.js';
 
 export const createCriadorController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const requestedId = parseInt(Number(req.body.id_utilizador) as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
+    }
+    const eMembro = await membro_service.findMembroCom(req.user.id, Number(req.body.id_comunidade))
+    if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence a esta comunidade."
+            });
+        }
     try {
         const body = createCriadorSchema.safeParse(req.body);
         if (!body.success) {
@@ -16,6 +30,17 @@ export const createCriadorController = async (req: Request, res: Response) => {
 };
 
 export const deleteCriadorController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const criador = await criador_service.findCriadorById(Number(req.params.id))
+    if (!criador){
+         res.status(404).json({ error: "Registo não encontrado." });
+        }
+    const requestedId = parseInt(criador.id_utilizador as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
+    }
     try {
         const parametros = idParamSchema.safeParse(req.params);
         if (!parametros.success) {
@@ -38,11 +63,15 @@ export const getCriadorController = async (req: Request, res: Response) => {
         const criador = await criador_service.listarCriador(parametros.data.id_comunidade);
         res.json(criador);
     } catch (error) {
+        console.log(error.message)
         res.status(400).json({ error: "Erro ao listar." });
     }
 };
 
 export const getTodosCriadorController = async (req: Request, res: Response) => {
+        if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
         const criadores = await criador_service.listarTodosCriador();
         res.json(criadores);
 }

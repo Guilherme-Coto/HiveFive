@@ -3,6 +3,8 @@ paths:
     get:
       tags: [ Criadores ]
       summary: Lista todos os criadores
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Lista de criadores retornada com sucesso
@@ -24,6 +26,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Cria_Criador'
+      security:
+        - bearerAuth: [ ]
       responses:
         '201':
           description: Criador associado com sucesso
@@ -45,6 +49,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Criador removido com sucesso

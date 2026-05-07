@@ -115,10 +115,7 @@ export const atualizarCriadorComunidadeController = async (req: Request, res: Re
     if (req.user.id !== requestedId) {
         return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
     }
-    console.log(req.params.id)
-    console.log(req.user.id)
     const eMembro = await membro_service.findMembroCom(req.user.id, Number(req.params.id))
-    console.log(eMembro)
     if (!eMembro) {
             return res.status(403).json({
                 error: "Acesso negado. Não pertence a esta comunidade."
