@@ -57,36 +57,3 @@ export const getLikesByPublicacao = async (publicacaoId: number) => {
   });
 };
 
-// DELETE like direto
-export const deleteLike = async (utilizadorId: number, publicacaoId: number) => {
-  const existing = await prisma.like.findUnique({
-    where: {
-      utilizadorId_publicacaoId: {
-        utilizadorId,
-        publicacaoId,
-      },
-    },
-  });
-
-  if (!existing) {
-    return { liked: false, message: "Like não existe" };
-  }
-
-  await prisma.like.delete({
-    where: {
-      utilizadorId_publicacaoId: {
-        utilizadorId,
-        publicacaoId,
-      },
-    },
-  });
-
-  await prisma.publicacao.update({
-    where: { id: publicacaoId },
-    data: {
-      total_likes: { decrement: 1 },
-    },
-  });
-
-  return { liked: false };
-};

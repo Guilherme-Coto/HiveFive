@@ -40,29 +40,7 @@ paths:
         '401':
           description: Não autenticado
 
-    delete:
-      tags: [Salvos]
-      summary: Remove uma publicação dos salvos
-      parameters:
-        - name: publicacaoId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Removido com sucesso
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  saved:
-                    type: boolean
-        '400':
-          description: Dados inválidos
-        '401':
-          description: Não autenticado
+        
 
 components:
   schemas:
