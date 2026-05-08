@@ -1,5 +1,5 @@
 paths:
-  /membro/comunidade/:
+ /membro/comunidade/:
     post:
       tags: [Membros]
       summary: Adiciona um membro à comunidade
@@ -23,7 +23,7 @@ paths:
           description: Erro ao adicionar o membro à comunidade.
         '404':
           description: Utilizador ou comunidade não encontrados.
-  /membro/subcomunidade/:
+ /membro/subcomunidade:
     post:
       tags: [Membros]
       summary: Adiciona um membro à sub-comunidade
@@ -47,10 +47,3 @@ paths:
           description: Erro ao adicionar o membro à comunidade.
         '404':
           description: Utilizador ou comunidade não encontrados.
-components:
-  schemas:
-    Membro:
-      type: object
-      properties:
-        id_utilizador: { type: integer }
-        id_comunidade: { type: integer }

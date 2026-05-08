@@ -42,3 +42,4 @@ export const joinUtilizadorToComunidadeRealController = async(req: Request, res:
         res.status(404).json({ error: "Utilizador ou comunidade não encontrado"})
     }  
 }
+

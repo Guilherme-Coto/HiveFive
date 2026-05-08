@@ -4,7 +4,7 @@ import { authGuard } from '../middlewares/authGuard.js';
 
 const router = Router();
 
-router.get('/', authGuard, getPublicacaoController); //Rota GET para ir buscar todas as publicações
+router.get('/', getPublicacaoController); //Rota GET para ir buscar todas as publicações
 router.post('/', authGuard, createPublicacaoController); //Rota POST para criar uma publicação
 router.get('/:id',authGuard, getPublicacaoByIdController); // uma publicação
 router.get('/:id/comentario', authGuard, getComentariosByPublicacaoController);

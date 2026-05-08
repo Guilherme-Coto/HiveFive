@@ -32,8 +32,10 @@ model Moderador {
   id            Int        @id @default(autoincrement())
   id_utilizador Int
   utilizador    Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
-  id_comunidade Int
-  comunidade    Comunidade @relation(fields: [id_comunidade], references: [id], onDelete: Cascade)
+  id_comunidade Int?
+  comunidade    Comunidade? @relation(fields: [id_comunidade], references: [id], onDelete: Cascade)
+  id_subcomunidade Int?
+  subcomunidade    SubComunidade? @relation(fields: [id_subcomunidade], references: [id], onDelete: Cascade)
 }
 
 model Criador {
@@ -42,6 +44,8 @@ model Criador {
   utilizador    Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
   id_comunidade Int?
   comunidade    Comunidade? @relation(fields: [id_comunidade], references: [id], onDelete: Cascade)
+  id_subcomunidade Int?
+  subcomunidade    SubComunidade? @relation(fields: [id_subcomunidade], references: [id], onDelete: Cascade)
 }
 
 model Sessao {
@@ -74,6 +78,8 @@ model SubComunidade {
   data_criacao DateTime @default(now())
   eventos Evento[] //Relação inversa
   publicacoes  Publicacao[] //Relação inversa
+  moderadores Moderador[]
+  criadores Criador[]
 }
 
 model Topico {

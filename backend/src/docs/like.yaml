@@ -10,6 +10,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sucesso
@@ -31,6 +33,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sucesso ao alternar like
@@ -42,27 +46,6 @@ paths:
           description: ID inválido
         '500':
           description: Erro ao processar like
-
-    delete:
-      tags: [Likes]
-      summary: Remove um like de uma publicação
-      parameters:
-        - name: publicacaoId
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Like removido com sucesso
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Like_Response'
-        '400':
-          description: ID inválido
-        '500':
-          description: Erro ao remover like
 
 components:
   schemas:
