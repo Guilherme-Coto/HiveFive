@@ -38,21 +38,3 @@ export const getLikeController = async (req: Request, res: Response) => {
     return res.status(500).json({ error: "Erro ao buscar likes" });
   }
 };
-
-export const deleteLikeController = async (req: Request, res: Response) => {
-  try {
-    const utilizadorId = 1;
-    const publicacaoId = Number(req.params.publicacaoId);
-
-    if (isNaN(publicacaoId)) {
-      return res.status(400).json({ error: "ID inválido" });
-    }
-
-    const result = await like_service.deleteLike(utilizadorId, publicacaoId);
-
-    return res.json(result);
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Erro ao remover like" });
-  }
-};
