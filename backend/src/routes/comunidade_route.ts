@@ -18,6 +18,6 @@ router.get('/:id/descricao', geraDescricaoController);
 //router.get('/:nome', getComunidadeByNomeController) //Rota GET para pesquisar comunidades por nome
 
 //Rotas relacionadas com membros
-router.get('/:id/membro', getMembrosFromComunidadeController); //Rota GET que retorna os membros de uma comunidade
+router.get('/:id/membro',authGuard, getMembrosFromComunidadeController); //Rota GET que retorna os membros de uma comunidade
 
 export default router;
