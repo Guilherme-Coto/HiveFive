@@ -49,8 +49,15 @@ export const listAllComunitidadesMembros = async(id_comunidade: number, tipo: st
             tipo: tipo,
         },
         include: {
-            utilizador: true 
-        }
+            utilizador: {
+                select: {
+                    id: true,
+                    nome: true,
+                    email: true,
+                    avatar: true 
+                }
+            },
+        } 
     });
 
     return membros
