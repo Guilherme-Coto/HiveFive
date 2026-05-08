@@ -2,13 +2,11 @@ import { prisma } from '../lib/prisma.js';
 //import { mongo } from '../lib/mongo.js';
 import { Comunidade } from '../../mongose/comunidade.js';
 
-//Serviço que faz com que um utilizador se junte à sub-comunidade
+//Serviço que faz com que um utilizador se junte à comunidade ou sub-comunidade
 export const joinUtilizadorToComunidade = async(id_utilizador: number, id_comunidade: number, tipo: string) => {
     const membro = await prisma.membro.create({
         data: {id_utilizador, id_comunidade, tipo }
     }); 
-    
-    await Comunidade.find({ "metadata.comunidadePai": { $exists: true } });
     
     if(tipo == "comunidade"){
         await Comunidade.findOneAndUpdate(
@@ -32,6 +30,44 @@ export const joinUtilizadorToComunidade = async(id_utilizador: number, id_comuni
             { 
                 $push: { "metadata.membros": {
                         id: id_utilizador,
+                }}
+            }
+        );
+    }
+
+    return membro;
+}
+
+//Serviço que faz com que um utilizador saia da comunidade ou sub-comunidade
+export const unjoinUtilizadorToComunidade = async(id_comunidade: number, id_utilizador: number, tipo: string) => {
+    const membro = await prisma.membro.create({
+        data: {id_utilizador, id_comunidade, tipo }
+    }); 
+    
+    if(tipo == "comunidade"){
+        await Comunidade.findOneAndUpdate(
+            { 
+                "metadata.comunidadeId": id_comunidade,//encontra pelo id
+                "metadata.topico": { $exists: true} //só se for comunidade
+            }, 
+            { 
+                $pull: { 
+                    "metadata.membros": {
+                        id: id_utilizador 
+                }}
+            }
+        );
+    }
+    else{
+        await Comunidade.findOneAndUpdate(
+            { 
+                "metadata.comunidadeId": id_comunidade,//encontra pelo id
+                "metadata.comunidadePai": { $exists: true } //só se for subcomunidade
+            }, 
+            { 
+                $pull: { 
+                    "metadata.membros": {
+                        id: id_utilizador 
                 }}
             }
         );
@@ -77,12 +113,13 @@ export const findMembroSub = async(id_utilizador:number, id_comunidade:number) =
 
 export const findMembroCom = async(id_utilizador:number, id_comunidade:number) =>{
     return await prisma.membro.findUnique({
-    where: {
-        id_utilizador_id_comunidade_tipo: {
-                    id_utilizador: id_utilizador,
-                    id_comunidade: id_comunidade,
-                    tipo: "comunidade"
-    }
-    }
+        where: {
+            id_utilizador_id_comunidade_tipo: {
+                        id_utilizador: id_utilizador,
+                        id_comunidade: id_comunidade,
+                        tipo: "comunidade"
+            }
+        }
   });
 };
+
