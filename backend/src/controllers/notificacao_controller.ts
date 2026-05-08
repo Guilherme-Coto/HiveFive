@@ -45,15 +45,6 @@ export const getNotificacaoByIdController = async (req: Request, res: Response) 
     res.json(notificacao);
 };
 
-// Função que chama o serviço de ir buscar todas as notificações de um utilizador (path param - compatibilidade)
-export const getNotificacoesByUtilizadorController = async (req: Request, res: Response) => {
-    const utilizador_id = parseInt(req.params.id as string);
-    if (isNaN(utilizador_id)) return res.status(400).json({ error: "ID do utilizador inválido" });
-    
-    const notificacoes = await notificacao_service.findNotificacoesByUtilizador(utilizador_id);
-    res.json(notificacoes);
-};
-
 // Função que chama o serviço para criar uma notificação
 export const createNotificacaoController = async (req: Request, res: Response) => {
     const result = notificacaoCreateSchema.safeParse(req.body);

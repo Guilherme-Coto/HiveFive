@@ -1,6 +1,9 @@
 import { type Request, type Response } from 'express';
 import * as userService from '../services/utilizador_service.js';
 import {userCreateSchema, userIdSchema, loginUserSchema } from '../schemas/utilizador_schema.js';
+import * as produto_service from '../services/produto_service.js';
+import * as notificacao_service from '../services/notificacao_service.js';
+import * as denuncia_service from '../services/denuncia_service.js';
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -152,4 +155,55 @@ export const getSalvosByUserController = async (req: Request, res: Response) => 
   const salvos = await userService.findSalvosByUser(utilizadorId);
 
   res.json(salvos);
+};
+
+// Função que retorna os produtos que um utilizador segue
+export const getProdutosSeguidosByUserController = async (req: Request, res: Response) => {
+    const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+    
+    const utilizador_id = result.data.id;
+    
+    try {
+        const produtos = await produto_service.findProdutosByUtilizador(utilizador_id);
+        res.json(produtos);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar produtos seguidos" });
+    }
+};
+
+// Função que retorna as notificações de um utilizador
+export const getNotificacoesByUserController = async (req: Request, res: Response) => {
+    const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+    
+    const utilizador_id = result.data.id;
+    
+    try {
+        const notificacoes = await notificacao_service.findNotificacoesByUtilizador(utilizador_id);
+        res.json(notificacoes);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar notificações" });
+    }
+};
+
+// Função que retorna as denúncias feitas por um utilizador
+export const getDenunciasByUserController = async (req: Request, res: Response) => {
+    const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+    
+    const utilizador_id = result.data.id;
+    
+    try {
+        const denuncias = await denuncia_service.findDenunciasByDenunciante(utilizador_id);
+        res.json(denuncias);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar denúncias" });
+    }
 };

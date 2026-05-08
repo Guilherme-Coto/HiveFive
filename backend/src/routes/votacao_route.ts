@@ -5,12 +5,7 @@ import {
     updateVotacaoController,
     deleteVotacaoController,
     votarController,
-    getVotacoesComunidadeController,
-    getVotacoesModeradoresController,
-    getVotacoesEventosController,
-    createVotacaoComunidadeController,
-    createVotacaoModeradorController,
-    createVotacaoEventoController
+    createVotacaoController,
 } from '../controllers/votacao_controller.js';
 
 const router = Router();
@@ -19,17 +14,8 @@ const router = Router();
 router.get('/', getAllVotacoesController);
 router.get('/:id', getVotacaoByIdController);
 router.post('/:id', votarController);
+router.delete('/', createVotacaoController);
 router.put('/:id', updateVotacaoController);
 router.delete('/:id', deleteVotacaoController);
-
-// Rotas específicas
-router.get('/comunidade', getVotacoesComunidadeController);
-router.get('/moderador', getVotacoesModeradoresController);
-router.get('/evento', getVotacoesEventosController);
-
-// POSTs
-router.post('/comunidade', createVotacaoComunidadeController);
-router.post('/moderador', createVotacaoModeradorController);
-router.post('/evento', createVotacaoEventoController);
 
 export default router;

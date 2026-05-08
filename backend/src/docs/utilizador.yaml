@@ -176,6 +176,53 @@ paths:
                   $ref: '#/components/schemas/Salvo'
         '400':
           description: ID inválido
+  /utilizador/{id}/produto:
+    get:
+      tags: [Utilizadores]
+      summary: Lista produtos que um utilizador segue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso 
+        400:
+          description: ID inválido
+  /utilizador/{id}/notificacao:
+    get:
+      tags: [Utilizadores]
+      summary: Lista notificações de um utilizador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso
+        400:
+          description: ID inválido
+
+  /utilizador/{id}/denuncia:
+    get:
+      tags: [Utilizadores]
+      summary: Lista denúncias feitas por um utilizador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID do utilizador
+      responses:
+        200:
+          description: Sucesso
+        400:
+          description: ID inválido
 components:
   schemas:
     Cria_Utilizador:

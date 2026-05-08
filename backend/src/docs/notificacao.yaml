@@ -125,19 +125,3 @@ paths:
           description: Notificação eliminada
         404:
           description: Notificação não encontrada
-
-  /notificacao/utilizador/{id}:
-    get:
-      tags: [Notificacao]
-      summary: Lista notificações de um utilizador
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        200:
-          description: Sucesso
-        400:
-          description: ID inválido
