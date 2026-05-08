@@ -74,6 +74,7 @@ export const findMembroSub = async(id_utilizador:number, id_comunidade:number) =
     }
   });
 };
+
 export const findMembroCom = async(id_utilizador:number, id_comunidade:number) =>{
     return await prisma.membro.findUnique({
     where: {

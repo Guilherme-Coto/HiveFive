@@ -230,6 +230,23 @@ export const getModeradoresComController = async (req: Request, res: Response) =
     }
 };
 
+//Função que chama o serviço de ver os membros de uma comunidade 
+export const getMembrosFromComunidadeController = async(req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    try{
+        const id = Number(req.params.id);
+        const membros = await membro_service.listAllComunitidadesMembros(id, "comunidade");
+        res.status(200).json(membros);
+    }
+    catch(error){
+        res.status(404).json({ error: "Comunidade não encontrada"});
+    }
+}
+
+
+
 /*Função que chama o serviço para encontrar as comunidades com dado nome
 export const getComunidadeByNomeController = async(req: Request, res: Response) => {
     try{

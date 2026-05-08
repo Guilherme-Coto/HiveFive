@@ -112,7 +112,21 @@ export const getModeradoresSubController = async (req: Request, res: Response) =
         const mods = await moderador_service.listarModeradoresDaSubComunidade(parametros);
         res.json(mods);
     } catch (error) {
-        console.log(error.message)
         res.status(400).json({ error: "Erro ao listar." });
     }
 };
+
+//Função que chama o serviço de ver os membros de uma subcomunidade
+export const getMembrosFromSubComunidadeController = async(req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    try{
+        const id = Number(req.params.id);
+        const membros = await membro_service.listAllComunitidadesMembros(id, "subcomunidade");
+        res.status(200).json(membros);
+    }
+    catch(error){
+        res.status(404).json({ error: "SubComunidade não encontrada"});
+    }
+}

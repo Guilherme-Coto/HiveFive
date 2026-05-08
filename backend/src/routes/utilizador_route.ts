@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getSalvosByUserController, getComentariosByUserController,getUsers, getOneUSer, getPublicacoesByUserController,createUserController, atualizarUserController, eliminarUserController, loginUserController } from '../controllers/utilizador_controller.js';
+import { getSalvosByUserController, getComentariosByUserController,getUsers, getOneUSer, getPublicacoesByUserController,createUserController, atualizarUserController, eliminarUserController, loginUserController, getComunidadesByUtilizadorController } from '../controllers/utilizador_controller.js';
 import { authGuard } from '../middlewares/authGuard.js';
 const router = Router();
 router.get('/', getUsers);
@@ -11,5 +11,6 @@ router.post('/', createUserController);
 router.post('/login', loginUserController)
 router.put('/:id',authGuard, atualizarUserController);
 router.delete('/:id',authGuard, eliminarUserController)
+router.get('/:id/comunidade', getComunidadesByUtilizadorController) //Rota GET para ir buscar as comunidades de um utilizador
 
 export default router;

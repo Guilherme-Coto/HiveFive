@@ -97,6 +97,8 @@ export const deleteComunidade = async (id: number) => {
     return comunidade
 }
 
+
+
 //Serviço que encontra lista de comunidades com dado nome
 export const getComunidadeByNome = async (nome: string) => {
     const comunidades = await Comunidade.find({

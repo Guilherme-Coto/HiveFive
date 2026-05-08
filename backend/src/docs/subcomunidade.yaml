@@ -107,6 +107,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -125,30 +127,6 @@ paths:
           description: "Sucesso."
         '404':
           description: "Subcomunidade não encontrada."
-  /subcomunidade/membro/:
-    post:
-      tags: [Sub-Comunidades]
-      summary: Adiciona um membro à sub-comunidade
-      requestBody:
-        description: Dados necessários para juntar um membro a uma sub-comunidade
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Membro' 
-      security:
-        - bearerAuth: [ ]
-      responses:
-        '201':
-          description: Membro adicionado à comunidade com sucesso.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Membro'
-        '400': 
-          description: Erro ao adicionar o membro à comunidade.
-        '404':
-          description: Utilizador ou comunidade não encontrados.
 components:
   schemas:
     Cria_SubComunidade:
