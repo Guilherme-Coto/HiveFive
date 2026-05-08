@@ -1,9 +1,29 @@
 import { type Request, type Response } from 'express';
 import { prisma } from "../lib/prisma.js";
 import * as salvo_service from "../services/salvo_service.js";
+import * as membro_service from '../services/membro_service.js';
+import * as publicacao_service from '../services/publicacao_service.js';
+
 export const createSalvoController = async (req: Request, res: Response) => {
+  if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+   }
+  const publicacao = await publicacao_service.findPublicacaoById(Number(req.params.publicacaoId));
+  let eMembro = null;
+
+  if (publicacao.comunidadeId) {
+    eMembro = await membro_service.findMembroCom(req.user.id, Number(publicacao.comunidadeId));
+  }
+  if (!eMembro && publicacao.subcomunidadeId) {
+    eMembro = await membro_service.findMembroSub(req.user.id, Number(publicacao.subcomunidadeId));
+  }
+  if (!eMembro) {
+        return res.status(403).json({
+            error: "Acesso negado. Não pertence à comunidade da publicação que deseja guradar."
+        });
+    }
   try {
-    const utilizadorId = 1;
+    const utilizadorId = req.user.id;
     const publicacaoId = Number(req.params.publicacaoId);
 
     if (isNaN(publicacaoId)) {
@@ -20,8 +40,11 @@ export const createSalvoController = async (req: Request, res: Response) => {
 };
 
 export const getSalvoController = async (req: Request, res: Response) => {
+  if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+   }
   try {
-    const utilizadorId = 1; 
+    const utilizadorId = req.user.id;
 
     const salvos = await salvo_service.findSalvoById(utilizadorId);
 

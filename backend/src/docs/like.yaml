@@ -10,6 +10,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sucesso
@@ -31,6 +33,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sucesso ao alternar like

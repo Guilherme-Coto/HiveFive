@@ -232,6 +232,9 @@ export const getModeradoresComController = async (req: Request, res: Response) =
 
 //Função que chama o serviço de ver os membros de uma comunidade 
 export const getMembrosFromComunidadeController = async(req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
     try{
         const id = Number(req.params.id);
         const membros = await membro_service.listAllComunitidadesMembros(id, "comunidade");

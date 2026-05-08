@@ -3,6 +3,8 @@ paths:
     get:
       tags: [Salvos]
       summary: Retorna a lista de publicações guardadas do utilizador autenticado
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Sucesso
@@ -25,6 +27,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         '200':
           description: Operação realizada com sucesso
