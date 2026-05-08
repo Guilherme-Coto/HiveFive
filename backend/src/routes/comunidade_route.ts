@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import { getComunidadesController, createComunidadeController, getPublicacaoComunidadeIdController ,atualizarComunidadeController, eliminarComunidadeController, atualizarCriadorComunidadeController, getComunidadesByUtilizadorController,getComuncidadesByIdController, geraDescricaoController, getModeradoresComController } from '../controllers/comunidade_controller.js';
-import { getMembrosFromComunidadeController, joinUtilizadorToComunidadeController} from '../controllers/membro_controller.js'
+import { getMembrosFromComunidadeController } from '../controllers/membro_controller.js'
 
 import { authGuard } from '../middlewares/authGuard.js';
 
@@ -21,7 +21,5 @@ router.get('/utilizador/:id_utilizador', getComunidadesByUtilizadorController) /
 
 //Rotas relacionadas com membros
 router.get('/:id/membro', getMembrosFromComunidadeController); //Rota GET que retorna os membros de uma comunidade
-router.post('/membro', authGuard, joinUtilizadorToComunidadeController) //Rota POST que adiciona um membro a uma comunidade
-
 
 export default router;
