@@ -52,7 +52,14 @@ export const getLikesByPublicacao = async (publicacaoId: number) => {
   return await prisma.like.findMany({
     where: { publicacaoId },
     include: {
-      utilizador: true,
+      utilizador: {
+        select: {
+                    id: true,
+                    nome: true,
+                    email: true,
+                    avatar: true 
+                }
+      }
     },
   });
 };
