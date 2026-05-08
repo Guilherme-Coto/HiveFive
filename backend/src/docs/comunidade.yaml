@@ -200,6 +200,45 @@ paths:
           description: Sucesso.
         404:
           descript: Comunidade não encontrada.
+  /comunidade/{id}/membro:
+    get:
+      tags: [Comunidades]
+      summary: Vai buscar todos os membros de uma comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses: 
+        '200':
+          description: "Sucesso."
+        '404':
+          description: "Comunidade não encontrada."
+  /comunidade/membro/:
+    post:
+      tags: [Comunidades]
+      summary: Adiciona um membro à comunidade
+      requestBody:
+        description: Dados necessários para juntar um membro a uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membro'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
 components:
   schemas:
     Cria_Comunidade:
@@ -239,6 +278,11 @@ components:
         tipo: { type: string }
         comunidadeId: { type: integer }
         utilizadorId: { type: integer }
+    Membro:
+      type: object
+      properties:
+        id_utilizador: { type: integer }
+        id_comunidade: { type: integer }
     ModeradorComDetalhes:
       type: object
       properties:
