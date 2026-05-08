@@ -169,22 +169,6 @@ paths:
           description: "Erro nos dados"
         '404':
           description: Moderadores não encontradas
-  /comunidade/{nome}:
-    get: 
-      tags: [Comunidades]
-      summary: Retorna a lista de todas as comunidades com dado nome
-      parameters:
-      - in: path
-        name: nome
-        required: true
-        schema:
-          type: string
-        description: Nome a procurar
-      responses:
-        200:
-          description: Sucesso.
-        400:
-          descript: Nome inválido.
   /comunidade/{id}/descricao:
     get:
       tags: [Comunidades]

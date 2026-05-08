@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as userService from '../services/utilizador_service.js';
+import * as comunidade_service from '../services/comunidade_service.js';
 import {userCreateSchema, userIdSchema, loginUserSchema } from '../schemas/utilizador_schema.js';
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -153,3 +154,20 @@ export const getSalvosByUserController = async (req: Request, res: Response) => 
 
   res.json(salvos);
 };
+
+
+export const getComunidadesByUtilizadorController = async (req: Request, res: Response) => {
+    const result = userIdSchema.safeParse(req.params);
+    
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+
+    try {
+        const comunidades = await comunidade_service.findComunidadesByUtilizador(result.data.id);
+        return res.status(200).json(comunidades);
+    }
+    catch(error){
+        return res.status(404).json({errors: "Utilizador não encontrado."})
+    }
+}

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
-import { getSubComunidadesController, createSubComunidadeController, atualizarSubComunidadeController, eliminarSubComunidadeController, getSubComunidadesByComunidadesController, getModeradoresSubController } from '../controllers/subcomunidade_controller.js';
-import { getMembrosFromSubComunidadeController} from '../controllers/membro_controller.js';
+import { getSubComunidadesController, createSubComunidadeController, atualizarSubComunidadeController, eliminarSubComunidadeController, getSubComunidadesByComunidadesController, getModeradoresSubController, getMembrosFromSubComunidadeController } from '../controllers/subcomunidade_controller.js';
+import { } from '../controllers/membro_controller.js';
 
 import { authGuard } from '../middlewares/authGuard.js';
 
@@ -17,6 +17,6 @@ router.get('/:id/moderadores', authGuard, getModeradoresSubController);
 router.get('/:id/comunidade', getSubComunidadesByComunidadesController); //Rota GET para ir buscar todas as sub-comunidades da comunidade
 
 //Rotas para os membros
-router.get('/:id/subcomunidade', getMembrosFromSubComunidadeController); //Rota GET que retorna os membros de uma subcomunidade
+router.get('/:id/membro', getMembrosFromSubComunidadeController); //Rota GET que retorna os membros de uma subcomunidade
 
 export default router;

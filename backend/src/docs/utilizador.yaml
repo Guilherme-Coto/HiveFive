@@ -176,6 +176,19 @@ paths:
                   $ref: '#/components/schemas/Salvo'
         '400':
           description: ID inválido
+  /utilizador/{id}/comunidade:
+    get:
+      tags: [Utilizadores]
+      summary: Retorna a lista de comunidades que um utilizador pertence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sucesso
 components:
   schemas:
     Cria_Utilizador:
