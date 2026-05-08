@@ -41,6 +41,7 @@ export const getPublicacaoComunidadeIdController = async (req: Request, res: Res
         }
     
     const publicacao = await comunidade_service.findAllPublicacoesComunidadeId(comunidadeId);
+    console.log("ola marco paulo")
     res.json(publicacao); //retorna em formato json todas as publicações de uma certa comunidade
 };
 
@@ -62,8 +63,11 @@ export const createComunidadeController = async (req: Request, res: Response) =>
         const newComunidade = await comunidade_service.createComunidade(result.data.nome, result.data.descricao, result.data.regras, result.data.topicoId);
 
         const novoCriador = await criador_service.adicionarCriador(req.user.id, newComunidade.id)
+        const novoMembro = await membro_service.joinUtilizadorToComunidade(req.user.id, newComunidade.id, "comunidade")
+
         res.status(201).json(newComunidade);
     } catch (error) {
+        console.log(error.message)
         res.status(400).json({ error: "Invalid data" });
     }
 };
@@ -113,7 +117,10 @@ export const atualizarCriadorComunidadeController = async (req: Request, res: Re
     if (req.user.id !== requestedId) {
         return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
     }
+    console.log(req.params.id)
+    console.log(req.user.id)
     const eMembro = await membro_service.findMembroCom(req.user.id, Number(req.params.id))
+    console.log(eMembro)
     if (!eMembro) {
             return res.status(403).json({
                 error: "Acesso negado. Não pertence a esta comunidade."
@@ -201,6 +208,27 @@ export const geraDescricaoController = async(req: Request, res: Response) => {
         res.status(400).json({ error: "Erro de request"});
     }
 }
+
+
+export const getModeradoresComController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
+    const eMembro = await membro_service.findMembroCom(req.user.id, Number(req.params.id));
+    if (!eMembro) {
+        return res.status(403).json({
+            error: "Acesso negado. Não pertence a esta comunidade."
+           });
+       }
+    try {
+        const parametros = Number(req.params.id);
+        const mods = await moderador_service.listarModeradoresDaComunidade(parametros);
+        res.json(mods);
+    } catch (error) {
+        res.status(400).json({ error: "Erro ao listar." });
+    }
+};
 
 /*Função que chama o serviço para encontrar as comunidades com dado nome
 export const getComunidadeByNomeController = async(req: Request, res: Response) => {

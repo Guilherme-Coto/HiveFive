@@ -57,32 +57,8 @@ export const deleteModeradorController = async (req: Request, res: Response) => 
     }
 };
 
-export const getModeradoresController = async (req: Request, res: Response) => {
-    if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
-    }
-    let eMembro = null;
 
-    if (req.params.id_comunidade) {
-        eMembro = await membro_service.findMembroCom(req.user.id, Number(req.params.id_comunidade));
-     }
-    if (!eMembro) {
-        eMembro = await membro_service.findMembroSub(req.user.id, Number(req.params.id_comunidade));
-    }
-    if (!eMembro) {
-        return res.status(403).json({
-            error: "Acesso negado. Não pertence a esta comunidade."
-           });
-       }
-    try {
-        const parametros = Number(req.params.id);
-        const mods = await moderador_service.listarModeradoresDaComunidade(parametros.id_comunidade);
-        res.json(mods);
-    } catch (error) {
-        console.log(error.message)
-        res.status(400).json({ error: "Erro ao listar." });
-    }
-};
+
 
 export const getModeradorController = async (req: Request, res: Response) => {
     const result = idParamSchema.safeParse(req.params);
