@@ -127,7 +127,6 @@ export const getPublicacoesByUserController = async (req: Request, res: Response
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-
   const comentarios = await userService.findPublicacoesByUser(result.data.id);
 
   res.json(comentarios);
@@ -138,8 +137,12 @@ export const getComentariosByUserController = async (req: Request, res: Response
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
     }
-    if (!req.user) {
+  if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+  const requestedId = parseInt(result.data.id as string);
+  if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode ver os seus próprios comentários." });
     }
   const comentarios = await userService.findComentariosByUser(result.data.id);
 
@@ -152,6 +155,13 @@ export const getSalvosByUserController = async (req: Request, res: Response) => 
   if (isNaN(utilizadorId)) {
     return res.status(400).json({ error: "ID inválido" });
   }
+  if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+  const requestedId = parseInt(utilizadorId as string);
+  if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode ver os seus próprios salvos." });
+    }
 
   const salvos = await userService.findSalvosByUser(utilizadorId);
 
@@ -160,12 +170,21 @@ export const getSalvosByUserController = async (req: Request, res: Response) => 
 
 // Função que retorna os produtos que um utilizador segue
 export const getProdutosSeguidosByUserController = async (req: Request, res: Response) => {
+
     const result = userIdSchema.safeParse(req.params);
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
     }
     
     const utilizador_id = result.data.id;
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const requestedId = parseInt(utilizador_id as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode ver os seus próprios produtos." });
+    }
     
     try {
         const produtos = await produto_service.findProdutosByUtilizador(utilizador_id);
@@ -183,7 +202,15 @@ export const getNotificacoesByUserController = async (req: Request, res: Respons
     }
     
     const utilizador_id = result.data.id;
-    
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const requestedId = parseInt(utilizador_id as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode ver as suas próprias notificações." });
+    }
+
     try {
         const notificacoes = await notificacao_service.findNotificacoesByUtilizador(utilizador_id);
         res.json(notificacoes);
@@ -200,7 +227,15 @@ export const getDenunciasByUserController = async (req: Request, res: Response) 
     }
     
     const utilizador_id = result.data.id;
-    
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const requestedId = parseInt(utilizador_id as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode ver as suas próprias denuncias." });
+    }
+
     try {
         const denuncias = await denuncia_service.findDenunciasByDenunciante(utilizador_id);
         res.json(denuncias);
@@ -210,6 +245,11 @@ export const getDenunciasByUserController = async (req: Request, res: Response) 
 };
 
 export const getComunidadesByUtilizadorController = async (req: Request, res: Response) => {
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
     const result = userIdSchema.safeParse(req.params);
     
     if (!result.success) {

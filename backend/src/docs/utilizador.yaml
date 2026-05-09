@@ -176,8 +176,7 @@
                     $ref: '#/components/schemas/Salvo'
           '400':
             description: ID inválido
-
-    /utilizador/{id}/produto:
+    /utilizador/{id}/produtos:
       get:
         tags: [Utilizadores]
         summary: Lista produtos que um utilizador segue
@@ -187,6 +186,8 @@
             required: true
             schema:
               type: integer
+        security:
+          - bearerAuth: [ ]
         responses:
           '200':
             description: Sucesso
@@ -203,6 +204,9 @@
             required: true
             schema:
               type: integer
+
+        security:
+          - bearerAuth: [ ]
         responses:
           '200':
             description: Sucesso
@@ -219,6 +223,8 @@
             required: true
             schema:
               type: integer
+        security:
+          - bearerAuth: [ ]
         responses:
           200:
             description: Sucesso
@@ -236,6 +242,8 @@
             schema:
               type: integer
             description: ID do utilizador
+        security:
+          - bearerAuth: [ ]
         responses:
           200:
             description: Sucesso

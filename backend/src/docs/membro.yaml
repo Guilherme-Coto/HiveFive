@@ -1,0 +1,98 @@
+paths:
+ /membro/comunidade/:
+    post:
+      tags: [Membros]
+      summary: Adiciona um membro à comunidade
+      requestBody:
+        description: Dados necessários para juntar um membro a uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membro'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
+    delete:
+      tags: [Membros]
+      summary: Retira um membro da Comunidade
+      requestBody:
+        description: Dados necessários para retirar um membro a uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membro'
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
+ /membro/subcomunidade/:
+    post:
+      tags: [Membros]
+      summary: Adiciona um membro à sub-comunidade
+      requestBody:
+        description: Dados necessários para juntar um membro a uma sub-comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membro' 
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
+    delete:
+      tags: [Membros]
+      summary: Retira um membro da Comunidade
+      requestBody:
+        description: Dados necessários para retirar um membro a uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membro'
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
+components:
+  schemas:
+    Membro:
+      type: object
+      properties:
+        id_utilizador: { type: integer }
+        id_comunidade: { type: integer }    

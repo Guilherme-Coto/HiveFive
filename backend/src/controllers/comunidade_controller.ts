@@ -100,6 +100,7 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
 
         res.status(201).json(comunidade_atualizada)
     } catch(error){
+        console.log(error.message)
         res.status(400).json({ error: "Invalid data" });
     }
 }

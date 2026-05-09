@@ -11,9 +11,9 @@ router.post('/', createUserController);
 router.post('/login', loginUserController)
 router.put('/:id',authGuard, atualizarUserController);
 router.delete('/:id',authGuard, eliminarUserController)
-router.get('/:id/produtos', getProdutosSeguidosByUserController);
-router.get('/:id/notificacao', getNotificacoesByUserController); // Rota para obter notificações de um utilizador
-router.get('/utilizador/:denunciante_id', getDenunciasByUserController); 
-router.get('/:id/comunidade', getComunidadesByUtilizadorController) //Rota GET para ir buscar as comunidades de um utilizador
+router.get('/:id/produtos', authGuard,getProdutosSeguidosByUserController);
+router.get('/:id/notificacao',authGuard, getNotificacoesByUserController); // Rota para obter notificações de um utilizador
+router.get('/:id/denuncia',authGuard, getDenunciasByUserController);
+router.get('/:id/comunidade',authGuard, getComunidadesByUtilizadorController) //Rota GET para ir buscar as comunidades de um utilizador
 
 export default router;

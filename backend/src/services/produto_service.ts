@@ -65,6 +65,7 @@ export const createProdutoComDadosExternos = async (dados: any, utilizador_id: n
     return novoProduto;
 };
 
+
 // Serviço que atualiza um produto
 export const updateProduto = async (id: string, updates: any) => {
     const produto = await Produto.findByIdAndUpdate(id, updates, { new: true });
