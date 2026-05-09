@@ -3,9 +3,7 @@ import * as votacao_service from '../services/votacao_service.js';
 import * as membro_service from '../services/membro_service.js';
 import { votacaoCreateSchema, votarSchema, votacaoID } from '../schemas/votacao_schema.js';
 
-// ============================================================
 // FUNÇÕES GERAIS
-// ============================================================
 
 // GET /votacao?tipo=comunidade&estado=ativa
 export const getAllVotacoesController = async (req: Request, res: Response) => {
@@ -90,16 +88,14 @@ export const votarController = async (req: Request, res: Response) => {
     }
 };
 
-// ============================================================
-// CRIAR VOTAÇAO
-// ============================================================
+// CRIAR VOTAÇÃO
 
 // POST /votacao (cria qualquer tipo de votação)
 export const createVotacaoController = async (req: Request, res: Response) => {
 
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
-   }
+    }
 
     const result = votacaoCreateSchema.safeParse(req.body);
     if (!result.success) {
@@ -113,39 +109,47 @@ export const createVotacaoController = async (req: Request, res: Response) => {
         
         if (tipo === 'comunidade') {
             extras.comunidade_proposta = result.data.comunidade_proposta;
+            
         } else if (tipo === 'moderador') {
             extras.comunidade_id = result.data.comunidade_id;
+            extras.subcomunidade_id = result.data.subcomunidade_id;
             extras.candidato_id = result.data.candidato_id;
-        } else if (tipo === 'evento') {
-
-            const eMembro = await membro_service.findMembroCom(req.user.id, Number(result.data.comunidade_id));
+            
+            // Verificar permissões (se é para comunidade ou subcomunidade)
+            const targetId = result.data.comunidade_id || result.data.subcomunidade_id;
+            const isComunidade = !!result.data.comunidade_id;
+            
+            const eMembro = isComunidade 
+                ? await membro_service.findMembroCom(req.user.id, targetId)
+                : await membro_service.findMembroSub(req.user.id, targetId);
+                
             if (!eMembro) {
                 return res.status(403).json({
-                    error: "Acesso negado. Não pertence à comunidade onde deseja começar uma votação."
+                    error: "Acesso negado. Não pertence à comunidade/subcomunidade onde deseja iniciar a votação."
                 });
             }
-
-            const candidatoEMembro = await membro_service.findMembroCom(Number(result.data.candidato_id), Number(result.data.comunidade_id));
+            
+            const candidatoEMembro = isComunidade
+                ? await membro_service.findMembroCom(Number(result.data.candidato_id), targetId)
+                : await membro_service.findMembroSub(Number(result.data.candidato_id), targetId);
 
             if (!candidatoEMembro) {
                 return res.status(403).json({
-                    error: "Acesso negado. O candidato escolhido não pertence à comunidade."
+                    error: "Acesso negado. O candidato escolhido não pertence à comunidade/subcomunidade."
                 });
             }
-
-            extras.comunidade_id = result.data.comunidade_id;
-            extras.candidato_id = result.data.candidato_id;
+            
         } else if (tipo === 'evento') {
-
-            const eMembro = await membro_service.findMembroSub(req.user.id, Number(result.data.comunidade_id));
+            extras.subcomunidade_id = result.data.subcomunidade_id;
+            extras.evento_proposto = result.data.evento_proposto;
+            
+            // Verificar se o utilizador pertence à subcomunidade
+            const eMembro = await membro_service.findMembroSub(req.user.id, result.data.subcomunidade_id);
             if (!eMembro) {
                 return res.status(403).json({
-                    error: "Acesso negado. Não pertence à comunidade onde deseja começar uma votação."
+                    error: "Acesso negado. Não pertence à subcomunidade onde deseja criar o evento."
                 });
             }
-
-            extras.comunidade_id = result.data.comunidade_id;
-            extras.evento_proposto = result.data.evento_proposto;
         } else {
             return res.status(400).json({ error: "Tipo inválido" });
         }
@@ -156,6 +160,7 @@ export const createVotacaoController = async (req: Request, res: Response) => {
         
         res.status(201).json(newVotacao);
     } catch (error) {
+        console.error(error);
         res.status(400).json({ error: "Invalid data" });
     }
 };

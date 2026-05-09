@@ -143,19 +143,3 @@ paths:
           description: Denúncia eliminada
         404:
           description: Denúncia não encontrada
-
-  /denuncia/utilizador/{denunciante_id}:
-    get:
-      tags: [Denuncia]
-      summary: Lista denúncias feitas por um utilizador
-      parameters:
-        - name: denunciante_id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        200:
-          description: Sucesso
-        400:
-          description: ID inválido

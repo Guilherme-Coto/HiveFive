@@ -9,7 +9,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [comunidade, moderador, evento]
+            enum: [comunidade, moderador, evento, subcomunidade]
           description: Tipo de votação (opcional)
         - name: estado
           in: query
@@ -27,9 +27,23 @@ paths:
       summary: Cria uma nova votação
       description: |
         O campo "tipo" define o tipo de votação:
-        - **comunidade**: requer "comunidade_proposta"
-        - **moderador**: requer "comunidade_id" e "candidato_id"
-        - **evento**: requer "comunidade_id" e "evento_proposto"
+        
+        **comunidade** - para criar uma nova comunidade
+        - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `comunidade_proposta`
+        
+        **moderador** - para eleger um moderador
+        - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `candidato_id`
+        - ⚠️ **Nota:** Deve fornecer EXATAMENTE UM dos seguintes:
+          - `"comunidade_id": 1` → se a votação for para uma COMUNIDADE
+          - `"subcomunidade_id": 1` → se a votação for para uma SUBCOMUNIDADE
+        
+        **evento** - para criar um evento (apenas em subcomunidade)
+        - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `subcomunidade_id`, `evento_proposto`
+        
+        **subcomunidade** - para criar uma subcomunidade
+        - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `subcomunidade_id`, `subcomunidade_proposta`
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -46,7 +60,7 @@ paths:
               properties:
                 tipo:
                   type: string
-                  enum: [comunidade, moderador, evento]
+                  enum: [comunidade, moderador, evento, subcomunidade]
                   example: "comunidade"
                 criador_id:
                   type: integer
@@ -70,7 +84,11 @@ paths:
                   example: "F1 Portugal"
                 comunidade_id:
                   type: integer
-                  description: "Obrigatório se tipo = moderador ou evento"
+                  description: "Para tipo = moderador (se for para uma COMUNIDADE)"
+                  example: 1
+                subcomunidade_id:
+                  type: integer
+                  description: "Para tipo = moderador (se for para uma SUBCOMUNIDADE) ou tipo = evento/subcomunidade (obrigatório)"
                   example: 1
                 candidato_id:
                   type: integer
@@ -80,13 +98,78 @@ paths:
                   type: string
                   description: "Obrigatório se tipo = evento"
                   example: "Grande Prémio F1"
-      security:
-        - bearerAuth: [ ]
+                subcomunidade_proposta:
+                  type: string
+                  description: "Obrigatório se tipo = subcomunidade"
+                  example: "Subcomunidade de F1"
+            examples:
+              comunidade:
+                summary: "Votação para criar comunidade"
+                value:
+                  tipo: "comunidade"
+                  criador_id: 1
+                  nome: "Votação Comunidade F1"
+                  descricao: "Devemos criar a comunidade de F1?"
+                  data_fim: "2026-12-31T23:59:59Z"
+                  total_votos_necessarios: 10
+                  comunidade_proposta: "F1 Portugal"
+              
+              moderador_comunidade:
+                summary: "Votação para moderador de COMUNIDADE"
+                value:
+                  tipo: "moderador"
+                  criador_id: 1
+                  nome: "Eleição Moderador"
+                  descricao: "Votação para escolher moderador da comunidade"
+                  data_fim: "2026-12-31T23:59:59Z"
+                  total_votos_necessarios: 5
+                  comunidade_id: 1
+                  candidato_id: 2
+              
+              moderador_subcomunidade:
+                summary: "Votação para moderador de SUBCOMUNIDADE"
+                value:
+                  tipo: "moderador"
+                  criador_id: 1
+                  nome: "Eleição Moderador Sub"
+                  descricao: "Votação para escolher moderador da subcomunidade"
+                  data_fim: "2026-12-31T23:59:59Z"
+                  total_votos_necessarios: 5
+                  subcomunidade_id: 1
+                  candidato_id: 2
+              
+              evento:
+                summary: "Votação para evento em subcomunidade"
+                value:
+                  tipo: "evento"
+                  criador_id: 1
+                  nome: "Votação Evento"
+                  descricao: "Devemos realizar o evento?"
+                  data_fim: "2026-12-31T23:59:59Z"
+                  total_votos_necessarios: 5
+                  subcomunidade_id: 1
+                  evento_proposto: "Grande Prémio F1"
+              
+              subcomunidade:
+                summary: "Votação para criar subcomunidade"
+                value:
+                  tipo: "subcomunidade"
+                  criador_id: 1
+                  nome: "Votação Subcomunidade"
+                  descricao: "Devemos criar esta subcomunidade?"
+                  data_fim: "2026-12-31T23:59:59Z"
+                  total_votos_necessarios: 5
+                  subcomunidade_id: 1
+                  subcomunidade_proposta: "Subcomunidade de F1"
       responses:
         201:
           description: Votação criada com sucesso
         400:
           description: Dados inválidos ou tipo inválido
+        401:
+          description: Não autenticado
+        403:
+          description: Acesso negado
 
   /votacao/{id}:
     get:
@@ -172,9 +255,13 @@ paths:
                       type: string
                     comunidade_id:
                       type: integer
+                    subcomunidade_id:
+                      type: integer
                     candidato_id:
                       type: integer
                     evento_proposto:
+                      type: string
+                    subcomunidade_proposta:
                       type: string
             example:
               criador_id: 1

@@ -23,28 +23,6 @@ export const updateVotacao = async (id: string, updates: any) => {
     return votacao;
 };
 
-//Serviço que fecha uma votação manualmente (mantido para uso interno)
-export const fecharVotacao = async (id: string) => {
-    const votacao = await Votacao.findById(id);
-    if (!votacao) throw new Error("Votação não encontrada");
-    
-    const resultado = votacao.metadata.votos_sim >= votacao.metadata.total_votos_necessarios ? "aprovada" : "rejeitada";
-    
-    const updated = await Votacao.findByIdAndUpdate(
-        id,
-        {
-            $set: {
-                "metadata.estado": "fechada",
-                "metadata.resultado": resultado,
-                timestamp: new Date()
-            }
-        },
-        { new: true }
-    );
-    
-    return updated;
-};
-
 //Serviço que elimina uma votação na base de dados
 export const deleteVotacao = async (id: string) => {
     const votacao = await Votacao.findByIdAndDelete(id);
@@ -52,9 +30,7 @@ export const deleteVotacao = async (id: string) => {
     return votacao;
 };
 
-
-//Serviço que cria uma votação de abertura
-
+//Serviço que cria uma votação
 export const createVotacao = async (
     criador_id: number,
     nome: string,
@@ -82,10 +58,11 @@ export const createVotacao = async (
     if (tipo === 'comunidade') {
         metadata.comunidade_proposta = extras.comunidade_proposta;
     } else if (tipo === 'moderador') {
-        metadata.comunidade_id = extras.comunidade_id;
+        if (extras.comunidade_id) metadata.comunidade_id = extras.comunidade_id;
+        if (extras.subcomunidade_id) metadata.subcomunidade_id = extras.subcomunidade_id;
         metadata.candidato_id = extras.candidato_id;
     } else if (tipo === 'evento') {
-        metadata.comunidade_id = extras.comunidade_id;
+        metadata.subcomunidade_id = extras.subcomunidade_id;
         metadata.evento_proposto = extras.evento_proposto;
     }
     
