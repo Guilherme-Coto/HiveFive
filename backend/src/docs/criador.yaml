@@ -1,0 +1,123 @@
+paths:
+  /criador/:
+    get:
+      tags: [ Criadores ]
+      summary: Lista todos os criadores
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Lista de criadores retornada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CriadorComDetalhes'
+        '400':
+          description: Erro ao listar criadores
+    post:
+      tags: [Criadores]
+      summary: Adiciona um novo criador a uma comunidade
+      requestBody:
+        description: Dados necessários para associar um utilizador como criador
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Criador'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Criador associado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Criador'
+        '400':
+          description: Erro ao criar criador ou dados inválidos
+
+  /criador/{id}:
+    delete:
+      tags: [Criadores]
+      summary: Remove o cargo de criador de um utilizador
+      parameters:
+        - name: id
+          in: path
+          description: ID do registo na tabela de criadores
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Criador removido com sucesso
+        '404':
+          description: Registo de criador não encontrado
+
+  /criador/{id_comunidade}:
+    get:
+      tags: [Criadores]
+      summary: Lista todos os criadores de uma comunidade específica
+      parameters:
+        - name: id_comunidade
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Lista de criadores retornada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CriadorComDetalhes'
+        '400':
+          description: Erro ao listar criadores
+
+components:
+  schemas:
+    Cria_Criador:
+      type: object
+      properties:
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+            type: integer
+
+    Criador:
+      type: object
+      properties:
+        id:
+          type: integer
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+          type: integer
+
+    CriadorComDetalhes:
+      type: object
+      properties:
+        id:
+          type: integer
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+          type: integer
+        utilizador:
+          type: object
+          properties:
+            nome:
+              type: string
+            email:
+              type: string

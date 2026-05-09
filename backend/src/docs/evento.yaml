@@ -1,0 +1,106 @@
+paths:
+  /evento/:
+    get:
+      tags: [Eventos]
+      summary: Retorna a lista de todos os eventos
+      security:
+        - bearerAuth: [ ]
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Eventos]
+      summary: Cria um novo evento
+      requestBody:
+        description: Dados necessários para criar um evento
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Evento'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Evento criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evento' 
+        '400': 
+          description: Erro ao criar o evento
+  /evento/{id}:
+    put:
+      tags: [Eventos]
+      summary: Atualiza um evento existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Atualiza_Evento'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Evento atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evento'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Evento não encontrado
+    delete:
+      tags: [Eventos]
+      summary: Remove um evento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: Evento removido com sucesso
+        '404':
+          description: Evento não encontrado
+
+components:
+  schemas:
+    Cria_Evento:
+      type: object
+      properties:
+        nome: { type: string }
+        duracao: { type: integer }
+        comunidadeId: { type: integer }
+        data_inicio:
+          type: string
+          format: date-time
+    Evento:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        duracao: { type: integer }
+        comunidadeId: { type: integer }
+        data_inicio:
+          type: string
+          format: date-time
+    Atualiza_Evento:
+      type: object
+      properties:
+        nome: { type: string }
+        duracao: { type: integer }
+        data_inicio:
+          type: string
+          format: date-time

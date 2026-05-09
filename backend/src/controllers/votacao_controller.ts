@@ -1,0 +1,128 @@
+import { type Request, type Response } from 'express';
+import * as votacao_service from '../services/votacao_service.js';
+import { votacaoCreateSchema, votarSchema, votacaoID } from '../schemas/votacao_schema.js';
+
+// ============================================================
+// FUNÇÕES GERAIS
+// ============================================================
+
+// GET /votacao?tipo=comunidade&estado=ativa
+export const getAllVotacoesController = async (req: Request, res: Response) => {
+    const { tipo, estado } = req.query;
+    
+    const filtro: any = {};
+    if (tipo && typeof tipo === 'string') filtro["metadata.tipo"] = tipo;
+    if (estado && typeof estado === 'string') filtro["metadata.estado"] = estado;
+    
+    const votacoes = Object.keys(filtro).length === 0
+        ? await votacao_service.findAllVotacoes()
+        : await votacao_service.findVotacoesComFiltro(filtro);
+    
+    res.json(votacoes);
+};
+
+// GET /votacao/:id
+export const getVotacaoByIdController = async (req: Request, res: Response) => {
+    const result = votacaoID.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    const id = result.data.id;
+    const votacao = await votacao_service.findVotacaoById(id);
+    if (!votacao) return res.status(404).json({ error: "Votação não encontrada" });
+    res.json(votacao);
+};
+
+// PUT /votacao/:id (atualizar - inclui fechar)
+export const updateVotacaoController = async (req: Request, res: Response) => {
+    const resultID = votacaoID.safeParse(req.params);
+    if (!resultID.success) {
+        return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    try {
+        const id = resultID.data.id;
+        const updates = req.body;
+        
+        const updated = await votacao_service.updateVotacao(id, updates);
+        if (!updated) return res.status(404).json({ error: "Votação não encontrada" });
+        res.json(updated);
+    } catch (error) {
+        res.status(400).json({ error: "Erro ao atualizar votação" });
+    }
+};
+
+// DELETE /votacao/:id
+export const deleteVotacaoController = async (req: Request, res: Response) => {
+    const result = votacaoID.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    try {
+        await votacao_service.deleteVotacao(result.data.id);
+        res.status(204).send();
+    } catch (error) {
+        res.status(404).json({ error: "Votação não encontrada" });
+    }
+};
+
+// POST /votacao/:id (votar)
+export const votarController = async (req: Request, res: Response) => {
+    const resultID = votacaoID.safeParse(req.params);    
+    if (!resultID.success) {
+        return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    const resultBody = votarSchema.safeParse(req.body);
+    if (!resultBody.success) {
+        return res.status(400).json({ errors: resultBody.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    try {
+        const votacao = await votacao_service.votar(resultID.data.id, resultBody.data.utilizador_id, resultBody.data.voto);
+        res.status(200).json(votacao);
+    } catch (error) {
+        const err = error as Error;
+        res.status(400).json({ error: err.message });
+    }
+};
+
+// ============================================================
+// CRIAR VOTAÇAO
+// ============================================================
+
+// POST /votacao (cria qualquer tipo de votação)
+export const createVotacaoController = async (req: Request, res: Response) => {
+    const result = votacaoCreateSchema.safeParse(req.body);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
+    const { tipo, criador_id, nome, descricao, data_fim, total_votos_necessarios } = result.data;
+    
+    try {
+        let extras: any = {};
+        
+        if (tipo === 'comunidade') {
+            extras.comunidade_proposta = result.data.comunidade_proposta;
+        } else if (tipo === 'moderador') {
+            extras.comunidade_id = result.data.comunidade_id;
+            extras.candidato_id = result.data.candidato_id;
+        } else if (tipo === 'evento') {
+            extras.comunidade_id = result.data.comunidade_id;
+            extras.evento_proposto = result.data.evento_proposto;
+        } else {
+            return res.status(400).json({ error: "Tipo inválido" });
+        }
+        
+        const newVotacao = await votacao_service.createVotacao(
+            criador_id, nome, descricao, data_fim, total_votos_necessarios, tipo, extras
+        );
+        
+        res.status(201).json(newVotacao);
+    } catch (error) {
+        res.status(400).json({ error: "Invalid data" });
+    }
+};

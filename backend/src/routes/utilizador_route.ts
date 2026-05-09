@@ -1,0 +1,19 @@
+import { Router } from 'express';
+import { getSalvosByUserController, getComentariosByUserController,getUsers, getOneUSer, getPublicacoesByUserController,createUserController, atualizarUserController, eliminarUserController, loginUserController, getComunidadesByUtilizadorController, getProdutosSeguidosByUserController, getNotificacoesByUserController, getDenunciasByUserController } from '../controllers/utilizador_controller.js';
+import { authGuard } from '../middlewares/authGuard.js';
+const router = Router();
+router.get('/', getUsers);
+router.get('/:id',authGuard, getOneUSer);
+router.get('/:id/publicacao', authGuard, getPublicacoesByUserController); // publicações de user
+router.get('/:id/comentario', authGuard, getComentariosByUserController);
+router.get('/:id/salvo',authGuard, getSalvosByUserController); // salvos de user
+router.post('/', createUserController);
+router.post('/login', loginUserController)
+router.put('/:id',authGuard, atualizarUserController);
+router.delete('/:id',authGuard, eliminarUserController)
+router.get('/:id/produtos', getProdutosSeguidosByUserController);
+router.get('/:id/notificacao', getNotificacoesByUserController); // Rota para obter notificações de um utilizador
+router.get('/utilizador/:denunciante_id', getDenunciasByUserController); 
+router.get('/:id/comunidade', getComunidadesByUtilizadorController) //Rota GET para ir buscar as comunidades de um utilizador
+
+export default router;

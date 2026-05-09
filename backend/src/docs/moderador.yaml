@@ -1,0 +1,85 @@
+paths:
+  /moderador/:
+    post:
+      tags: [Moderadores]
+      summary: Promove um utilizador a moderador de uma comunidade
+      requestBody:
+        description: IDs do utilizador e da comunidade para a promoção
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Moderador'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Utilizador promovido com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Moderador'
+        '400':
+          description: Erro ao promover utilizador
+
+  /moderador/{id}:
+    delete:
+      tags: [Moderadores]
+      summary: Remove o cargo de moderador
+      parameters:
+        - name: id
+          in: path
+          description: ID do registo na tabela de moderadores
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Moderador removido com sucesso
+        '404':
+          description: Moderador não encontrado
+
+components:
+  schemas:
+    Cria_Moderador:
+      type: object
+      properties:
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+          type: integer
+
+    Moderador:
+      type: object
+      properties:
+        id:
+          type: integer
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+          type: integer
+
+    ModeradorComDetalhes:
+      type: object
+      properties:
+        id:
+          type: integer
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+          type: integer
+        utilizador:
+          type: object
+          properties:
+            nome:
+              type: string
+            email:
+              type: string

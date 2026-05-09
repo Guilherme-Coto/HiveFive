@@ -1,0 +1,71 @@
+paths:
+  /like/{publicacaoId}:
+
+    get:
+      tags: [Likes]
+      summary: Retorna todos os likes de uma publicação
+      parameters:
+        - name: publicacaoId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like_List'
+        '400':
+          description: ID inválido
+        '500':
+          description: Erro ao buscar likes
+          
+    post:
+      tags: [Likes]
+      summary: Alterna like numa publicação (dar like / remover like)
+      parameters:
+        - name: publicacaoId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso ao alternar like
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like_Response'
+        '400':
+          description: ID inválido
+        '500':
+          description: Erro ao processar like
+
+components:
+  schemas:
+    Like:
+      type: object
+      properties:
+        id: { type: integer }
+        utilizadorId: { type: integer }
+        publicacaoId: { type: integer }
+
+    Like_Response:
+      type: object
+      properties:
+        liked: { type: boolean }
+
+    Like_List:
+      type: object
+      properties:
+        total: { type: integer }
+        likes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Like'

@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Comunidade" ALTER COLUMN "data_criacao" SET DEFAULT CURRENT_TIMESTAMP;

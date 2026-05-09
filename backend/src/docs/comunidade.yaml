@@ -1,0 +1,265 @@
+paths:
+  /comunidade/:
+    get:
+      tags: [Comunidades]
+      summary: Retorna a lista de todas as comunidades
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Comunidades]
+      summary: Cria uma nova comunidade
+      requestBody:
+        description: Dados necessários para criar uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Comunidade'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Comunidade criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comunidade'
+  /comunidade/{id}:
+    get:
+      tags: [Comunidades]
+      summary: Retorna uma comunidade com um id específico
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:  
+        200:
+          description: Sucesso
+        404:
+          description: Comunidade não encontrada.
+    put:
+      tags: [Comunidades]
+      summary: Atualiza uma comunidade existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Atualiza_Comunidade'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Comunidade atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comunidade'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Tópico não encontrado
+    delete:
+      tags: [Comunidades]
+      summary: Remove uma comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: Comunidade removido com sucesso
+        '404':
+          description: Comunidade não encontrado       
+  /comunidade/{id}/criador/:
+    put:
+      summary: Atualiza o criador de uma comunidade específica
+      description: Permite alterar o utilizador associado como criador de uma comunidade.
+      tags: [ Comunidades ]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID da comunidade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Atualiza_Criador'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        201:
+          description: Criador da comunidade atualizado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Criador'
+        400:
+          description: Dados inválidos fornecidos.
+        401:
+          description:
+            Acesso negado. [cite_start]Token em falta ou inválido. [cite: 191]
+        403:
+          description:
+            Acesso proibido. [cite_start]Permissões insuficientes. [cite: 211]
+        404:
+          description: Comunidade ou utilizador não encontrado.
+  /comunidade/{id}/publicacao/:
+    get:
+      tags: [Comunidades]
+      summary: Procura publicações de determinada comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Publicações encontradas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Publicacao'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Publicações não encontradas
+  /comunidade/{id}/moderadores/:
+    get:
+      tags: [ Comunidades ]
+      summary: Procura moderadoes de determinada comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Moderadores encontradas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModeradorComDetalhes'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Moderadores não encontradas
+  /comunidade/{id}/descricao:
+    get:
+      tags: [Comunidades]
+      summay: Retorna uma descrição gerada por LLM para a comunidade.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Sucesso.
+        404:
+          descript: Comunidade não encontrada.
+  /comunidade/{id}/membro:
+    get:
+      tags: [Comunidades]
+      summary: Vai buscar todos os membros de uma comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses: 
+        '200':
+          description: "Sucesso."
+        '404':
+          description: "Comunidade não encontrada."
+components:
+  schemas:
+    Cria_Comunidade:
+      type: object
+      properties:
+        nome: { type: string }
+        descricao: { type: string }
+        regras: { type: string }
+        topicoId: { type: integer }
+    Atualiza_Comunidade:
+      type: object
+      properties:
+        nome: { type: string }
+        descricao: { type: string }
+        regras: { type: string }
+    Comunidade:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        descricao: { type: string }
+        regras: { type: string }
+        topicoId: { type: integer }
+    Atualiza_Criador:
+      type: object
+      required:
+        - id_utilizador
+      properties:
+        id_utilizador:
+          type: integer
+    Publicacao:
+      type: object
+      properties:
+        id: { type: integer }
+        mensagem: { type: string }
+        midia: { type: string }
+        tipo: { type: string }
+        comunidadeId: { type: integer }
+        utilizadorId: { type: integer }
+    Membro:
+      type: object
+      properties:
+        id_utilizador: { type: integer }
+        id_comunidade: { type: integer }
+    ModeradorComDetalhes:
+      type: object
+      properties:
+        id:
+          type: integer
+        id_utilizador:
+          type: integer
+        id_comunidade:
+          type: integer
+        id_subcomunidade:
+          type: integer
+        utilizador:
+          type: object
+          properties:
+            nome:
+              type: string
+            email:
+              type: string

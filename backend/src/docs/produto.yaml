@@ -1,0 +1,123 @@
+paths:
+  /produto:
+    get:
+      tags: [Produto]
+      summary: Lista todos os produtos
+      parameters:
+        - name: utilizador_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: ID do utilizador (opcional - retorna produtos que este utilizador segue)
+      responses:
+        200:
+          description: Sucesso
+        400:
+          description: ID inválido
+    post:
+      tags: [Produto]
+      summary: Cria um novo produto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nome
+                - preco
+                - url
+                - loja
+              properties:
+                nome:
+                  type: string
+                preco:
+                  type: number
+                url:
+                  type: string
+                loja:
+                  type: string
+            example:
+              nome: "Logitech G502 Mouse"
+              preco: 49.99
+              url: "https://amazon.com/g502"
+              loja: "Amazon"
+      responses:
+        201:
+          description: Produto criado
+        400:
+          description: Dados inválidos
+
+  /produto/{id}:
+    get:
+      tags: [Produto]
+      summary: Lista um produto pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+        404:
+          description: Produto não encontrado
+    put:
+      tags: [Produto]
+      summary: Atualiza um produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                metadata:
+                  type: object
+                  properties:
+                    nome:
+                      type: string
+                    preco_atual:
+                      type: number
+                    url_produto:
+                      type: string
+                    loja:
+                      type: string
+                seguidores:
+                  type: array
+                  items:
+                    type: integer
+            example:
+              metadata:
+                nome: "Mouse Gamer"
+                preco_atual: 39.99
+                url_produto: "https://amazon.com/g502"
+                loja: "Amazon"
+              seguidores: [1]
+      responses:
+        200:
+          description: Produto atualizado
+        404:
+          description: Produto não encontrado
+    delete:
+      tags: [Produto]
+      summary: Elimina um produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        204:
+          description: Produto eliminado
+        404:
+          description: Produto não encontrado

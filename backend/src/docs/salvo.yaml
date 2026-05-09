@@ -1,0 +1,65 @@
+paths:
+  /salvos:
+    get:
+      tags: [Salvos]
+      summary: Retorna a lista de publicações guardadas do utilizador autenticado
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Salvo'
+        '401':
+          description: Não autenticado
+
+  /salvos/{publicacaoId}:
+    post:
+      tags: [Salvos]
+      summary: Guarda ou remove uma publicação (toggle save)
+      parameters:
+        - name: publicacaoId
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Operação realizada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  saved:
+                    type: boolean
+        '400':
+          description: ID inválido
+        '401':
+          description: Não autenticado
+
+        
+
+components:
+  schemas:
+    Salvo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        utilizadorId:
+          type: integer
+          example: 10
+        publicacaoId:
+          type: integer
+          example: 25
+        publicacao:
+          type: object
+          description: Publicação associada ao salvo (quando incluída)

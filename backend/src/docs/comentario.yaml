@@ -1,0 +1,124 @@
+paths:
+  /comentario/:
+    get:
+      tags: [Comentários]
+      summary: Retorna a lista de todas os comentários
+      security:
+        - bearerAuth: [ ]
+      responses:
+        200:
+          description: Sucesso
+
+    post:
+      tags: [Comentários]
+      summary: Cria um novo comentário
+      requestBody:
+        description: Dados necessários para criar um comentário
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cria_Comentario'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Comentário criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comentario' 
+        '400': 
+          description: Erro ao criar o comentário
+
+  /comentario/{id}:
+    get:
+      tags: [Comentários]
+      summary: Retorna um comentário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comentario'
+        '400':
+          description: ID inválido
+        '404':
+          description: Comentário não encontrado
+
+    put:
+      tags: [Comentários]
+      summary: Atualiza um comentário existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Atuliza_Comentario'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Comentário atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comentario'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Comentário não encontrado
+
+    delete:
+      tags: [Comentários]
+      summary: Remove um comentário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: Comentário removido com sucesso
+        '404':
+          description: Comentário não encontrado
+
+components:
+  schemas:
+    Cria_Comentario:
+      type: object
+      properties:
+        comentario: { type: string }
+        publicacaoId: { type: integer }
+        utilizadorId: { type: integer }
+
+    Comentario:
+      type: object
+      properties:
+        id: { type: integer }
+        comentario: { type: string }
+        publicacaoId: { type: integer }
+        utilizadorId: { type: integer }
+      
+    Atuliza_Comentario:
+      type: object
+      properties:
+        comentario: { type: string }

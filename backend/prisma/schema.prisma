@@ -1,0 +1,154 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Utilizador {
+  id Int @id @default(autoincrement())
+  nome String
+  email String @unique
+  password String?
+  avatar String?
+  likes Like[] //Relação inversa
+  salvos Salvo[] //Relação inversa
+  publicacoes  Publicacao[] //Relação inversa
+  comentarios Comentario[] //Relação inversa
+  moderacoes Moderador[]
+  criacoes Criador[]
+  sessoes Sessao[]
+  membros Membro[]
+  createdAt DateTime @default(now())
+}
+
+model Moderador {
+  id            Int        @id @default(autoincrement())
+  id_utilizador Int
+  utilizador    Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
+  id_comunidade Int?
+  comunidade    Comunidade? @relation(fields: [id_comunidade], references: [id], onDelete: Cascade)
+  id_subcomunidade Int?
+  subcomunidade    SubComunidade? @relation(fields: [id_subcomunidade], references: [id], onDelete: Cascade)
+}
+
+model Criador {
+  id            Int        @id @default(autoincrement())
+  id_utilizador Int
+  utilizador    Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
+  id_comunidade Int?
+  comunidade    Comunidade? @relation(fields: [id_comunidade], references: [id], onDelete: Cascade)
+  id_subcomunidade Int?
+  subcomunidade    SubComunidade? @relation(fields: [id_subcomunidade], references: [id], onDelete: Cascade)
+}
+
+model Sessao {
+  id            Int        @id @default(autoincrement())
+  id_utilizador Int
+  utilizador    Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
+}
+
+model Comunidade {
+  id Int @id @default(autoincrement())
+  nome String
+  descricao String
+  regras String
+  data_criacao DateTime @default(now())
+  topicoId Int //Chave estrangeira para a tabela dos topicos
+  topico Topico @relation(fields: [topicoId], references: [id], onDelete: Cascade)
+  subComunidades SubComunidade[] //Relação inversa
+  publicacoes  Publicacao[] //Relação inversa
+  moderadores Moderador[]
+  criadores Criador[]
+}
+
+model SubComunidade {
+  id Int @id @default(autoincrement())
+  nome String
+  descricao String
+  regras String
+  comunidadePaiId Int //Chave estrangeira para a tabela das comunidades
+  comunidadePai Comunidade @relation(fields: [comunidadePaiId], references: [id], onDelete: Cascade)
+  data_criacao DateTime @default(now())
+  eventos Evento[] //Relação inversa
+  publicacoes  Publicacao[] //Relação inversa
+  moderadores Moderador[]
+  criadores Criador[]
+}
+
+model Topico {
+  id Int @id @default(autoincrement())
+  nome String
+  descricao String
+  comunidade Comunidade[] //Relação inversa
+}
+
+model Evento {
+  id Int @id @default(autoincrement())
+  nome String
+  duracao Int //em segundos
+  comunidadeId Int //Chave estrangeira para a tabela das comunidades
+  subComunidade SubComunidade @relation(fields: [comunidadeId], references: [id], onDelete: Cascade)
+  data_inicio DateTime
+}
+
+model Membro {
+  id Int @id @default(autoincrement())
+  id_utilizador Int
+  utilizador Utilizador @relation(fields: [id_utilizador], references: [id], onDelete: Cascade)
+  id_comunidade Int //Não vai ser possível garantir a integridade referencial
+  tipo String //Se é comunidade ou sub-comunidade
+  joinedAt DateTime @default(now())
+  @@unique([id_utilizador, id_comunidade, tipo]) //evita salvar duplicado
+
+}
+
+model Publicacao {
+  id Int @id @default(autoincrement())
+  utilizadorId Int
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
+  comunidadeId Int?
+  comunidade Comunidade? @relation(fields: [comunidadeId], references: [id], onDelete: Cascade)
+  subComunidadeId Int?
+  subComunidade SubComunidade? @relation(fields: [subComunidadeId], references: [id], onDelete: Cascade)
+  mensagem String
+  midia String
+  tipo String
+  total_likes Int @default(0)
+  likes Like[]
+  salvos Salvo[]
+  comentarios Comentario[]
+}
+
+model Comentario {
+  id Int @id @default(autoincrement())
+  publicacaoId Int //Chave estrangeira para a tabela das publicações
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id], onDelete: Cascade)
+  utilizadorId Int //Chave estrangeira para a tabela dos utilizadores
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id], onDelete: Cascade)
+  comentario String
+}
+
+model Like {
+  id Int @id @default(autoincrement())
+  utilizadorId Int
+  publicacaoId Int
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id],onDelete: Cascade)
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id],onDelete: Cascade)
+  @@unique([utilizadorId, publicacaoId]) //evita likes duplicados
+}
+
+model Salvo {
+  id Int @id @default(autoincrement())
+  utilizadorId Int
+  publicacaoId Int
+  utilizador Utilizador @relation(fields: [utilizadorId], references: [id],onDelete: Cascade)
+  publicacao Publicacao @relation(fields: [publicacaoId], references: [id],onDelete: Cascade)
+  @@unique([utilizadorId, publicacaoId]) //evita salvar duplicado
+}

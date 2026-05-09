@@ -1,0 +1,127 @@
+paths:
+  /notificacao:
+    get:
+      tags: [Notificacao]
+      summary: Lista todas as notificações
+      parameters:
+        - name: utilizador_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: ID do utilizador (opcional)
+        - name: lida
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Filtrar por notificações lidas (true) ou não lidas (false)
+      responses:
+        200:
+          description: Sucesso
+    post:
+      tags: [Notificacao]
+      summary: Cria uma nova notificação
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - utilizador_id
+                - tipo
+                - titulo
+                - mensagem
+              properties:
+                utilizador_id:
+                  type: integer
+                tipo:
+                  type: string
+                titulo:
+                  type: string
+                mensagem:
+                  type: string
+                metadata:
+                  type: object
+            example:
+              utilizador_id: 1
+              tipo: "votacao"
+              titulo: "Nova votação disponível"
+              mensagem: "A votação para a comunidade F1 está aberta"
+      responses:
+        201:
+          description: Notificação criada
+        400:
+          description: Dados inválidos
+
+  /notificacao/{id}:
+    get:
+      tags: [Notificacao]
+      summary: Lista uma notificação pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Sucesso
+        404:
+          description: Notificação não encontrada
+    put:
+      tags: [Notificacao]
+      summary: Atualiza uma notificação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                utilizador_id:
+                  type: integer
+                metadata:
+                  type: object
+                  properties:
+                    tipo:
+                      type: string
+                    titulo:
+                      type: string
+                    mensagem:
+                      type: string
+                    lida:
+                      type: boolean
+            example:
+              utilizador_id: 1
+              metadata:
+                tipo: "votacao"
+                titulo: "string"
+                mensagem: "string"
+                lida: true
+      responses:
+        200:
+          description: Notificação atualizada
+        404:
+          description: Notificação não encontrada
+    delete:
+      tags: [Notificacao]
+      summary: Elimina uma notificação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        204:
+          description: Notificação eliminada
+        404:
+          description: Notificação não encontrada
