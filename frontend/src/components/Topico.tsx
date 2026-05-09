@@ -33,7 +33,7 @@ export const TopicoList = () => {
 
   useEffect(() => { fetchTopicos(); }, [fetchTopicos]);
 
-  if (loading) return <div className="text-center animate-pulse py-20">A carregar livros…</div>;
+  if (loading) return <div className="text-center animate-pulse py-20">A carregar tópicos...</div>;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

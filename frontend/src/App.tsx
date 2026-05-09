@@ -3,10 +3,12 @@ import { Navbar } from './components/Navbar';
 import { Login } from './components/Login';
 import { TopicoList } from './components/Topico'
 import { AuthProvider } from './context/AuthContext';
+import { ComunidadeList } from './components/Comunidades/ComunidadeList';
+import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
 
 //import { CountryList } from './components/CountryList';
 
-type View = 'home' | 'login' | 'topico';
+type View = 'home' | 'login' | 'topico' | 'comunidade_list' | 'comunidade_create';
 
 function App() {
   const [view, setView] = useState<View>('home');
@@ -37,7 +39,8 @@ function App() {
           )}
 
           {view == 'topico' && <section> <TopicoList/></section>}
-
+          {view == 'comunidade_list' && <section> <ComunidadeList/></section>}
+          {view == 'comunidade_create' && <section><ComunidadeCreate/></section>}
         </main>
       </div>
     </AuthProvider>
