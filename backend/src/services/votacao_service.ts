@@ -1,9 +1,5 @@
 import { Votacao } from '../../mongose/votacao.js';
 
-// ============================================================
-// FUNÇÕES GERAIS
-// ============================================================
-
 //Serviço que retorna todas as votações na base de dados
 export const findAllVotacoes = async () => {
     const votacoes = await Votacao.find({}).sort({ timestamp: -1 }).lean();
@@ -56,107 +52,51 @@ export const deleteVotacao = async (id: string) => {
     return votacao;
 };
 
-// ============================================================
-// CRIAÇÃO DE VOTAÇÕES
-// ============================================================
 
-//Serviço que cria uma votação de abertura de comunidade
-export const createVotacaoComunidade = async (
+//Serviço que cria uma votação de abertura
+
+export const createVotacao = async (
     criador_id: number,
     nome: string,
     descricao: string,
     data_fim: string,
     total_votos_necessarios: number,
-    comunidade_proposta: string
+    tipo: string,
+    extras: any
 ) => {
+    const metadata: any = {
+        tipo,
+        nome,
+        descricao,
+        estado: "ativa",
+        data_inicio: new Date(),
+        data_fim: new Date(data_fim),
+        total_votos_necessarios,
+        votos_sim: 0,
+        votos_nao: 0,
+        votos_neutros: 0,
+        votantes: []
+    };
+    
+    // Adiciona campos específicos conforme o tipo
+    if (tipo === 'comunidade') {
+        metadata.comunidade_proposta = extras.comunidade_proposta;
+    } else if (tipo === 'moderador') {
+        metadata.comunidade_id = extras.comunidade_id;
+        metadata.candidato_id = extras.candidato_id;
+    } else if (tipo === 'evento') {
+        metadata.comunidade_id = extras.comunidade_id;
+        metadata.evento_proposto = extras.evento_proposto;
+    }
+    
     const votacao = await Votacao.create({
         criador_id,
-        metadata: {
-            tipo: "comunidade",
-            nome,
-            descricao,
-            estado: "ativa",
-            data_inicio: new Date(),
-            data_fim: new Date(data_fim),
-            total_votos_necessarios,
-            comunidade_proposta,
-            votos_sim: 0,
-            votos_nao: 0,
-            votos_neutros: 0,
-            votantes: []
-        },
+        metadata,
         timestamp: new Date()
     });
+    
     return votacao;
 };
-
-//Serviço que cria uma votação para moderadores dentro de uma comunidade
-export const createVotacaoModerador = async (
-    criador_id: number,
-    nome: string,
-    descricao: string,
-    data_fim: string,
-    total_votos_necessarios: number,
-    comunidade_id: number,
-    candidato_id: number
-) => {
-    const votacao = await Votacao.create({
-        criador_id,
-        metadata: {
-            tipo: "moderador",
-            nome,
-            descricao,
-            estado: "ativa",
-            data_inicio: new Date(),
-            data_fim: new Date(data_fim),
-            total_votos_necessarios,
-            comunidade_id,
-            candidato_id,
-            votos_sim: 0,
-            votos_nao: 0,
-            votos_neutros: 0,
-            votantes: []
-        },
-        timestamp: new Date()
-    });
-    return votacao;
-};
-
-//Serviço que cria uma votação para dar início a um evento dentro de uma comunidade
-export const createVotacaoEvento = async (
-    criador_id: number,
-    nome: string,
-    descricao: string,
-    data_fim: string,
-    total_votos_necessarios: number,
-    comunidade_id: number,
-    evento_proposto: string
-) => {
-    const votacao = await Votacao.create({
-        criador_id,
-        metadata: {
-            tipo: "evento",
-            nome,
-            descricao,
-            estado: "ativa",
-            data_inicio: new Date(),
-            data_fim: new Date(data_fim),
-            total_votos_necessarios,
-            comunidade_id,
-            evento_proposto,
-            votos_sim: 0,
-            votos_nao: 0,
-            votos_neutros: 0,
-            votantes: []
-        },
-        timestamp: new Date()
-    });
-    return votacao;
-};
-
-// ============================================================
-// VOTAÇÃO
-// ============================================================
 
 //Serviço que regista um voto
 export const votar = async (id: string, utilizador_id: number, voto: string) => {

@@ -90,104 +90,37 @@ export const votarController = async (req: Request, res: Response) => {
 };
 
 // ============================================================
-// VOTAÇÕES DE COMUNIDADE
+// CRIAR VOTAÇAO
 // ============================================================
 
-// GET /votacao/comunidade?estado=ativa
-export const getVotacoesComunidadeController = async (req: Request, res: Response) => {
-    const { estado } = req.query;
-    
-    const filtro: any = { "metadata.tipo": "comunidade" };
-    if (estado && typeof estado === 'string') filtro["metadata.estado"] = estado;
-    
-    const votacoes = await votacao_service.findVotacoesComFiltro(filtro);
-    res.json(votacoes);
-};
-
-// POST /votacao/comunidade
-export const createVotacaoComunidadeController = async (req: Request, res: Response) => {
+// POST /votacao (cria qualquer tipo de votação)
+export const createVotacaoController = async (req: Request, res: Response) => {
     const result = votacaoCreateSchema.safeParse(req.body);
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
     
-    if (result.data.tipo !== 'comunidade') {
-        return res.status(400).json({ error: "Tipo inválido para esta rota" });
-    }
-
+    const { tipo, criador_id, nome, descricao, data_fim, total_votos_necessarios } = result.data;
+    
     try {
-        const { criador_id, nome, descricao, data_fim, total_votos_necessarios, comunidade_proposta } = result.data;
-        const newVotacao = await votacao_service.createVotacaoComunidade(criador_id, nome, descricao, data_fim, total_votos_necessarios, comunidade_proposta);
-        res.status(201).json(newVotacao);
-    } catch (error) {
-        res.status(400).json({ error: "Invalid data" });
-    }
-};
-
-// ============================================================
-// VOTAÇÕES DE MODERADOR
-// ============================================================
-
-// GET /votacao/moderador?estado=ativa
-export const getVotacoesModeradoresController = async (req: Request, res: Response) => {
-    const { estado } = req.query;
-    
-    const filtro: any = { "metadata.tipo": "moderador" };
-    if (estado && typeof estado === 'string') filtro["metadata.estado"] = estado;
-    
-    const votacoes = await votacao_service.findVotacoesComFiltro(filtro);
-    res.json(votacoes);
-};
-
-// POST /votacao/moderador
-export const createVotacaoModeradorController = async (req: Request, res: Response) => {
-    const result = votacaoCreateSchema.safeParse(req.body);
-    if (!result.success) {
-        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
-    }
-    
-    if (result.data.tipo !== 'moderador') {
-        return res.status(400).json({ error: "Tipo inválido para esta rota" });
-    }
-
-    try {
-        const { criador_id, nome, descricao, data_fim, total_votos_necessarios, comunidade_id, candidato_id } = result.data;
-        const newVotacao = await votacao_service.createVotacaoModerador(criador_id, nome, descricao, data_fim, total_votos_necessarios, comunidade_id, candidato_id);
-        res.status(201).json(newVotacao);
-    } catch (error) {
-        res.status(400).json({ error: "Invalid data" });
-    }
-};
-
-// ============================================================
-// VOTAÇÕES DE EVENTO
-// ============================================================
-
-// GET /votacao/evento?estado=ativa
-export const getVotacoesEventosController = async (req: Request, res: Response) => {
-    const { estado } = req.query;
-    
-    const filtro: any = { "metadata.tipo": "evento" };
-    if (estado && typeof estado === 'string') filtro["metadata.estado"] = estado;
-    
-    const votacoes = await votacao_service.findVotacoesComFiltro(filtro);
-    res.json(votacoes);
-};
-
-// POST /votacao/evento
-export const createVotacaoEventoController = async (req: Request, res: Response) => {
-    const result = votacaoCreateSchema.safeParse(req.body);
-    if (!result.success) {
-        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
-    }
-    
-    if (result.data.tipo !== 'evento') {
-        return res.status(400).json({ error: "Tipo inválido para esta rota" });
-    }
-
-    try {
-        const { criador_id, nome, descricao, data_fim, total_votos_necessarios, comunidade_id, evento_proposto } = result.data;
-        const newVotacao = await votacao_service.createVotacaoEvento(criador_id, nome, descricao, data_fim, total_votos_necessarios, comunidade_id, evento_proposto);
+        let extras: any = {};
+        
+        if (tipo === 'comunidade') {
+            extras.comunidade_proposta = result.data.comunidade_proposta;
+        } else if (tipo === 'moderador') {
+            extras.comunidade_id = result.data.comunidade_id;
+            extras.candidato_id = result.data.candidato_id;
+        } else if (tipo === 'evento') {
+            extras.comunidade_id = result.data.comunidade_id;
+            extras.evento_proposto = result.data.evento_proposto;
+        } else {
+            return res.status(400).json({ error: "Tipo inválido" });
+        }
+        
+        const newVotacao = await votacao_service.createVotacao(
+            criador_id, nome, descricao, data_fim, total_votos_necessarios, tipo, extras
+        );
+        
         res.status(201).json(newVotacao);
     } catch (error) {
         res.status(400).json({ error: "Invalid data" });

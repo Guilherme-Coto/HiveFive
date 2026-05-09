@@ -22,6 +22,70 @@ paths:
         200:
           description: Sucesso
 
+    post:
+      tags: [Votacao]
+      summary: Cria uma nova votação
+      description: |
+        O campo "tipo" define o tipo de votação:
+        - **comunidade**: requer "comunidade_proposta"
+        - **moderador**: requer "comunidade_id" e "candidato_id"
+        - **evento**: requer "comunidade_id" e "evento_proposto"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - tipo
+                - criador_id
+                - nome
+                - descricao
+                - data_fim
+                - total_votos_necessarios
+              properties:
+                tipo:
+                  type: string
+                  enum: [comunidade, moderador, evento]
+                  example: "comunidade"
+                criador_id:
+                  type: integer
+                  example: 1
+                nome:
+                  type: string
+                  example: "Votação Comunidade F1"
+                descricao:
+                  type: string
+                  example: "Devemos criar a comunidade de F1?"
+                data_fim:
+                  type: string
+                  format: date-time
+                  example: "2026-12-31T23:59:59Z"
+                total_votos_necessarios:
+                  type: integer
+                  example: 10
+                comunidade_proposta:
+                  type: string
+                  description: "Obrigatório se tipo = comunidade"
+                  example: "F1 Portugal"
+                comunidade_id:
+                  type: integer
+                  description: "Obrigatório se tipo = moderador ou evento"
+                  example: 1
+                candidato_id:
+                  type: integer
+                  description: "Obrigatório se tipo = moderador"
+                  example: 2
+                evento_proposto:
+                  type: string
+                  description: "Obrigatório se tipo = evento"
+                  example: "Grande Prémio F1"
+      responses:
+        201:
+          description: Votação criada com sucesso
+        400:
+          description: Dados inválidos ou tipo inválido
+
   /votacao/{id}:
     get:
       tags: [Votacao]
@@ -37,6 +101,7 @@ paths:
           description: Sucesso
         404:
           description: Votação não encontrada
+
     post:
       tags: [Votacao]
       summary: Votar numa votação
@@ -69,6 +134,7 @@ paths:
           description: Voto registado
         400:
           description: Erro no voto
+
     put:
       tags: [Votacao]
       summary: Atualiza uma votação
@@ -121,6 +187,7 @@ paths:
           description: Votação atualizada
         404:
           description: Votação não encontrada
+
     delete:
       tags: [Votacao]
       summary: Elimina uma votação
@@ -135,162 +202,3 @@ paths:
           description: Votação eliminada
         404:
           description: Votação não encontrada
-
-  /votacao/comunidade:
-    get:
-      tags: [Votacao]
-      summary: Lista votações de abertura de comunidade
-      parameters:
-        - name: estado
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [ativa, fechada, aprovada, rejeitada]
-          description: Filtrar por estado (opcional)
-      responses:
-        200:
-          description: Sucesso
-    post:
-      tags: [Votacao]
-      summary: Cria uma votação de abertura de comunidade
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - criador_id
-                - nome
-                - descricao
-                - data_fim
-                - total_votos_necessarios
-                - comunidade_proposta
-              properties:
-                criador_id:
-                  type: integer
-                nome:
-                  type: string
-                descricao:
-                  type: string
-                data_fim:
-                  type: string
-                  format: date-time
-                total_votos_necessarios:
-                  type: integer
-                comunidade_proposta:
-                  type: string
-      responses:
-        201:
-          description: Votação criada
-        400:
-          description: Dados inválidos
-
-  /votacao/moderador:
-    get:
-      tags: [Votacao]
-      summary: Lista votações para eleição de moderador
-      parameters:
-        - name: estado
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [ativa, fechada, aprovada, rejeitada]
-          description: Filtrar por estado (opcional)
-      responses:
-        200:
-          description: Sucesso
-    post:
-      tags: [Votacao]
-      summary: Cria uma votação para eleição de moderador
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - criador_id
-                - nome
-                - descricao
-                - data_fim
-                - total_votos_necessarios
-                - comunidade_id
-                - candidato_id
-              properties:
-                criador_id:
-                  type: integer
-                nome:
-                  type: string
-                descricao:
-                  type: string
-                data_fim:
-                  type: string
-                  format: date-time
-                total_votos_necessarios:
-                  type: integer
-                comunidade_id:
-                  type: integer
-                candidato_id:
-                  type: integer
-      responses:
-        201:
-          description: Votação criada
-        400:
-          description: Dados inválidos
-
-  /votacao/evento:
-    get:
-      tags: [Votacao]
-      summary: Lista votações para criação de evento
-      parameters:
-        - name: estado
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [ativa, fechada, aprovada, rejeitada]
-          description: Filtrar por estado (opcional)
-      responses:
-        200:
-          description: Sucesso
-    post:
-      tags: [Votacao]
-      summary: Cria uma votação para criação de evento
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - criador_id
-                - nome
-                - descricao
-                - data_fim
-                - total_votos_necessarios
-                - comunidade_id
-                - evento_proposto
-              properties:
-                criador_id:
-                  type: integer
-                nome:
-                  type: string
-                descricao:
-                  type: string
-                data_fim:
-                  type: string
-                  format: date-time
-                total_votos_necessarios:
-                  type: integer
-                comunidade_id:
-                  type: integer
-                evento_proposto:
-                  type: string
-      responses:
-        201:
-          description: Votação criada
-        400:
-          description: Dados inválidos

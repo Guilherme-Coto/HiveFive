@@ -35,15 +35,6 @@ export const getDenunciaByIdController = async (req: Request, res: Response) => 
     res.json(denuncia);
 };
 
-//Função que chama o serviço de ir buscar denúncias feitas por um utilizador (path param - compatibilidade)
-export const getDenunciasByDenuncianteController = async (req: Request, res: Response) => {
-    const denunciante_id = parseInt(req.params.denunciante_id as string);
-    if (isNaN(denunciante_id)) return res.status(400).json({ error: "ID do denunciante inválido" });
-    
-    const denuncias = await denuncia_service.findDenunciasByDenunciante(denunciante_id);
-    res.json(denuncias);
-};
-
 //Função que chama o serviço para criar uma denúncia
 export const createDenunciaController = async (req: Request, res: Response) => {
     const result = denunciaCreateSchema.safeParse(req.body);

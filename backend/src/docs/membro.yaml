@@ -44,7 +44,7 @@ paths:
           description: Erro ao adicionar o membro à comunidade.
         '404':
           description: Utilizador ou comunidade não encontrados.
- /membro/subcomunidade:
+ /membro/subcomunidade/:
     post:
       tags: [Membros]
       summary: Adiciona um membro à sub-comunidade

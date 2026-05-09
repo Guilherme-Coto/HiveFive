@@ -34,17 +34,6 @@ export const getProdutoByIdController = async (req: Request, res: Response) => {
     res.json(produto);
 };
 
-// GET /produto/utilizador/:utilizador_id (path param - compatibilidade)
-export const getProdutosByUtilizadorController = async (req: Request, res: Response) => {
-    const utilizador_id = parseInt(req.params.utilizador_id as string);
-    if (isNaN(utilizador_id)) {
-        return res.status(400).json({ error: "ID do utilizador inválido" });
-    }
-    
-    const produtos = await produto_service.findProdutosByUtilizador(utilizador_id);
-    res.json(produtos);
-};
-
 // POST /produto
 export const createProdutoController = async (req: Request, res: Response) => {
     const result = produtoCreateSchema.safeParse(req.body);
