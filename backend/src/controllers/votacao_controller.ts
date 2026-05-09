@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as votacao_service from '../services/votacao_service.js';
+import * as membro_service from '../services/membro_service.js';
 import { votacaoCreateSchema, votarSchema, votacaoID } from '../schemas/votacao_schema.js';
 
 // ============================================================
@@ -95,6 +96,9 @@ export const votarController = async (req: Request, res: Response) => {
 
 // POST /votacao (cria qualquer tipo de votação)
 export const createVotacaoController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+   }
     const result = votacaoCreateSchema.safeParse(req.body);
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
@@ -108,9 +112,33 @@ export const createVotacaoController = async (req: Request, res: Response) => {
         if (tipo === 'comunidade') {
             extras.comunidade_proposta = result.data.comunidade_proposta;
         } else if (tipo === 'moderador') {
+
+            const eMembro = await membro_service.findMembroCom(req.user.id, Number(result.data.comunidade_id));
+            if (!eMembro) {
+                return res.status(403).json({
+                    error: "Acesso negado. Não pertence à comunidade onde deseja começar uma votação."
+                });
+            }
+
+            const candidatoEMembro = await membro_service.findMembroCom(Number(result.data.candidato_id), Number(result.data.comunidade_id));
+
+            if (!candidatoEMembro) {
+                return res.status(403).json({
+                    error: "Acesso negado. O candidato escolhido não pertence à comunidade."
+                });
+            }
+
             extras.comunidade_id = result.data.comunidade_id;
             extras.candidato_id = result.data.candidato_id;
         } else if (tipo === 'evento') {
+
+            const eMembro = await membro_service.findMembroSub(req.user.id, Number(result.data.comunidade_id));
+            if (!eMembro) {
+                return res.status(403).json({
+                    error: "Acesso negado. Não pertence à comunidade onde deseja começar uma votação."
+                });
+            }
+
             extras.comunidade_id = result.data.comunidade_id;
             extras.evento_proposto = result.data.evento_proposto;
         } else {

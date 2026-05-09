@@ -80,6 +80,8 @@ paths:
                   type: string
                   description: "Obrigatório se tipo = evento"
                   example: "Grande Prémio F1"
+      security:
+        - bearerAuth: [ ]
       responses:
         201:
           description: Votação criada com sucesso
