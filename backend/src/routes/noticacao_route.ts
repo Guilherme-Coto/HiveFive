@@ -7,13 +7,14 @@ import {
     deleteNotificacaoController
 } from '../controllers/notificacao_controller.js';
 
+import { authGuard } from '../middlewares/authGuard.js';
 const router = Router();
 
 // GET com query params: ?utilizador_id=1&lida=true
-router.get('/', getAllNotificacoesController);
-router.get('/:id', getNotificacaoByIdController);
+router.get('/', authGuard, getAllNotificacoesController);
+router.get('/:id',authGuard, getNotificacaoByIdController);
 router.post('/', createNotificacaoController);
-router.put('/:id', updateNotificacaoController);
-router.delete('/:id', deleteNotificacaoController);
+router.put('/:id', authGuard, updateNotificacaoController);
+router.delete('/:id',authGuard, deleteNotificacaoController);
 
 export default router;
