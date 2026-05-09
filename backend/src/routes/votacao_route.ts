@@ -14,7 +14,7 @@ const router = Router();
 router.get('/', getAllVotacoesController);
 router.get('/:id', getVotacaoByIdController);
 router.post('/:id', votarController);
-router.delete('/', createVotacaoController);
+router.post('/', createVotacaoController);
 router.put('/:id', updateVotacaoController);
 router.delete('/:id', deleteVotacaoController);
 
