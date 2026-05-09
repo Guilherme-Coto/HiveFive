@@ -1,6 +1,11 @@
 import { prisma } from './lib/prisma.js';
+import { connectMongo } from './lib/mongo.js';
+
 import { Comunidade } from './../mongose/comunidade.js'
 
+//este script não está a funcioanr na plenitude 
+// Consertar isto 
+// --------------------------------------------
 
 async function eliminar_dados() {
     //Eliminar dados do SQL
@@ -114,6 +119,7 @@ async function inicializa_dados() {
             data: {
             id_utilizador: utilizadores[i].id,
             id_comunidade: c.id,
+            id_subcomunidade: null,
             },
         })
         )
@@ -124,23 +130,24 @@ async function inicializa_dados() {
         prisma.criador.create({
             data: {
             id_utilizador: utilizadores[i + 5].id,
-            id_comunidade: comunidades[i].id, // ligada à comunidade pai
+            id_comunidade: null,
+            id_subcomunidade: comunidades[i].id, // ligada à comunidade pai
             },
         })
         )
     );
     
     const moderadoresDados = [
-        { id_utilizador: utilizadores[15].id, id_comunidade: comunidades[0].id },
-        { id_utilizador: utilizadores[16].id, id_comunidade: comunidades[1].id },
-        { id_utilizador: utilizadores[17].id, id_comunidade: comunidades[2].id },
-        { id_utilizador: utilizadores[18].id, id_comunidade: comunidades[3].id },
-        { id_utilizador: utilizadores[19].id, id_comunidade: comunidades[4].id },
-        { id_utilizador: utilizadores[0].id,  id_comunidade: comunidades[1].id },
-        { id_utilizador: utilizadores[1].id,  id_comunidade: comunidades[2].id },
-        { id_utilizador: utilizadores[2].id,  id_comunidade: comunidades[3].id },
-        { id_utilizador: utilizadores[3].id,  id_comunidade: comunidades[4].id },
-        { id_utilizador: utilizadores[4].id,  id_comunidade: comunidades[0].id },
+        { id_utilizador: utilizadores[15].id, id_comunidade: comunidades[0].id, id_subcomunidade: null },
+        { id_utilizador: utilizadores[16].id, id_comunidade: comunidades[1].id,id_subcomunidade: null },
+        { id_utilizador: utilizadores[17].id, id_comunidade: comunidades[2].id, id_subcomunidade: null },
+        { id_utilizador: utilizadores[18].id, id_comunidade: comunidades[3].id, id_subcomunidade: null },
+        { id_utilizador: utilizadores[19].id, id_comunidade: comunidades[4].id, id_subcomunidade: null },
+        { id_utilizador: utilizadores[0].id,  id_comunidade: comunidades[1].id, id_subcomunidade: null },
+        { id_utilizador: utilizadores[1].id,  id_comunidade: comunidades[2].id, id_subcomunidade: null },
+        { id_utilizador: utilizadores[2].id,  id_comunidade: comunidades[3].id, id_subcomunidade: null },
+        { id_utilizador: utilizadores[3].id,  id_comunidade: comunidades[4].id, id_subcomunidade: null },
+        { id_utilizador: utilizadores[4].id,  id_comunidade: comunidades[0].id, id_subcomunidade: null },
     ];
 
     await Promise.all(moderadoresDados.map((m) => prisma.moderador.create({ data: m })));
@@ -176,7 +183,7 @@ async function inicializa_dados() {
             data: {
                 utilizadorId:  utilizadores[i % utilizadores.length].id,
                 comunidadeId:  comunidades[i % comunidades.length].id,
-                mensagem,
+                mensagem: mensagem,
                 midia:         i % 3 === 0 ? `https://picsum.photos/seed/${i + 1}/800/600` : "",
                 tipo:          tiposPublicacao[i % tiposPublicacao.length],
                 total_likes:   0,
@@ -204,7 +211,7 @@ async function inicializa_dados() {
             data: {
                 publicacaoId: publicacoes[i % publicacoes.length].id,
                 utilizadorId: utilizadores[(i + 5) % utilizadores.length].id,
-                comentario,
+                comentario: comentario,
             },
             })
         )
@@ -248,12 +255,16 @@ async function inicializa_dados() {
 
 async function run() {
     try {
+        connectMongo();
         await eliminar_dados();
         await inicializa_dados();
         console.log("Processo concluído com sucesso!");
     } catch (error) {
         console.error("Erro durante a execução:", error);
     } 
+    finally{
+         await prisma.$disconnect();
+    }
 }
 
 run();

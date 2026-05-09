@@ -1,5 +1,4 @@
 import { prisma } from '../lib/prisma.js';
-//import { mongo } from '../lib/mongo.js';
 import { Comunidade } from '../../mongose/comunidade.js';
 import {PublicacaoMongo } from '../../mongose/publicacao.js';
 //Serviço que retorna todas as comunidades na base de dados
