@@ -1,3 +1,5 @@
+// backend/src/services/produto_service.ts
+
 import { Produto } from '../../mongose/produto.js';
 
 // Serviço que retorna todos os produtos na base de dados
@@ -20,33 +22,50 @@ export const findProdutosComFiltro = async (filtro: any) => {
 // Serviço que retorna produtos que um utilizador segue
 export const findProdutosByUtilizador = async (utilizador_id: number) => {
     const produtos = await Produto.find({ 
-        seguidores: utilizador_id 
+        "metadata.seguidores": utilizador_id 
     }).sort({ timestamp: -1 }).lean();
     return produtos;
 };
 
-// Serviço que cria um produto na base de dados e retorna-o
-export const createProduto = async (nome: string, preco: number, url: string, loja: string) => {
-    const produto = await Produto.create({
-        metadata: {
-            nome,
-            preco_atual: preco,
-            url_produto: url,
-            loja,
-            seguidores: []
-        },
-        timestamp: new Date()
-    });
+// Adicionar seguidor a um produto
+export const adicionarSeguidor = async (produtoId: string, utilizador_id: number) => {
+    const produto = await Produto.findById(produtoId);
+    if (!produto) return null;
+    
+    const metadata = produto.metadata;
+    if (!metadata.seguidores) {
+        metadata.seguidores = [];
+    }
+    if (!metadata.seguidores.includes(utilizador_id)) {
+        metadata.seguidores.push(utilizador_id);
+        await produto.save();
+    }
     return produto;
 };
 
+// Remover seguidor de um produto
+export const removerSeguidor = async (produtoId: string, utilizador_id: number) => {
+    const produto = await Produto.findById(produtoId);
+    if (!produto) return null;
+    
+    const metadata = produto.metadata;
+    if (metadata.seguidores) {
+        metadata.seguidores = metadata.seguidores.filter((id: number) => id !== utilizador_id);
+        await produto.save();
+    }
+    return produto;
+};
+
+// Serviço que cria um produto com dados da API externa
 export const createProdutoComDadosExternos = async (dados: any, utilizador_id: number) => {
-    // Verificar se já existe produto com este nome
     const existente = await Produto.findOne({
         "metadata.nome": { $regex: new RegExp(`^${dados.nome}$`, 'i') }
     });
     
-    // Criar novo produto com dados da API
+    if (existente) {
+        throw new Error("Produto já existe");
+    }
+    
     const novoProduto = await Produto.create({
         metadata: {
             nome: dados.nome,
@@ -57,14 +76,12 @@ export const createProdutoComDadosExternos = async (dados: any, utilizador_id: n
             preco_atual: dados.preco,
             url_produto: dados.url,
             loja: dados.loja,
-            seguidores: [utilizador_id]
+            seguidores: []
         },
         timestamp: new Date()
     });
-
     return novoProduto;
 };
-
 
 // Serviço que atualiza um produto
 export const updateProduto = async (id: string, updates: any) => {

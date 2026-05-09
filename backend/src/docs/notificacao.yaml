@@ -110,7 +110,6 @@ paths:
                 titulo: "string"
                 mensagem: "string"
                 lida: true
-                lida: true
       security:
         - bearerAuth: [ ]
       responses:

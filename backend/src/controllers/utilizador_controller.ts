@@ -7,6 +7,7 @@ import * as notificacao_service from '../services/notificacao_service.js';
 import * as denuncia_service from '../services/denuncia_service.js';
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { produtoFavoritoSchema } from '../schemas/produto_schema.js';
 
 
 const JWT_SECRET = process.env.JWT_SECRET || "chave_super_secreta_aw";
@@ -250,6 +251,7 @@ export const getComunidadesByUtilizadorController = async (req: Request, res: Re
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
+
     const result = userIdSchema.safeParse(req.params);
     
     if (!result.success) {
@@ -264,3 +266,61 @@ export const getComunidadesByUtilizadorController = async (req: Request, res: Re
         return res.status(404).json({errors: "Utilizador não encontrado."})
     }
 }
+
+// Adicionar produto aos favoritos
+export const adicionarProdutoFavoritoController = async (req: Request, res: Response) => {
+    const result = produtoFavoritoSchema.safeParse(req.body);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
+    const { utilizador_id, produto_id } = result.data;
+
+    if (req.user.id !== utilizador_id) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode adicionar aos seus próprios favoritos." });
+    }
+
+    try {
+        const produto = await produto_service.adicionarSeguidor(produto_id, utilizador_id);
+        if (!produto) {
+            return res.status(404).json({ error: "Produto não encontrado" });
+        }
+        res.status(201).json({ message: "Produto adicionado aos favoritos", produto });
+    } catch (error) {
+        console.error("Erro ao adicionar favorito:", error);
+        res.status(500).json({ error: "Erro ao adicionar favorito" });
+    }
+};
+
+// Remover produto dos favoritos
+export const removerProdutoFavoritoController = async (req: Request, res: Response) => {
+    const result = produtoFavoritoSchema.safeParse(req.body);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
+    const { utilizador_id, produto_id } = result.data;
+
+    if (req.user.id !== utilizador_id) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode remover dos seus próprios favoritos." });
+    }
+
+    try {
+        const produto = await produto_service.removerSeguidor(produto_id, utilizador_id);
+        if (!produto) {
+            return res.status(404).json({ error: "Produto não encontrado" });
+        }
+        res.status(200).json({ message: "Produto removido dos favoritos", produto });
+    } catch (error) {
+        console.error("Erro ao remover favorito:", error);
+        res.status(500).json({ error: "Erro ao remover favorito" });
+    }
+};

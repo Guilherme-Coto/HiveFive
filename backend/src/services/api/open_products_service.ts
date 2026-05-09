@@ -1,10 +1,6 @@
-// backend/src/services/API/open_products_service.ts
-
 const API_BASE_URL = 'https://world.openproductsfacts.org';
 
-/**
- * Interface para o produto retornado pela API
- */
+//Interface para o produto retornado pela API
 interface OpenProductsFactsProduct {
     code: string;
     product_name?: string;
@@ -16,9 +12,7 @@ interface OpenProductsFactsProduct {
     countries?: string;
 }
 
-/**
- * Interface para o produto formatado da nossa aplicação
- */
+//Interface para o produto formatado da nossa aplicação
 export interface FormattedProduct {
     codigo_barras: string;
     nome: string;
@@ -31,11 +25,9 @@ export interface FormattedProduct {
     fonte: string;
 }
 
-/**
- * Pesquisa produtos na Open Products Facts por nome
- * @param searchTerm - Termo de pesquisa (ex: "smartphone", "telemovel")
- * @returns Promise com array de produtos formatados
- */
+/**Pesquisa produtos na Open Products Facts por nome
+@param searchTerm - Termo de pesquisa (ex: "smartphone", "telemovel")
+@returns Promise com array de produtos formatados*/
 export const searchProducts = async (searchTerm: string): Promise<FormattedProduct[]> => {
     if (!searchTerm || searchTerm.trim() === '') {
         return [];
@@ -60,7 +52,6 @@ export const searchProducts = async (searchTerm: string): Promise<FormattedProdu
             return [];
         }
 
-        // Formatar os produtos para o nosso formato
         return data.products.map((product: OpenProductsFactsProduct) => ({
             codigo_barras: product.code,
             nome: product.product_name || "Nome não disponível",
@@ -78,11 +69,9 @@ export const searchProducts = async (searchTerm: string): Promise<FormattedProdu
     }
 };
 
-/**
- * Obtém um produto específico por código de barras
- * @param barcode - Código de barras do produto
- * @returns Promise com o produto formatado ou null
- */
+/**Obtém um produto específico por código de barras
+@param barcode - Código de barras do produto
+@returns Promise com o produto formatado ou null*/
 export const getProductByBarcode = async (barcode: string): Promise<FormattedProduct | null> => {
     const url = `${API_BASE_URL}/api/v2/product/${barcode}`;
 
@@ -119,5 +108,52 @@ export const getProductByBarcode = async (barcode: string): Promise<FormattedPro
     } catch (error) {
         console.error("Erro ao obter produto por código de barras:", error);
         return null;
+    }
+};
+
+/**Obtém sugestões de produtos para autocomplete
+@param prefix - Prefixo da palavra (ex: "telem", "smart")
+@returns Promise com array de sugestões*/
+export const getProductSuggestions = async (prefix: string): Promise<string[]> => {
+    if (!prefix || prefix.trim().length < 2) {
+        return [];
+    }
+
+    const url = `${API_BASE_URL}/cgi/search.pl?search_terms=${encodeURIComponent(prefix)}&search_simple=1&action=process&json=1&page_size=5`;
+
+    try {
+        const response = await fetch(url, {
+            headers: {
+                'User-Agent': 'HiveFive - Projeto Académico - contact@hivefive.pt'
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Erro na API: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data || !data.products || data.products.length === 0) {
+            return [];
+        }
+
+        // Devolve apenas os nomes dos produtos (sem duplicados)
+        const sugestoes: string[] = [];
+
+        for (const product of data.products) {
+            const nome = product.product_name;
+            if (nome && typeof nome === 'string' && nome.trim() !== '') {
+                if (!sugestoes.includes(nome)) {
+                    sugestoes.push(nome);
+                }
+                if (sugestoes.length >= 5) break;
+            }
+        }
+
+        return sugestoes;
+    } catch (error) {
+        console.error("Erro ao obter sugestões:", error);
+        return [];
     }
 };

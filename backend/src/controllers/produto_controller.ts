@@ -1,28 +1,41 @@
 import { type Request, type Response } from 'express';
 import * as produto_service from '../services/produto_service.js';
-import { searchProducts } from '../services/api/open_products_service.js';
-import { produtoCreateSchema, produtoUpdateSchema, produtoID } from '../schemas/produto_schema.js';
+import { searchProducts, getProductSuggestions } from '../services/api/open_products_service.js';
+import {  
+    produtoCreateExternoSchema, 
+    produtoUpdateSchema, 
+    produtoID 
+} from '../schemas/produto_schema.js';
 
 // GET /produto?utilizador_id=1
+
 export const getAllProdutosController = async (req: Request, res: Response) => {
-    const { utilizador_id } = req.query;
-    
-    // Se tiver filtro de utilizador, retorna produtos que esse utilizador segue
-    if (utilizador_id) {
-        const id = parseInt(utilizador_id as string);
-        if (isNaN(id)) {
-            return res.status(400).json({ error: "ID do utilizador inválido" });
-        }
-        const produtos = await produto_service.findProdutosByUtilizador(id);
-        return res.json(produtos);
-    }
-    
-    // Sem filtros, retorna todos os produtos
     const produtos = await produto_service.findAllProdutos();
     res.json(produtos);
 };
 
+// GET /produto/sugestoes?q=tele
+
+export const getProdutoSugestoesController = async (req: Request, res: Response) => {
+    const prefix = req.query.q as string;
+
+    if (!prefix || prefix.trim().length < 2) {
+        return res.status(400).json({ 
+            error: "Parâmetro 'q' é obrigatório e deve ter pelo menos 2 caracteres" 
+        });
+    }
+
+    try {
+        const sugestoes = await getProductSuggestions(prefix);
+        res.json({ sugestoes });
+    } catch (error) {
+        console.error("Erro ao obter sugestões:", error);
+        res.status(500).json({ error: "Erro ao obter sugestões" });
+    }
+};
+
 // GET /produto/:id
+
 export const getProdutoByIdController = async (req: Request, res: Response) => {
     const result = produtoID.safeParse(req.params);
     if (!result.success) {
@@ -35,23 +48,22 @@ export const getProdutoByIdController = async (req: Request, res: Response) => {
     res.json(produto);
 };
 
-// POST /produto
+// POST /produto - Cria produto apenas com API externa
 export const createProdutoController = async (req: Request, res: Response) => {
-    const { nome, utilizador_id } = req.body;
-
-    // Validação
-    if (!nome || !utilizador_id) {
-        return res.status(400).json({ error: "Os campos 'nome' e 'utilizador_id' são obrigatórios" });
+    // Validar com o schema
+    const result = produtoCreateExternoSchema.safeParse(req.body);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
 
+    const { nome, utilizador_id } = result.data;
+
     try {
-        //Pesquisar na API externa
         const produtosAPI = await searchProducts(nome);
         
         let dadosProduto;
         
         if (produtosAPI.length > 0) {
-            // Se encontrou, usa os dados da API
             const api = produtosAPI[0];
             dadosProduto = {
                 nome: api.nome,
@@ -63,7 +75,6 @@ export const createProdutoController = async (req: Request, res: Response) => {
                 loja: null
             };
         } else {
-            // Se não encontrou, usa só o nome
             dadosProduto = {
                 nome: nome,
                 codigo_barras: null,
@@ -78,13 +89,17 @@ export const createProdutoController = async (req: Request, res: Response) => {
         const novoProduto = await produto_service.createProdutoComDadosExternos(dadosProduto, utilizador_id);
         
         res.status(201).json(novoProduto);
-    } catch (error) {
+    } catch (error: any) {
+        if (error.message === "Produto já existe") {
+            return res.status(409).json({ error: "Produto já existe", message: `O produto '${nome}' já foi adicionado` });
+        }
         console.error("Erro ao criar produto:", error);
         res.status(400).json({ error: "Erro ao criar produto" });
     }
 };
 
 // PUT /produto/:id
+
 export const updateProdutoController = async (req: Request, res: Response) => {
     const resultID = produtoID.safeParse(req.params);
     if (!resultID.success) {
@@ -106,6 +121,7 @@ export const updateProdutoController = async (req: Request, res: Response) => {
 };
 
 // DELETE /produto/:id
+
 export const deleteProdutoController = async (req: Request, res: Response) => {
     const result = produtoID.safeParse(req.params);
     if (!result.success) {

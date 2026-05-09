@@ -3,21 +3,26 @@ paths:
     get:
       tags: [Produto]
       summary: Lista todos os produtos
-      parameters:
-        - name: utilizador_id
-          in: query
-          required: false
-          schema:
-            type: integer
-          description: ID do utilizador (opcional - retorna produtos que este utilizador segue)
       responses:
         200:
           description: Sucesso
-        400:
-          description: ID inválido
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Produto'
+
     post:
       tags: [Produto]
       summary: Cria um novo produto
+      description: |
+        Cria um novo produto. O sistema vai buscar automaticamente os dados à API externa 
+        (Open Products Facts) usando o nome fornecido.
+
+        **Notas:**
+        - Apenas o campo `nome` é obrigatório.
+        - Os campos `preco` e `loja` são opcionais e podem ser preenchidos neste momento ou posteriormente.
       requestBody:
         required: true
         content:
@@ -26,28 +31,38 @@ paths:
               type: object
               required:
                 - nome
-                - preco
-                - url
-                - loja
               properties:
                 nome:
                   type: string
+                  description: Nome do produto a pesquisar na API externa
+                  example: "string"
                 preco:
                   type: number
-                url:
-                  type: string
+                  description: Preço
+                  example: 0.00
                 loja:
                   type: string
-            example:
-              nome: "Logitech G502 Mouse"
-              preco: 49.99
-              url: "https://amazon.com/g502"
-              loja: "Amazon"
+                  description: Loja
+                  example: "string"
       responses:
         201:
-          description: Produto criado
+          description: Produto criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
         400:
           description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        409:
+          description: Produto já existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
 
   /produto/{id}:
     get:
@@ -59,11 +74,21 @@ paths:
           required: true
           schema:
             type: string
+          description: ID do produto no MongoDB
       responses:
         200:
           description: Sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
         404:
           description: Produto não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
     put:
       tags: [Produto]
       summary: Atualiza um produto
@@ -73,6 +98,7 @@ paths:
           required: true
           schema:
             type: string
+          description: ID do produto no MongoDB
       requestBody:
         required: true
         content:
@@ -85,28 +111,44 @@ paths:
                   properties:
                     nome:
                       type: string
+                      example: "string"
                     preco_atual:
                       type: number
-                    url_produto:
-                      type: string
+                      example: 1.00
                     loja:
                       type: string
+                      example: "string"
                 seguidores:
                   type: array
                   items:
                     type: integer
+                  example: [1,2]
             example:
               metadata:
                 nome: "Mouse Gamer"
                 preco_atual: 39.99
-                url_produto: "https://amazon.com/g502"
                 loja: "Amazon"
               seguidores: [1]
       responses:
         200:
-          description: Produto atualizado
+          description: Produto atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+        400:
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
         404:
           description: Produto não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
     delete:
       tags: [Produto]
       summary: Elimina um produto
@@ -116,8 +158,78 @@ paths:
           required: true
           schema:
             type: string
+          description: ID do produto no MongoDB
       responses:
         204:
-          description: Produto eliminado
+          description: Produto eliminado com sucesso
         404:
           description: Produto não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+components:
+  schemas:
+    Produto:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: ID único no MongoDB
+        metadata:
+          type: object
+          properties:
+            nome:
+              type: string
+              description: Nome do produto
+              example: "Smartphone XYZ"
+            codigo_barras:
+              type: string
+              nullable: true
+              description: Código de barras do produto
+            marca:
+              type: string
+              nullable: true
+              description: Marca do produto
+            categorias:
+              type: string
+              nullable: true
+              description: Categorias do produto
+            imagem_url:
+              type: string
+              nullable: true
+              description: URL da imagem do produto
+            preco_atual:
+              type: number
+              nullable: true
+              description: Preço atual
+            url_produto:
+              type: string
+              nullable: true
+              description: URL do produto na loja
+            loja:
+              type: string
+              nullable: true
+              description: Loja onde o produto está disponível
+            seguidores:
+              type: array
+              items:
+                type: integer
+              description: IDs dos utilizadores que seguem o produto
+        timestamp:
+          type: string
+          format: date-time
+          description: Data de criação do produto
+
+    Erro:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Código ou tipo de erro
+          example: "Produto já existe"
+        message:
+          type: string
+          description: Mensagem detalhada do erro
+          example: "O produto 'telemovel' já foi adicionado anteriormente"
