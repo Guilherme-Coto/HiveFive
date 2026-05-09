@@ -22,7 +22,6 @@ export const TopicoList = () => {
       }
     })
     .then(response => {
-      console.log("Tópicos recebidos:", response.data); 
       setTopicos(response.data);
       setLoading(false);
     })
