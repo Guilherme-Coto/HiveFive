@@ -40,7 +40,11 @@ function App() {
 
           {view == 'topico' && <section> <TopicoList/></section>}
           {view == 'comunidade_list' && <section> <ComunidadeList/></section>}
-          {view == 'comunidade_create' && <section><ComunidadeCreate/></section>}
+          {view == 'comunidade_create' && (
+            <section>
+              <ComunidadeCreate onCreated={() => setView('comunidade_list')} />
+            </section>
+          )}
         </main>
       </div>
     </AuthProvider>

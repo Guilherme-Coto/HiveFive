@@ -42,15 +42,13 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
       setNome(""); setDescricao(""); setRegras(""); setTopicoId("");
       onCreated();
     } 
-    catch (error) {
-      if (error.response) {
-        // O servidor respondeu com um código de erro (400, 401, 500)
-        console.log("Dados do erro:", error.response.data);
+    catch (error: unknown) {
+      if (axios.isAxiosError(error) && error.response) {
         alert("Erro do Servidor: " + JSON.stringify(error.response.data));
-      } else {
+      } else if (error instanceof Error) {
         console.log("Erro ao configurar pedido:", error.message);
+        alert("Erro ao criar comunidade.");
       }
-      alert("Erro ao criar comunidade.");
     }
   };
 

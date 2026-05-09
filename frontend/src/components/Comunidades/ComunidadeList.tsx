@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 
 interface Comunidade { 
-  id: number; 
+  comunidadeId: number; 
   nome: string; 
   descricao: string; 
   regras: string;
@@ -41,17 +41,16 @@ export const ComunidadeList = () => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {comunidades.map(t => (
-        <div key={t.id} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200
-          hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <span className="text-base font-bold text-slate-800">Nome:  </span><span>{t.nome}</span>
-          <br></br>
-          <span className="text-base font-bold mt-1">Descrição: </span><span>{t.descricao}</span>
-          <br></br>
-          <span className="text-base font-bold mt-1">Regras: </span><p>{t.regras}</p>
+    {comunidades.map(t => (
+      <div key={t.comunidadeId} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200
+        hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
         
-        </div>
-      ))}
+        <p><span className="text-base font-bold text-slate-800">Nome: </span>{t.nome}</p>
+        <p><span className="text-base font-bold mt-1">Descrição: </span>{t.descricao}</p>
+        <p><span className="text-base font-bold mt-1">Regras: </span>{t.regras}</p>
+
+      </div>
+    ))}
     </div>
   );
 };
