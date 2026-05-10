@@ -4,6 +4,18 @@ import { Comunidade } from '../../mongose/comunidade.js';
 
 //Serviço que faz com que um utilizador se junte à comunidade ou sub-comunidade
 export const joinUtilizadorToComunidade = async(id_utilizador: number, id_comunidade: number, tipo: string) => {
+    const membroExistente = await prisma.membro.findFirst({
+        where: {
+            id_utilizador: id_utilizador,
+            id_comunidade: id_comunidade,
+            tipo: tipo
+        }
+    });
+
+    if (membroExistente) {
+        throw new Error("O utilizador já faz parte desta comunidade.");
+    }
+    
     const membro = await prisma.membro.create({
         data: {id_utilizador, id_comunidade, tipo }
     }); 

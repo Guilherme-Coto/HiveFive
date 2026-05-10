@@ -5,30 +5,53 @@ import { TopicoList } from './components/Topico'
 import { AuthProvider } from './context/AuthContext';
 import { ComunidadeList } from './components/Comunidades/ComunidadeList';
 import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
+import { ComunidadePage } from './components/Comunidades/ComunidadePage';
+import { ComunidadeUserList} from './components/Comunidades/ComunidadeUserList';
 
-//import { CountryList } from './components/CountryList';
+import { motion } from "framer-motion";
 
-type View = 'home' | 'login' | 'topico' | 'comunidade_list' | 'comunidade_create';
+
+type View = 'home' | 'login' | 'topico' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user';
 
 function App() {
   const [view, setView] = useState<View>('home');
+  const [comunidadeId, setComunidadeId] = useState<number | null>(null);
 
   return (
     <AuthProvider>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-[#f7e9a1]">
         <Navbar setView={(v) => setView(v as View)} currentView={view} />
         <main className="container mx-auto px-6 py-8">
 
           {view === 'home' && (
-            <div className="flex flex-col items-center justify-center text-center py-24 gap-6">
-              <h2 className="text-5xl font-extrabold text-slate-800 leading-tight">
+            <div className="flex flex-col items-center justify-center text-center py-[22vh] gap-6 ">
+              <img src="batom.png" className="absolute top-20 left-10 w-[200px] opacity-70 rotate-12 animate-float"/>
+              <img src="claquete.png" className="absolute bottom-20 right-[10vh] w-48 opacity-70 -rotate-12 animate-float-reverse"/>
+              <img src="f1.png" className="absolute top-25 right-[200px] w-48 opacity-70 -rotate-12 animate-float"/>
+              <img src="futebol.png" className="absolute top-[50vh] right-[50vh] w-48 opacity-70 -rotate-12 animate-float-reverse"/>
+              <img src="notamusical.png" className="absolute top-[40vh] left-[40vh] w-[200px] opacity-70 rotate-12 animate-float"/>
+              <img src="oculos.png" className="absolute top-[80vh] left-[20vh] w-[200px] opacity-70 rotate-12 animate-float-reverse"/>
+              <img src="atomo.png" className="absolute top-[10vh] left-[60vh] w-[200px] opacity-70 rotate-12 animate-float"/>
+              <img src="monitor.png" className="absolute top-[10vh] right-[20vh] w-[200px] opacity-70 rotate-12 animate-float-reverse"/>
+              <img src="pernadefrango.png" className="absolute top-[50vh] left-[10vh] w-[200px] opacity-70 rotate-12 animate-float"/>
+              <img src="pincel.png" className="absolute bottom-[10vh] left-[80vh] w-[200px] opacity-70 rotate-12 animate-float-reverse"/>
+              <img src="porco.png" className="absolute top-[9vh] left-[100vh] w-[200px] opacity-70 rotate-12 animate-float"/>
+              <motion.h2 className="titulo z-10 "
+                  initial={{ y: 30, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 1 }}
+                >
                 Bem-vindo ao<br />
-                <span className="text-blue-500">Painel do HIVE FIVE</span>
-              </h2>
-              <p className="text-gray-500 max-w-md text-lg">
-                Vamos lá abelhas, espalhem-se e multipliquem-se. Tenham cuidado com galos,
-                são o nosso inimigo Nº1.
-              </p>
+                <span className="titulo z-10">Painel do <span className="font-climate z-10">HIVE FIVE</span></span>
+              </motion.h2>
+              <motion.p className="texto z-10"
+                  initial={{ y: -30, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 1 }}
+              >
+                Vamos lá abelhas, espalhem-se e multipliquem-se.
+                Tenham cuidado com galos,são o nosso inimigo Nº1.
+              </motion.p>
             </div>
           )}
           
@@ -39,10 +62,31 @@ function App() {
           )}
 
           {view == 'topico' && <section> <TopicoList/></section>}
-          {view == 'comunidade_list' && <section> <ComunidadeList/></section>}
+          {view === 'comunidade_list' && (
+            <section>
+              <ComunidadeList onOpenComunidade={(id) => {
+                setComunidadeId(id);
+                setView('comunidade_open');
+              }} />
+            </section>
+          )}
+
+          {view === 'comunidade_open' && comunidadeId !== null && (
+            <section>
+              <ComunidadePage comunidadeId={comunidadeId} onVoltar={() => setView('comunidade_user')} />
+            </section>
+          )}
           {view == 'comunidade_create' && (
             <section>
               <ComunidadeCreate onCreated={() => setView('comunidade_list')} />
+            </section>
+          )}
+          {view == 'comunidade_user' && (
+            <section>
+              <ComunidadeUserList onOpenComunidade={(id) => {
+                setComunidadeId(id);
+                setView('comunidade_open');
+              }} />
             </section>
           )}
         </main>

@@ -2,8 +2,10 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import api from '../services/api';
 
+
 interface AuthContextType {
   token: string | null;
+  userId: number | null; //id do utilizador
   login: (email?: string, password?: string) => Promise<boolean>;
   logout: () => void;
 }
@@ -13,6 +15,15 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [token, setToken] = useState<string | null>(() => {
     return localStorage.getItem('authToken');
+  });
+  
+  const [userId, setUserId] = useState<number | null>(() => {
+    const token = localStorage.getItem('authToken');
+    if (token) {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload?.id ?? null; 
+    }
+    return null;
   });
 
   useEffect(() => {
@@ -28,8 +39,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const response = await api.post('/utilizador/login', { "email": email, "password": password });
       console.log('Resposta da API:', response.data);
       const newToken = response.data.token;
-      
+      const payload = JSON.parse(atob(newToken.split('.')[1]));
+      setUserId(payload.id); 
       setToken(newToken);
+
       return true;
     } catch (error) {
       console.error('Erro ao fazer login:', error);
@@ -39,10 +52,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = () => {
     setToken(null);
+    setUserId(null); 
   };
 
   return (
-    <AuthContext.Provider value={{ token, login, logout }}>
+    <AuthContext.Provider value={{ token, userId, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

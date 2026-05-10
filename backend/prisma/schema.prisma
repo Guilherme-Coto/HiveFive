@@ -62,6 +62,7 @@ model Comunidade {
   data_criacao DateTime @default(now())
   topicoId Int //Chave estrangeira para a tabela dos topicos
   topico Topico @relation(fields: [topicoId], references: [id], onDelete: Cascade)
+  estado String @default("espera") //Ou em espera ou aberta
   subComunidades SubComunidade[] //Relação inversa
   publicacoes  Publicacao[] //Relação inversa
   moderadores Moderador[]
@@ -76,6 +77,7 @@ model SubComunidade {
   comunidadePaiId Int //Chave estrangeira para a tabela das comunidades
   comunidadePai Comunidade @relation(fields: [comunidadePaiId], references: [id], onDelete: Cascade)
   data_criacao DateTime @default(now())
+  estado String @default("espera") //Ou em espera ou aberta
   eventos Evento[] //Relação inversa
   publicacoes  Publicacao[] //Relação inversa
   moderadores Moderador[]
