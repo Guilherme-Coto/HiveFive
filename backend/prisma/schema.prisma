@@ -120,7 +120,7 @@ model Publicacao {
   subComunidadeId Int?
   subComunidade SubComunidade? @relation(fields: [subComunidadeId], references: [id], onDelete: Cascade)
   mensagem String
-  midia String
+  midia String?
   tipo String
   total_likes Int @default(0)
   likes Like[]

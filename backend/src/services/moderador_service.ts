@@ -2,7 +2,7 @@ import { prisma } from '../lib/prisma.js';
 
 export const adicionarModerador = async (id_utilizador: number, id_comunidade?: number, id_subcomunidade?: number) => {
     return await prisma.moderador.create({
-        data: { id_utilizador, id_comunidade: id_comunidade || null, id_subcomunidade: id_subcomunidade || null }
+        data: { id_utilizador, id_comunidade: id_comunidade || undefined, id_subcomunidade: id_subcomunidade || undefined }
     });
 };
 

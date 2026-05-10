@@ -13,12 +13,15 @@ export const createComentario = async (comentario: string, publicacaoId: number,
 };
 
 //Serviço que atualiza um comentário na base de dados e retorna-o
-export const updateComentario = async (id: number, comentario: string) => {
+export const updateComentario = async (
+    id: number,
+    comentario: string
+) => {
     return await prisma.comentario.update({
         where: { id },
         data: { comentario }
     });
-}
+};
 
 //Serviço que elimina um comentário na base de dados e retorna-o
 export const deleteComentario = async (id: number) => {

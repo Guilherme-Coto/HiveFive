@@ -20,25 +20,34 @@ export const findPublicacaoById = async (id: number) => {
 };
 
 //Serviço que cria uma publicação na base de dados e retorna-a (SQL + Mongo)
-export const createPublicacao = async (
-    mensagem: string,
-    midia: string,
-    tipo: string,
-    utilizadorId: number,
-    comunidadeId?: number,
-    subComunidadeId?: number
-) => {
+export const createPublicacao = async (data: {
+    mensagem: string;
+    tipo: string;
+    utilizadorId: number;
+    comunidadeId?: number;
+    subComunidadeId?: number;
+    midia?: string | null;
+}) => {
+
+    const {
+        mensagem,
+        tipo,
+        utilizadorId,
+        comunidadeId,
+        subComunidadeId,
+        midia
+    } = data;
 
     const publicacao = await prisma.publicacao.create({
         data: {
             mensagem,
-            midia,
+            midia: midia ?? undefined,
             tipo,
             utilizadorId,
-            comunidadeId,
-            subComunidadeId
+            comunidadeId: comunidadeId ?? undefined,
+            subComunidadeId: subComunidadeId ?? undefined
         }
-    });
+});
 
     let comunidade = null;
     let subComunidade = null;
@@ -48,6 +57,7 @@ export const createPublicacao = async (
             where: { id: comunidadeId }
         });
     }
+
     if (subComunidadeId) {
         subComunidade = await prisma.subComunidade.findUnique({
             where: { id: subComunidadeId }
@@ -77,17 +87,35 @@ export const createPublicacao = async (
 //Serviço que atualiza uma publicação na base de dados e retorna-a (SQL + Mongo)
 export const updatePublicacao = async (
   id: number,
-  mensagem: string,
-  midia: string,
-  tipo: string,
-  utilizadorId: number,
-  comunidadeId?: number,
-  subComunidadeId?: number
+  data: {
+    mensagem: string;
+    midia?: string;
+    tipo: string;
+    utilizadorId: number;
+    comunidadeId?: number;
+    subComunidadeId?: number;
+  }
 ) => {
+
+  const {
+    mensagem,
+    midia,
+    tipo,
+    utilizadorId,
+    comunidadeId,
+    subComunidadeId
+  } = data;
 
   const publicacao = await prisma.publicacao.update({
     where: { id },
-    data: { mensagem, midia, tipo, utilizadorId, comunidadeId, subComunidadeId }
+    data: {
+      mensagem,
+      midia,
+      tipo,
+      utilizadorId,
+      comunidadeId,
+      subComunidadeId
+    }
   });
 
   await PublicacaoMongo.findOneAndUpdate(
