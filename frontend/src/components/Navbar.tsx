@@ -13,7 +13,8 @@ export const Navbar = ({ setView, currentView }: NavbarProps) => {
         { id: 'login', label: 'Login' },
         { id: 'topico', label: 'Topicos'},
         { id: 'comunidade_list', label: 'Comunidades'},
-        { id: 'comunidade_create', label: 'Criar Comunidade'}
+        { id: 'comunidade_create', label: 'Criar Comunidade'},
+        { id: 'comunidade_user', label: 'Minhas Comunidades'}
     ];
 
     const handleNavClick = (id: string) => {

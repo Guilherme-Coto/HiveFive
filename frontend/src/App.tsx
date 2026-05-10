@@ -5,14 +5,17 @@ import { TopicoList } from './components/Topico'
 import { AuthProvider } from './context/AuthContext';
 import { ComunidadeList } from './components/Comunidades/ComunidadeList';
 import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
+import { ComunidadePage } from './components/Comunidades/ComunidadePage';
+import { ComunidadeUserList} from './components/Comunidades/ComunidadeUserList';
+
 import { motion } from "framer-motion";
 
 
-type View = 'home' | 'login' | 'topico' | 'comunidade_list' | 'comunidade_create';
-
+type View = 'home' | 'login' | 'topico' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user';
 
 function App() {
   const [view, setView] = useState<View>('home');
+  const [comunidadeId, setComunidadeId] = useState<number | null>(null);
 
   return (
     <AuthProvider>
@@ -59,13 +62,33 @@ function App() {
           )}
 
           {view == 'topico' && <section> <TopicoList/></section>}
-          {view == 'comunidade_list' && <section> <ComunidadeList/></section>}
+          {view === 'comunidade_list' && (
+            <section>
+              <ComunidadeList onOpenComunidade={(id) => {
+                setComunidadeId(id);
+                setView('comunidade_open');
+              }} />
+            </section>
+          )}
+
+          {view === 'comunidade_open' && comunidadeId !== null && (
+            <section>
+              <ComunidadePage comunidadeId={comunidadeId} onVoltar={() => setView('comunidade_user')} />
+            </section>
+          )}
           {view == 'comunidade_create' && (
             <section>
               <ComunidadeCreate onCreated={() => setView('comunidade_list')} />
             </section>
           )}
-
+          {view == 'comunidade_user' && (
+            <section>
+              <ComunidadeUserList onOpenComunidade={(id) => {
+                setComunidadeId(id);
+                setView('comunidade_open');
+              }} />
+            </section>
+          )}
         </main>
       </div>
     </AuthProvider>
