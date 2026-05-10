@@ -55,3 +55,10 @@ npx tsx src/iniciar_bd.ts
 
 npx tsx watch src/server.ts 
 
+
+cores:
+#c1d6e8 - azul
+#f7e9a1 - amarelo
+#4f3119 - castanho
+#cf391f - vermelho
+#bdbdbb - cinzento
