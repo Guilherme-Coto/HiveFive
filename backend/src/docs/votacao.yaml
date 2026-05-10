@@ -33,7 +33,7 @@ paths:
         
         **moderador** - para eleger um moderador
         - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `candidato_id`
-        - ⚠️ **Nota:** Deve fornecer EXATAMENTE UM dos seguintes:
+        - **Nota:** Deve fornecer EXATAMENTE UM dos seguintes:
           - `"comunidade_id": 1` → se a votação for para uma COMUNIDADE
           - `"subcomunidade_id": 1` → se a votação for para uma SUBCOMUNIDADE
         
@@ -180,7 +180,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       responses:
         200:
           description: Sucesso
@@ -195,7 +195,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       requestBody:
         required: true
         content:
@@ -228,7 +228,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       requestBody:
         required: true
         content:
@@ -285,7 +285,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       responses:
         204:
           description: Votação eliminada

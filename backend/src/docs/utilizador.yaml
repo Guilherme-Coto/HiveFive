@@ -295,7 +295,7 @@ paths:
                   type: integer
                   example: 1
                 produto_id:
-                  type: string
+                  type: integer
                   example: "67f9a123abc456def789"
       security:
         - bearerAuth: []
@@ -336,7 +336,7 @@ paths:
                   type: integer
                   example: 1
                 produto_id:
-                  type: string
+                  type: integer
                   example: "67f9a123abc456def789"
       security:
         - bearerAuth: []

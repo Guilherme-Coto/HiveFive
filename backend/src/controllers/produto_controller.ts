@@ -4,18 +4,16 @@ import { searchProducts, getProductSuggestions } from '../services/api/open_prod
 import {  
     produtoCreateExternoSchema, 
     produtoUpdateSchema, 
-    produtoID 
+    produtoIdSchema 
 } from '../schemas/produto_schema.js';
 
-// GET /produto?utilizador_id=1
-
+// GET /produto
 export const getAllProdutosController = async (req: Request, res: Response) => {
     const produtos = await produto_service.findAllProdutos();
     res.json(produtos);
 };
 
 // GET /produto/sugestoes?q=tele
-
 export const getProdutoSugestoesController = async (req: Request, res: Response) => {
     const prefix = req.query.q as string;
 
@@ -34,15 +32,14 @@ export const getProdutoSugestoesController = async (req: Request, res: Response)
     }
 };
 
-// GET /produto/:id
-
+// GET /produto/:id (agora número)
 export const getProdutoByIdController = async (req: Request, res: Response) => {
-    const result = produtoID.safeParse(req.params);
+    const result = produtoIdSchema.safeParse(req.params);
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
     
-    const id = result.data.id;
+    const id = parseInt(result.data.id);
     const produto = await produto_service.findProdutoById(id);
     if (!produto) return res.status(404).json({ error: "Produto não encontrado" });
     res.json(produto);
@@ -50,13 +47,12 @@ export const getProdutoByIdController = async (req: Request, res: Response) => {
 
 // POST /produto - Cria produto apenas com API externa
 export const createProdutoController = async (req: Request, res: Response) => {
-    // Validar com o schema
     const result = produtoCreateExternoSchema.safeParse(req.body);
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
 
-    const { nome, utilizador_id } = result.data;
+    const { nome } = result.data;
 
     try {
         const produtosAPI = await searchProducts(nome);
@@ -86,7 +82,8 @@ export const createProdutoController = async (req: Request, res: Response) => {
             };
         }
 
-        const novoProduto = await produto_service.createProdutoComDadosExternos(dadosProduto, utilizador_id);
+        // utilizador_id já não é usado na criação (opcional)
+        const novoProduto = await produto_service.createProdutoComDadosExternos(dadosProduto, 0);
         
         res.status(201).json(novoProduto);
     } catch (error: any) {
@@ -99,9 +96,8 @@ export const createProdutoController = async (req: Request, res: Response) => {
 };
 
 // PUT /produto/:id
-
 export const updateProdutoController = async (req: Request, res: Response) => {
-    const resultID = produtoID.safeParse(req.params);
+    const resultID = produtoIdSchema.safeParse(req.params);
     if (!resultID.success) {
         return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
@@ -112,7 +108,8 @@ export const updateProdutoController = async (req: Request, res: Response) => {
     }
     
     try {
-        const updated = await produto_service.updateProduto(resultID.data.id, resultBody.data);
+        const id = parseInt(resultID.data.id);
+        const updated = await produto_service.updateProduto(id, resultBody.data);
         if (!updated) return res.status(404).json({ error: "Produto não encontrado" });
         res.json(updated);
     } catch (error) {
@@ -121,15 +118,15 @@ export const updateProdutoController = async (req: Request, res: Response) => {
 };
 
 // DELETE /produto/:id
-
 export const deleteProdutoController = async (req: Request, res: Response) => {
-    const result = produtoID.safeParse(req.params);
+    const result = produtoIdSchema.safeParse(req.params);
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
     
     try {
-        await produto_service.deleteProduto(result.data.id);
+        const id = parseInt(result.data.id);
+        await produto_service.deleteProduto(id);
         res.status(204).send();
     } catch (error) {
         res.status(404).json({ error: "Produto não encontrado" });

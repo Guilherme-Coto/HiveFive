@@ -73,7 +73,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       responses:
         200:
           description: Sucesso
@@ -87,7 +87,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       requestBody:
         required: true
         content:
@@ -137,7 +137,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       responses:
         204:
           description: Denúncia eliminada

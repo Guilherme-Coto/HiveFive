@@ -1,6 +1,5 @@
-// backend/src/services/produto_service.ts
-
 import { Produto } from '../../mongose/produto.js';
+import { getNextSequenceValue } from '../lib/counter.js';
 
 // Serviço que retorna todos os produtos na base de dados
 export const findAllProdutos = async () => {
@@ -8,9 +7,9 @@ export const findAllProdutos = async () => {
     return produtos;
 };
 
-// Serviço que retorna um produto pelo ID
-export const findProdutoById = async (id: string) => {
-    const produto = await Produto.findById(id).lean();
+// Serviço que retorna um produto pelo ID numérico
+export const findProdutoById = async (id: number) => {
+    const produto = await Produto.findOne({ id }).lean();
     return produto;
 };
 
@@ -27,9 +26,9 @@ export const findProdutosByUtilizador = async (utilizador_id: number) => {
     return produtos;
 };
 
-// Adicionar seguidor a um produto
-export const adicionarSeguidor = async (produtoId: string, utilizador_id: number) => {
-    const produto = await Produto.findById(produtoId);
+// Adicionar seguidor a um produto (agora por id numérico)
+export const adicionarSeguidor = async (produtoId: number, utilizador_id: number) => {
+    const produto = await Produto.findOne({ id: produtoId });
     if (!produto) return null;
     
     const metadata = produto.metadata;
@@ -43,9 +42,9 @@ export const adicionarSeguidor = async (produtoId: string, utilizador_id: number
     return produto;
 };
 
-// Remover seguidor de um produto
-export const removerSeguidor = async (produtoId: string, utilizador_id: number) => {
-    const produto = await Produto.findById(produtoId);
+// Remover seguidor de um produto (agora por id numérico)
+export const removerSeguidor = async (produtoId: number, utilizador_id: number) => {
+    const produto = await Produto.findOne({ id: produtoId });
     if (!produto) return null;
     
     const metadata = produto.metadata;
@@ -56,7 +55,7 @@ export const removerSeguidor = async (produtoId: string, utilizador_id: number) 
     return produto;
 };
 
-// Serviço que cria um produto com dados da API externa
+// Serviço que cria um produto com dados da API externa (com ID auto-increment)
 export const createProdutoComDadosExternos = async (dados: any, utilizador_id: number) => {
     const existente = await Produto.findOne({
         "metadata.nome": { $regex: new RegExp(`^${dados.nome}$`, 'i') }
@@ -66,7 +65,10 @@ export const createProdutoComDadosExternos = async (dados: any, utilizador_id: n
         throw new Error("Produto já existe");
     }
     
+    const novoId = await getNextSequenceValue('produto_id');
+    
     const novoProduto = await Produto.create({
+        id: novoId,
         metadata: {
             nome: dados.nome,
             codigo_barras: dados.codigo_barras,
@@ -83,15 +85,15 @@ export const createProdutoComDadosExternos = async (dados: any, utilizador_id: n
     return novoProduto;
 };
 
-// Serviço que atualiza um produto
-export const updateProduto = async (id: string, updates: any) => {
-    const produto = await Produto.findByIdAndUpdate(id, updates, { new: true });
+// Serviço que atualiza um produto (agora por id numérico)
+export const updateProduto = async (id: number, updates: any) => {
+    const produto = await Produto.findOneAndUpdate({ id }, updates, { new: true });
     return produto;
 };
 
 // Serviço que elimina um produto na base de dados
-export const deleteProduto = async (id: string) => {
-    const produto = await Produto.findByIdAndDelete(id);
+export const deleteProduto = async (id: number) => {
+    const produto = await Produto.findOneAndDelete({ id });
     if (!produto) throw new Error("Produto não encontrado");
     return produto;
 };
