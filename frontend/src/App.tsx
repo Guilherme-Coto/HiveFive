@@ -7,9 +7,9 @@ import { ComunidadeList } from './components/Comunidades/ComunidadeList';
 import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
 import { motion } from "framer-motion";
 
-//import { CountryList } from './components/CountryList';
 
-type View = 'home' | 'login' | 'topico';
+type View = 'home' | 'login' | 'topico' | 'comunidade_list' | 'comunidade_create';
+
 
 function App() {
   const [view, setView] = useState<View>('home');
