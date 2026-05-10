@@ -1,6 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as notificacao_service from '../services/notificacao_service.js';
-import { notificacaoCreateSchema, notificacaoID } from '../schemas/notificacao_schema.js';
+import { notificacaoCreateSchema } from '../schemas/notificacao_schema.js';
 
 // GET /notificacao
 export const getAllNotificacoesController = async (req: Request, res: Response) => {
@@ -35,23 +35,23 @@ export const getAllNotificacoesController = async (req: Request, res: Response) 
     return res.json(notificacoes);
 };
 
-// GET /notificacao/:id
+
+// Função que chama o serviço de ir buscar uma notificação pelo ID (agora número)
+
 export const getNotificacaoByIdController = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-
-    const result = notificacaoID.safeParse(req.params);
-    if (!result.success) {
-        return res.status(400).json({
-            errors: result.error.issues.map(i => `${i.path}: ${i.message}`)
-        });
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+        return res.status(400).json({ error: "ID inválido" });
     }
 
-    const notificacao = await notificacao_service.findNotificacaoById(result.data.id);
+    const notificacao = await notificacao_service.findNotificacaoById(id);
+    if (!notificacao) return res.status(404).json({ error: "Notificação não encontrada" });
 
-    if (!notificacao) {
-        return res.status(404).json({ error: "Notificação não encontrada" });
+    if (req.user.id !== notificacao.utilizador_id) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode ver as notificações do seu próprio perfil." });
     }
 
     if (req.user.id !== notificacao.utilizador_id) {
@@ -96,40 +96,25 @@ export const updateNotificacaoController = async (req: Request, res: Response) =
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-
-    const result = notificacaoID.safeParse(req.params);
-    if (!result.success) {
-        return res.status(400).json({
-            errors: result.error.issues.map(i => `${i.path}: ${i.message}`)
-        });
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+        return res.status(400).json({ error: "ID inválido" });
     }
 
-    const notificacao = await notificacao_service.findNotificacaoById(result.data.id);
-
-    if (!notificacao) {
-        return res.status(404).json({ error: "Notificação não encontrada" });
-    }
+    const notificacao = await notificacao_service.findNotificacaoById(id);
+    if (!notificacao) return res.status(404).json({ error: "Notificação não encontrada" });
 
     if (req.user.id !== notificacao.utilizador_id) {
-        return res.status(403).json({
-            error: "Acesso negado. Apenas pode atualizar as suas notificações."
-        });
+        return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar uma notificação do seu próprio perfil." });
     }
 
     try {
-        const updated = await notificacao_service.updateNotificacao(
-            result.data.id.toString(),
-            req.body
-        );
-
-        if (!updated) {
-            return res.status(404).json({ error: "Notificação não encontrada" });
-        }
-
-        return res.json(updated);
-
-    } catch {
-        return res.status(400).json({ error: "Erro ao atualizar" });
+        const updates = req.body;
+        const updated = await notificacao_service.updateNotificacao(id, updates);
+        if (!updated) return res.status(404).json({ error: "Notificação não encontrada" });
+        res.json(updated);
+    } catch (error) {
+        res.status(400).json({ error: "Erro ao atualizar" });
     }
 };
 
@@ -139,30 +124,22 @@ export const deleteNotificacaoController = async (req: Request, res: Response) =
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const result = notificacaoID.safeParse(req.params);
-    if (!result.success) {
-        return res.status(400).json({
-            errors: result.error.issues.map(i => `${i.path}: ${i.message}`)
-        });
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+        return res.status(400).json({ error: "ID inválido" });
     }
 
-    const notificacao = await notificacao_service.findNotificacaoById(result.data.id);
-
-    if (!notificacao) {
-        return res.status(404).json({ error: "Notificação não encontrada" });
-    }
+    const notificacao = await notificacao_service.findNotificacaoById(id);
+    if (!notificacao) return res.status(404).json({ error: "Notificação não encontrada" });
 
     if (req.user.id !== notificacao.utilizador_id) {
-        return res.status(403).json({
-            error: "Apenas pode apagar as suas notificações."
-        });
+        return res.status(403).json({ error: "Acesso negado. Apenas pode eliminar uma notificação do seu próprio perfil." });
     }
 
     try {
-        await notificacao_service.deleteNotificacao(result.data.id.toString());
-        return res.status(204).send();
-
-    } catch {
-        return res.status(404).json({ error: "Notificação não encontrada" });
+        await notificacao_service.deleteNotificacao(id);
+        res.status(204).send();
+    } catch (error) {
+        res.status(404).json({ error: "Notificação não encontrada" });
     }
 };

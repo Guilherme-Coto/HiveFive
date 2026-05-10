@@ -1,6 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as denuncia_service from '../services/denuncia_service.js';
-import { denunciaCreateSchema, denunciaUpdateSchema, denunciaID } from '../schemas/denuncia_schema.js';
+import { denunciaCreateSchema, denunciaUpdateSchema, denunciaIdSchema } from '../schemas/denuncia_schema.js';
 
 // Função principal: GET /denuncia?alvo_tipo=publicacao&estado=aberto&denunciante_id=1
 export const getAllDenunciasController = async (req: Request, res: Response) => {
@@ -32,27 +32,20 @@ export const getAllDenunciasController = async (req: Request, res: Response) => 
     res.status(200).json(denuncias);
 };
 
-// GET /denuncia/:id
-export const getDenunciaByIdController = async (req: Request, res: Response) => {
-    const result = denunciaID.safeParse(req.params);
 
+//Função que chama o serviço de ir buscar uma denúncia pelo ID (agora número)
+export const getDenunciaByIdController = async (req: Request, res: Response) => {
+    const result = denunciaIdSchema.safeParse(req.params);
     if (!result.success) {
         return res.status(400).json({
             errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`)
         });
     }
-
-    if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
-    }
-
-    const denuncia = await denuncia_service.findDenunciaById(result.data.id);
-
-    if (!denuncia) {
-        return res.status(404).json({ error: "Denúncia não encontrada" });
-    }
-
-    res.status(200).json(denuncia);
+    
+    const id = parseInt(result.data.id);
+    const denuncia = await denuncia_service.findDenunciaById(id);
+    if (!denuncia) return res.status(404).json({ error: "Denúncia não encontrada" });
+    res.json(denuncia);
 };
 
 // POST /denuncia
@@ -100,7 +93,12 @@ export const createDenunciaController = async (req: Request, res: Response) => {
 
 // PUT /denuncia/:id
 export const updateDenunciaController = async (req: Request, res: Response) => {
-    const resultID = denunciaID.safeParse(req.params);
+
+    const resultID = denunciaIdSchema.safeParse(req.params);
+    if (!resultID.success) {
+        return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    }
+    
     const resultBody = denunciaUpdateSchema.safeParse(req.body);
 
     if (!resultID.success) {
@@ -120,17 +118,10 @@ export const updateDenunciaController = async (req: Request, res: Response) => {
     }
 
     try {
-        const updated = await denuncia_service.updateDenuncia(
-            resultID.data.id,
-            resultBody.data
-        );
-
-        if (!updated) {
-            return res.status(404).json({ error: "Denúncia não encontrada" });
-        }
-
-        res.status(200).json(updated);
-
+        const id = parseInt(resultID.data.id);
+        const updated = await denuncia_service.updateDenuncia(id, resultBody.data);
+        if (!updated) return res.status(404).json({ error: "Denúncia não encontrada" });
+        res.json(updated);
     } catch (error) {
         res.status(400).json({ error: "Erro ao atualizar denúncia." });
     }
@@ -138,29 +129,15 @@ export const updateDenunciaController = async (req: Request, res: Response) => {
 
 // DELETE /denuncia/:id
 export const deleteDenunciaController = async (req: Request, res: Response) => {
-    const result = denunciaID.safeParse(req.params);
-
+    const result = denunciaIdSchema.safeParse(req.params);
     if (!result.success) {
-        return res.status(400).json({
-            errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`)
-        });
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
-
-    if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
-    }
-
+    
     try {
-        const denuncia = await denuncia_service.findDenunciaById(result.data.id);
-
-        if (!denuncia) {
-            return res.status(404).json({ error: "Denúncia não encontrada" });
-        }
-
-        await denuncia_service.deleteDenuncia(result.data.id);
-
-        return res.status(204).send();
-
+        const id = parseInt(result.data.id);
+        await denuncia_service.deleteDenuncia(id);
+        res.status(204).send();
     } catch (error) {
         return res.status(404).json({ error: "Denúncia não encontrada" });
     }

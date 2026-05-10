@@ -1,6 +1,6 @@
 import express, { type Request, type Response, Router } from 'express';
 import { connectMongo } from './lib/mongo.js';
-
+import { initCounters } from './lib/counter.js';
 //Imports das rotas
 import comunidade_route from './routes/comunidade_route.js'
 import utilizador_route from './routes/utilizador_route.js'
@@ -32,6 +32,8 @@ import rateLimit from 'express-rate-limit';
 const app = express();
 
 connectMongo(); //conecta à mongodb
+
+await initCounters(); 
 
 app.use(express.json());
 
