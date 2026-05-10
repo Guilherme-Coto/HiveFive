@@ -11,7 +11,7 @@ export const getNextSequenceValue = async (sequenceName: string): Promise<number
     const counter = await Counter.findOneAndUpdate(
         { _id: sequenceName },
         { $inc: { sequence_value: 1 } },
-        { new: true, upsert: true }
+        { returnDocument: 'after', upsert: true }
     );
     return counter.sequence_value;
 };
