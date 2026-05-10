@@ -18,6 +18,7 @@ interface Props {
 export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
   const [comunidades, setComunidade] = useState<Comunidade[]>([]);
   const [loading, setLoading] = useState(true);
+  const [leaving, setLeaving] = useState<number | null>(null);
   const { userId } = useAuth();
 
   const fetchComunidades = useCallback(() => {
@@ -41,6 +42,30 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
     });
   }, []);
 
+  const handleSair = useCallback((comunidadeId: number) => {
+    if (!userId) return;
+
+    setLeaving(comunidadeId); 
+    const token = localStorage.getItem("authToken");
+
+      axios.delete(`http://localhost:3000/membro/comunidade/`, {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { 
+          id_utilizador: userId, 
+          id_comunidade: comunidadeId 
+        }
+      })
+    .then(() => {
+      alert('Saiste da comunidade!');
+      setLeaving(null);
+    })
+    .catch(error => {
+      console.error('Erro ao sair na comunidade:', error);
+      alert('Erro ao sair na comunidade.');
+      setLeaving(null);
+    });
+  }, [userId]);
+
   useEffect(() => { fetchComunidades(); }, [fetchComunidades]);
 
   if (loading) return <div className="text-center animate-pulse py-20">A carregar comunidades...</div>;
@@ -55,6 +80,12 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
         <p><span className="text-base font-bold mt-1">Descrição: </span>{c.descricao}</p>
         <p><span className="text-base font-bold mt-1">Regras: </span>{c.regras}</p>
         <div className="flex gap-2 mt-4">
+          <button 
+              onClick={() => handleSair(c.comunidadeId)}
+              disabled={leaving === c.comunidadeId} 
+              className="bg-red-400 px-4 py-2 rounded-lg hover:bg-red-500 disabled:opacity-50">
+              {leaving === c.comunidadeId ? 'A sair...' : 'Sair'}
+          </button>
           <button 
               onClick={() => onOpenComunidade(c.comunidadeId)}
               className="bg-slate-800 text-white px-4 py-2 rounded-lg hover:bg-slate-700">
