@@ -17,29 +17,35 @@ interface Props {
 //Componente que lista as comunidades
 export const ComunidadeList = ({ onOpenComunidade }: Props) => {
   const [comunidades, setComunidade] = useState<Comunidade[]>([]);
+  const [comunidadesUser, setComunidadesUser] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState<number | null>(null);
 
   const { userId } = useAuth();
 
-  const fetchComunidades = useCallback(() => {
+  const fetchComunidades = useCallback(async () => {
     setLoading(true);
 
     const token = localStorage.getItem("authToken");
 
-    axios.get('http://localhost:3000/comunidade/', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
-    .then(response => {
-      setComunidade(response.data);
+    try {
+      const [comunidades, comunidades_user] = await Promise.all([
+        axios.get('http://localhost:3000/comunidade/', {
+          headers: { Authorization: `Bearer ${token}` }
+        }),
+        axios.get(`http://localhost:3000/utilizador/${userId}/comunidade`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      ]);
+
+      setComunidade(comunidades.data);
+      setComunidadesUser(comunidades_user.data.map((c: Comunidade) => c.comunidadeId)); //vai buscar as comunidades
+   
+    } catch (error) {
+      console.error('Erro ao carregar comunidades:', error);
+    } finally {
       setLoading(false);
-    })
-    .catch(error => {
-      console.error('Erro ao carregar tópicos:', error);
-      setLoading(false);
-    });
+    }
   }, []);
 
   const handleJuntar = useCallback((comunidadeId: number) => {
@@ -58,6 +64,7 @@ export const ComunidadeList = ({ onOpenComunidade }: Props) => {
     .then(() => {
       alert('Entraste na comunidade!');
       setJoining(null);
+      fetchComunidades();
     })
     .catch(error => {
       console.error('Erro ao entrar na comunidade:', error);
@@ -82,7 +89,7 @@ export const ComunidadeList = ({ onOpenComunidade }: Props) => {
         <div className="flex gap-2 mt-4">
           <button 
               onClick={() => handleJuntar(c.comunidadeId)}
-              disabled={joining === c.comunidadeId} 
+              disabled={joining === c.comunidadeId || comunidadesUser.includes(c.comunidadeId)} 
               className="bg-yellow-400 px-4 py-2 rounded-lg hover:bg-yellow-500 disabled:opacity-50">
               {joining === c.comunidadeId ? 'A juntar...' : 'Juntar'}
           </button>

@@ -58,6 +58,7 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
     .then(() => {
       alert('Saiste da comunidade!');
       setLeaving(null);
+      fetchComunidades();
     })
     .catch(error => {
       console.error('Erro ao sair na comunidade:', error);
