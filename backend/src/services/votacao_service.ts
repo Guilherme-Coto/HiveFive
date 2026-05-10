@@ -121,3 +121,11 @@ export const votar = async (id: string, utilizador_id: number, voto: string) => 
     
     return updated;
 };
+
+//Serviço que retorna todas as votações em que um utilizador votou
+export const findVotacoesByUtilizador = async (utilizador_id: number) => {
+    const votacoes = await Votacao.find({
+        "metadata.votantes.utilizador_id": utilizador_id
+    }).sort({ timestamp: -1 }).lean();
+    return votacoes;
+};

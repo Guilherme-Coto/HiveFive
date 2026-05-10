@@ -5,6 +5,7 @@ import {userCreateSchema, userIdSchema, loginUserSchema } from '../schemas/utili
 import * as produto_service from '../services/produto_service.js';
 import * as notificacao_service from '../services/notificacao_service.js';
 import * as denuncia_service from '../services/denuncia_service.js';
+import * as votacao_service from '../services/votacao_service.js';
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { produtoFavoritoSchema } from '../schemas/produto_schema.js';
@@ -322,5 +323,31 @@ export const removerProdutoFavoritoController = async (req: Request, res: Respon
     } catch (error) {
         console.error("Erro ao remover favorito:", error);
         res.status(500).json({ error: "Erro ao remover favorito" });
+    }
+};
+
+// Função que retorna as votações em que um utilizador votou
+export const getVotacoesByUserController = async (req: Request, res: Response) => {
+    const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+    
+    const utilizador_id = result.data.id;
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    const requestedId = parseInt(utilizador_id as string);
+    if (req.user.id !== requestedId) {
+        return res.status(403).json({ error: "Acesso negado. Apenas pode ver as suas próprias votações." });
+    }
+
+    try {
+        const votacoes = await votacao_service.findVotacoesByUtilizador(utilizador_id);
+        res.json(votacoes);
+    } catch (error) {
+        console.error("Erro ao buscar votações do utilizador:", error);
+        res.status(500).json({ error: "Erro ao buscar votações" });
     }
 };

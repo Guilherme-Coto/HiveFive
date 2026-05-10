@@ -259,6 +259,24 @@ paths:
         400:
           description: ID inválido
 
+  /utilizador/{id}/votacoes:
+    get:
+      tags: [Utilizadores]
+      summary: Retorna as votações em que um utilizador votou
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Sucesso
+        '400':
+          description: ID inválido
+
   /utilizador/produtos/favoritos:
     post:
       tags: [Utilizadores]
@@ -342,7 +360,6 @@ paths:
           description: Acesso negado
         404:
           description: Produto não encontrado
-
 components:
   schemas:
     Cria_Utilizador:
