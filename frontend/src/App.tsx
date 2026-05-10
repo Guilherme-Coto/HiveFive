@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Login } from './components/Login';
-import { TopicoList } from './components/Topico'
+//import { TopicoList } from './components/Topico'
 import { AuthProvider } from './context/AuthContext';
 import { ComunidadeList } from './components/Comunidades/ComunidadeList';
 import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
@@ -11,7 +11,7 @@ import { ComunidadeUserList} from './components/Comunidades/ComunidadeUserList';
 import { motion } from "framer-motion";
 
 
-type View = 'home' | 'login' | 'topico' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user';
+type View = 'home' | 'login' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user';
 
 function App() {
   const [view, setView] = useState<View>('home');
@@ -61,7 +61,6 @@ function App() {
             </section>
           )}
 
-          {view == 'topico' && <section> <TopicoList/></section>}
           {view === 'comunidade_list' && (
             <section>
               <ComunidadeList onOpenComunidade={(id) => {
