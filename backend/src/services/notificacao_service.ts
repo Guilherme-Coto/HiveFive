@@ -1,4 +1,5 @@
 import { Notificacao } from '../../mongose/notificacao.js';
+import { getNextSequenceValue } from '../lib/counter.js';
 
 //Serviço que retorna todas as notificações na base de dados
 export const findAllNotificacoes = async () => {
@@ -6,9 +7,9 @@ export const findAllNotificacoes = async () => {
     return notificacoes;
 };
 
-//Serviço que retorna uma notificação pelo ID
-export const findNotificacaoById = async (id: string) => {
-    const notificacao = await Notificacao.findById(id).lean();
+//Serviço que retorna uma notificação pelo ID (agora número)
+export const findNotificacaoById = async (id: number) => {
+    const notificacao = await Notificacao.findOne({ id }).lean();
     return notificacao;
 };
 
@@ -36,9 +37,12 @@ export const findNotificacoesNaoLidasByUtilizador = async (utilizador_id: number
     return notificacoes;
 };
 
-//Serviço que cria uma notificação na base de dados e retorna-a
+//Serviço que cria uma notificação na base de dados e retorna-a (com ID auto-increment)
 export const createNotificacao = async (utilizador_id: number, tipo: string, titulo: string, mensagem: string, metadata?: any) => {
+    const novoId = await getNextSequenceValue('notificacao_id');
+    
     const notificacao = await Notificacao.create({
+        id: novoId,
         utilizador_id,
         metadata: {
             tipo,
@@ -52,15 +56,15 @@ export const createNotificacao = async (utilizador_id: number, tipo: string, tit
     return notificacao;
 };
 
-//Serviço que atualiza uma notificação
-export const updateNotificacao = async (id: string, updates: any) => {
-    const notificacao = await Notificacao.findByIdAndUpdate(id, updates, { new: true });
+//Serviço que atualiza uma notificação (agora por id numérico)
+export const updateNotificacao = async (id: number, updates: any) => {
+    const notificacao = await Notificacao.findOneAndUpdate({ id }, updates, { new: true });
     return notificacao;
 };
 
 //Serviço que elimina uma notificação na base de dados
-export const deleteNotificacao = async (id: string) => {
-    const notificacao = await Notificacao.findByIdAndDelete(id);
+export const deleteNotificacao = async (id: number) => {
+    const notificacao = await Notificacao.findOneAndDelete({ id });
     if (!notificacao) throw new Error("Notificação não encontrada");
     return notificacao;
 };

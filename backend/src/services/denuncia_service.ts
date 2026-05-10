@@ -1,4 +1,5 @@
 import { Denuncia } from '../../mongose/denuncia.js';
+import { getNextSequenceValue } from '../lib/counter.js';
 
 //Serviço que retorna todas as denúncias na base de dados
 export const findAllDenuncias = async () => {
@@ -6,9 +7,9 @@ export const findAllDenuncias = async () => {
     return denuncias;
 };
 
-//Serviço que retorna uma denúncia pelo ID
-export const findDenunciaById = async (id: string) => {
-    const denuncia = await Denuncia.findById(id).lean();
+//Serviço que retorna uma denúncia pelo ID (agora número)
+export const findDenunciaById = async (id: number) => {
+    const denuncia = await Denuncia.findOne({ id }).lean();
     return denuncia;
 };
 
@@ -39,13 +40,16 @@ export const hasDenunciado = async (denunciante_id: number, alvo_tipo: string, a
     return !!denuncia;
 };
 
-//Serviço que cria uma denúncia na base de dados e retorna-a
+//Serviço que cria uma denúncia na base de dados e retorna-a (com ID auto-increment)
 export const createDenuncia = async (denunciante_id: number, alvo_tipo: string, alvo_id: string, motivo: string) => {
     // Verificar se já denunciou
     const jaDenunciou = await hasDenunciado(denunciante_id, alvo_tipo, alvo_id);
     if (jaDenunciou) throw new Error("Já denunciou este conteúdo anteriormente");
     
+    const novoId = await getNextSequenceValue('denuncia_id');
+    
     const denuncia = await Denuncia.create({
+        id: novoId,
         denunciante_id,
         metadata: {
             alvo_tipo,
@@ -59,15 +63,15 @@ export const createDenuncia = async (denunciante_id: number, alvo_tipo: string, 
     return denuncia;
 };
 
-//Serviço que atualiza uma denúncia
-export const updateDenuncia = async (id: string, updates: any) => {
-    const denuncia = await Denuncia.findByIdAndUpdate(id, { $set: updates }, { new: true });
+//Serviço que atualiza uma denúncia (agora por id numérico)
+export const updateDenuncia = async (id: number, updates: any) => {
+    const denuncia = await Denuncia.findOneAndUpdate({ id }, { $set: updates }, { new: true });
     return denuncia;
 };
 
 //Serviço que elimina uma denúncia na base de dados
-export const deleteDenuncia = async (id: string) => {
-    const denuncia = await Denuncia.findByIdAndDelete(id);
+export const deleteDenuncia = async (id: number) => {
+    const denuncia = await Denuncia.findOneAndDelete({ id });
     if (!denuncia) throw new Error("Denúncia não encontrada");
     return denuncia;
 };

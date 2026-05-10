@@ -73,7 +73,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
           description: ID do produto no MongoDB
       responses:
         200:
@@ -97,7 +97,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
           description: ID do produto no MongoDB
       requestBody:
         required: true
@@ -157,7 +157,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
           description: ID do produto no MongoDB
       responses:
         204:

@@ -1,9 +1,11 @@
 import { type Request, type Response } from 'express';
 import * as votacao_service from '../services/votacao_service.js';
 import * as membro_service from '../services/membro_service.js';
-import { votacaoCreateSchema, votarSchema, votacaoID } from '../schemas/votacao_schema.js';
+import { votacaoCreateSchema, votarSchema, votacaoIdSchema } from '../schemas/votacao_schema.js';
 
+// ============================================================
 // FUNÇÕES GERAIS
+// ============================================================
 
 // GET /votacao?tipo=comunidade&estado=ativa
 export const getAllVotacoesController = async (req: Request, res: Response) => {
@@ -20,14 +22,14 @@ export const getAllVotacoesController = async (req: Request, res: Response) => {
     res.json(votacoes);
 };
 
-// GET /votacao/:id
+// GET /votacao/:id (agora número)
 export const getVotacaoByIdController = async (req: Request, res: Response) => {
-    const result = votacaoID.safeParse(req.params);
+    const result = votacaoIdSchema.safeParse(req.params);
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
     
-    const id = result.data.id;
+    const id = parseInt(result.data.id);
     const votacao = await votacao_service.findVotacaoById(id);
     if (!votacao) return res.status(404).json({ error: "Votação não encontrada" });
     res.json(votacao);
@@ -35,13 +37,13 @@ export const getVotacaoByIdController = async (req: Request, res: Response) => {
 
 // PUT /votacao/:id (atualizar - inclui fechar)
 export const updateVotacaoController = async (req: Request, res: Response) => {
-    const resultID = votacaoID.safeParse(req.params);
-    if (!resultID.success) {
-        return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+    const result = votacaoIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
     
     try {
-        const id = resultID.data.id;
+        const id = parseInt(result.data.id);
         const updates = req.body;
         
         const updated = await votacao_service.updateVotacao(id, updates);
@@ -54,13 +56,14 @@ export const updateVotacaoController = async (req: Request, res: Response) => {
 
 // DELETE /votacao/:id
 export const deleteVotacaoController = async (req: Request, res: Response) => {
-    const result = votacaoID.safeParse(req.params);
+    const result = votacaoIdSchema.safeParse(req.params);
     if (!result.success) {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
     
     try {
-        await votacao_service.deleteVotacao(result.data.id);
+        const id = parseInt(result.data.id);
+        await votacao_service.deleteVotacao(id);
         res.status(204).send();
     } catch (error) {
         res.status(404).json({ error: "Votação não encontrada" });
@@ -69,7 +72,7 @@ export const deleteVotacaoController = async (req: Request, res: Response) => {
 
 // POST /votacao/:id (votar)
 export const votarController = async (req: Request, res: Response) => {
-    const resultID = votacaoID.safeParse(req.params);    
+    const resultID = votacaoIdSchema.safeParse(req.params);
     if (!resultID.success) {
         return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
@@ -80,7 +83,8 @@ export const votarController = async (req: Request, res: Response) => {
     }
     
     try {
-        const votacao = await votacao_service.votar(resultID.data.id, resultBody.data.utilizador_id, resultBody.data.voto);
+        const id = parseInt(resultID.data.id);
+        const votacao = await votacao_service.votar(id, resultBody.data.utilizador_id, resultBody.data.voto);
         res.status(200).json(votacao);
     } catch (error) {
         const err = error as Error;
@@ -88,11 +92,12 @@ export const votarController = async (req: Request, res: Response) => {
     }
 };
 
+// ============================================================
 // CRIAR VOTAÇÃO
+// ============================================================
 
 // POST /votacao (cria qualquer tipo de votação)
 export const createVotacaoController = async (req: Request, res: Response) => {
-
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
@@ -150,6 +155,9 @@ export const createVotacaoController = async (req: Request, res: Response) => {
                     error: "Acesso negado. Não pertence à subcomunidade onde deseja criar o evento."
                 });
             }
+        } else if (tipo === 'subcomunidade') {
+            extras.subcomunidade_id = result.data.subcomunidade_id;
+            extras.subcomunidade_proposta = result.data.subcomunidade_proposta;
         } else {
             return res.status(400).json({ error: "Tipo inválido" });
         }

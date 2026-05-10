@@ -11,7 +11,7 @@ export const notificacaoCreateSchema = z.object({
     }).optional()
 });
 
-//Verifica se o id da notificação é válido
-export const notificacaoID = z.object({
-    id: z.string().min(1, "O ID não pode estar vazio")
+//Verifica se o id da notificação é válido (agora para número)
+export const notificacaoIdSchema = z.object({
+    id: z.string().regex(/^\d+$/, "ID deve ser um número inteiro positivo")
 });

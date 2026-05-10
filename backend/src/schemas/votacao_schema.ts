@@ -59,9 +59,9 @@ export const votarSchema = z.object({
     })
 });
 
-// Verifica se o id da votação é válido
-export const votacaoID = z.object({
-    id: z.string().min(1, "O ID não pode estar vazio")
+// Verifica se o id da votação é válido (agora para número)
+export const votacaoIdSchema = z.object({
+    id: z.string().regex(/^\d+$/, "ID deve ser um número inteiro positivo")
 });
 
 // Verifica se os query params são válidos

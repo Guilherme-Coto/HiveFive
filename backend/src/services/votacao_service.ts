@@ -1,4 +1,5 @@
 import { Votacao } from '../../mongose/votacao.js';
+import { getNextSequenceValue } from '../lib/counter.js';
 
 //Serviço que retorna todas as votações na base de dados
 export const findAllVotacoes = async () => {
@@ -6,9 +7,9 @@ export const findAllVotacoes = async () => {
     return votacoes;
 };
 
-//Serviço que retorna uma votação pelo ID
-export const findVotacaoById = async (id: string) => {
-    const votacao = await Votacao.findById(id).lean();
+//Serviço que retorna uma votação pelo ID numérico
+export const findVotacaoById = async (id: number) => {
+    const votacao = await Votacao.findOne({ id }).lean();
     return votacao;
 };
 
@@ -17,20 +18,20 @@ export const findVotacoesComFiltro = async (filtro: any) => {
     return await Votacao.find(filtro).sort({ timestamp: -1 }).lean();
 };
 
-//Serviço que atualiza uma votação
-export const updateVotacao = async (id: string, updates: any) => {
-    const votacao = await Votacao.findByIdAndUpdate(id, updates, { new: true });
+//Serviço que atualiza uma votação (agora por id numérico)
+export const updateVotacao = async (id: number, updates: any) => {
+    const votacao = await Votacao.findOneAndUpdate({ id }, updates, { new: true });
     return votacao;
 };
 
 //Serviço que elimina uma votação na base de dados
-export const deleteVotacao = async (id: string) => {
-    const votacao = await Votacao.findByIdAndDelete(id);
+export const deleteVotacao = async (id: number) => {
+    const votacao = await Votacao.findOneAndDelete({ id });
     if (!votacao) throw new Error("Votação não encontrada");
     return votacao;
 };
 
-//Serviço que cria uma votação
+//Serviço que cria uma votação (com ID auto-increment)
 export const createVotacao = async (
     criador_id: number,
     nome: string,
@@ -64,9 +65,15 @@ export const createVotacao = async (
     } else if (tipo === 'evento') {
         metadata.subcomunidade_id = extras.subcomunidade_id;
         metadata.evento_proposto = extras.evento_proposto;
+    } else if (tipo === 'subcomunidade') {
+        metadata.subcomunidade_id = extras.subcomunidade_id;
+        metadata.subcomunidade_proposta = extras.subcomunidade_proposta;
     }
     
+    const novoId = await getNextSequenceValue('votacao_id');
+    
     const votacao = await Votacao.create({
+        id: novoId,
         criador_id,
         metadata,
         timestamp: new Date()
@@ -76,8 +83,8 @@ export const createVotacao = async (
 };
 
 //Serviço que regista um voto
-export const votar = async (id: string, utilizador_id: number, voto: string) => {
-    const votacao = await Votacao.findById(id);
+export const votar = async (id: number, utilizador_id: number, voto: string) => {
+    const votacao = await Votacao.findOne({ id });
     if (!votacao) throw new Error("Votação não encontrada");
     
     const meta = votacao.metadata;
@@ -101,8 +108,8 @@ export const votar = async (id: string, utilizador_id: number, voto: string) => 
         resultado = "aprovada";
     }
     
-    const updated = await Votacao.findByIdAndUpdate(
-        id,
+    const updated = await Votacao.findOneAndUpdate(
+        { id },
         {
             $push: { "metadata.votantes": { utilizador_id, voto } },
             $inc: {
@@ -120,4 +127,12 @@ export const votar = async (id: string, utilizador_id: number, voto: string) => 
     );
     
     return updated;
+};
+
+//Serviço que retorna todas as votações em que um utilizador votou
+export const findVotacoesByUtilizador = async (utilizador_id: number) => {
+    const votacoes = await Votacao.find({
+        "metadata.votantes.utilizador_id": utilizador_id
+    }).sort({ timestamp: -1 }).lean();
+    return votacoes;
 };

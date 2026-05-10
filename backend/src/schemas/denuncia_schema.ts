@@ -18,7 +18,7 @@ export const denunciaUpdateSchema = z.object({
     observacoes: z.string().max(500, "Máximo 500 caracteres").optional()
 });
 
-//Verifica se o id da denúncia é válido
-export const denunciaID = z.object({
-    id: z.string().min(1, "O ID não pode estar vazio")
+//Verifica se o id da denúncia é válido (agora para número)
+export const denunciaIdSchema = z.object({
+    id: z.string().regex(/^\d+$/, "ID deve ser um número inteiro positivo")
 });

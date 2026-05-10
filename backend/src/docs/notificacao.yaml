@@ -66,7 +66,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       security:
         - bearerAuth: [ ]
       responses:
@@ -82,7 +82,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       requestBody:
         required: true
         content:
@@ -125,7 +125,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       security:
         - bearerAuth: [ ]
       responses:
