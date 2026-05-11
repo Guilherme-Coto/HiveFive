@@ -17,7 +17,7 @@ export const findComunidadesById = async (id: number) => {
 
 //Serviço que retorna todas as comunidades que um dado utilizador pertence
 export const findComunidadesByUtilizador = async (id: number) => {
-    const comunidades = await Comunidade.find({"metadata.membros.id": id}).sort({  timestamp: -1 }).lean();
+    const comunidades = await Comunidade.find({"metadata.membros.id": id, "metadata.topico": { $exists: true}}).sort({  timestamp: -1 }).lean();
     return comunidades.map(c => c.metadata)
 }
 
@@ -91,7 +91,7 @@ export const deleteComunidade = async (id: number) => {
     })
 
     await Comunidade.deleteOne({
-        "metadata.comunidadeId": id
+        "metadata.comunidadeId": id,  "metadata.topico": { $exists: true}
     });
 
     return comunidade
@@ -102,7 +102,7 @@ export const deleteComunidade = async (id: number) => {
 //Serviço que encontra lista de comunidades com dado nome
 export const getComunidadeByNome = async (nome: string) => {
     const comunidades = await Comunidade.find({
-        "metadata.nome": { $regex: nome, $options: "i" }
+        "metadata.nome": { $regex: nome, $options: "i" }, "metadata.topico": { $exists: true}
     }).lean();
 
     return comunidades.map(c => c.metadata);
@@ -111,7 +111,7 @@ export const getComunidadeByNome = async (nome: string) => {
 //Serviço que retorna todos as publicações de uma determinada comunidade na base de dados (Mongo)
 export const findAllPublicacoesComunidadeId = async (comunidadeId: number) => {
     const publicacoes = await PublicacaoMongo.find({
-        "metadata.comunidade.id": comunidadeId
+        "metadata.comunidade.id": comunidadeId,  "metadata.topico": { $exists: true}
     })
         .sort({ timestamp: -1 })
         .lean();

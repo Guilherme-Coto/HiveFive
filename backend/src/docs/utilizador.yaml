@@ -221,6 +221,23 @@ paths:
           description: Sucesso
         '400':
           description: ID inválido
+  /utilizador/{id}/subcomunidade:
+    get:
+      tags: [Utilizadores]
+      summary: Retorna a lista de subcomunidades que um utilizador pertence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Sucesso
+        '400':
+          description: ID inválido
 
   /utilizador/{id}/notificacao:
     get:

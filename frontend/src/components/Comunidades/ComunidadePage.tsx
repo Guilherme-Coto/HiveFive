@@ -22,9 +22,10 @@ interface SubComunidade {
 interface Props {
   comunidadeId: number;
   onVoltar: () => void;
+  onOpenSubComunidade: () => {}
 }
 
-export const ComunidadePage = ({ comunidadeId, onVoltar }: Props) => {
+export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: Props) => {
   const [comunidade, setComunidade] = useState<Comunidade | null>(null); 
   const [loading, setLoading] = useState(true);
   const [subcomunidade, setSubComunidade] = useState<SubComunidade[]>([])
@@ -106,13 +107,13 @@ export const ComunidadePage = ({ comunidadeId, onVoltar }: Props) => {
           <p><span className="text-base font-bold mt-1">Regras: </span>{s.regras}</p>
           <div className="flex gap-2 mt-4">
             <button 
-                onClick={() => handleSair(s.comunidadeId)}
-                disabled={leaving === s.comunidadeId} 
-                className="bg-red-400 px-4 py-2 rounded-lg hover:bg-red-500 disabled:opacity-50">
-                {leaving === s.comunidadeId ? 'A sair...' : 'Sair'}
+                onClick={() => handleJuntar(s.comunidadeId)}
+                disabled={joining === s.comunidadeId || comunidadesUser.includes(s.comunidadeId)} 
+                className="bg-yellow-400 px-4 py-2 rounded-lg hover:bg-yellow-500 disabled:opacity-50">
+                {joining === s.comunidadeId ? 'A juntar...' : 'Juntar'}
             </button>
             <button 
-                onClick={() => onOpenComunidade(s.comunidadeId)}
+                onClick={() => onOpenSubComunidade(s.comunidadeId)}
                 className="bg-slate-800 text-white px-4 py-2 rounded-lg hover:bg-slate-700">
                 Ver
             </button>

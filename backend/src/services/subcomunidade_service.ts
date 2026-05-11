@@ -4,7 +4,7 @@ import { Comunidade } from '../../mongose/comunidade.js';
 //Serviço que retorna todas as sub comunidades na base de dados
 export const findAllSubComunidades = async () => {
     //vai buscar apenas as subcomunidades
-    const comunidades = await Comunidade.find({"tipo":"subcomunidade"}).sort({ timestamp: -1 }).lean();
+    const comunidades = await Comunidade.find({"metadata.comunidadePai": { $exists: true }}).sort({ timestamp: -1 }).lean();
     return comunidades.map(c => c.metadata); //retorna apenas os metadados
 };
 
@@ -14,6 +14,14 @@ export const findAllSubComunidadesByComunidade = async (id: number) => {
     const comunidades = await Comunidade.find({"metadata.comunidadePai": id}).sort({ timestamp: -1 }).lean();
     return comunidades.map(c => c.metadata); //retorna apenas os metadados
 }
+
+
+//Serviço que retorna todas as comunidades que um dado utilizador pertence
+export const findSubComunidadesByUtilizador = async (id: number) => {
+    const comunidades = await Comunidade.find({"metadata.membros.id": id,"metadata.comunidadePai": { $exists: true }}).sort({  timestamp: -1 }).lean();
+    return comunidades.map(c => c.metadata)
+}
+
 
 //Serviço que cria uma sub-comunidade na base de dados e retorna-a
 export const createSubComunidade = async (nome: string, descricao: string, regras: string, comunidadePaiId: number) => {
@@ -37,7 +45,6 @@ export const createSubComunidade = async (nome: string, descricao: string, regra
             },
             comunidadePai: comunidadePaiId,
         },
-        tipo: "subcomunidade",
     });
 
     return sub_comunidade;
@@ -52,7 +59,7 @@ export const updateSubComunidade = async (id : number, nome: string, descricao: 
 
     //atualiza os dados na base de dados Mongo
     await Comunidade.findOneAndUpdate(
-        { "metadata.comunidadeId": id }, //encontra pelo id
+        { "metadata.comunidadeId": id , "metadata.comunidadePai": { $exists: true } }, //encontra pelo id
         { 
             $set: {  //alterações
                 "metadata.nome": nome,
@@ -73,7 +80,7 @@ export const deleteSubComunidade = async (id: number) => {
     })
 
     await Comunidade.deleteOne({
-        "metadata.comunidadeId": id
+        "metadata.comunidadeId": id,"metadata.comunidadePai": { $exists: true }
     });
 
     return comunidade
