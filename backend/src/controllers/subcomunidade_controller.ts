@@ -3,6 +3,7 @@ import * as subcomunidade_service from '../services/subcomunidade_service.js';
 import * as membro_service from '../services/membro_service.js';
 import * as moderador_service from '../services/moderador_service.js';
 import * as criador_service from '../services/criador_service.js';
+import { subComunidadeCreateSchema, subComunidadeIdParamSchema, comunidadePaiIdParamSchema } from "../schemas/subcomunidade_schema.js";
 
 // GET todas as subcomunidades
 export const getSubComunidadesController = async (req: Request, res: Response) => {
@@ -21,11 +22,16 @@ export const createSubComunidadeController = async (req: Request, res: Response)
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const comunidadePaiId = Number(req.body.comunidadePaiId);
+    const parsed = subComunidadeCreateSchema.safeParse(req.body);
 
-    if (isNaN(comunidadePaiId)) {
-        return res.status(400).json({ error: "ID inválido" });
+    if (!parsed.success) {
+    return res.status(400).json({
+        error: "Dados inválidos",
+        details: parsed.error.issues
+    });
     }
+
+    const { nome, descricao, regras, comunidadePaiId } = parsed.data;
 
     const eMembro = await membro_service.findMembroCom(req.user.id, comunidadePaiId);
 
@@ -69,11 +75,16 @@ export const atualizarSubComunidadeController = async (req: Request, res: Respon
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const id = Number(req.params.id);
+    const parsed = subComunidadeIdParamSchema.safeParse(req.params);
 
-    if (isNaN(id)) {
-        return res.status(400).json({ error: "ID inválido" });
+    if (!parsed.success) {
+    return res.status(400).json({
+        error: "ID inválido",
+        details: parsed.error.issues
+    });
     }
+
+    const id = parsed.data.id;
 
     const moderadores = await moderador_service.listarModeradoresDaSubComunidade(id);
 
@@ -109,11 +120,16 @@ export const eliminarSubComunidadeController = async (req: Request, res: Respons
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const id = Number(req.params.id);
+    const parsed = subComunidadeIdParamSchema.safeParse(req.params);
 
-    if (isNaN(id)) {
-        return res.status(400).json({ error: "ID inválido" });
+    if (!parsed.success) {
+    return res.status(400).json({
+        error: "ID inválido",
+        details: parsed.error.issues
+    });
     }
+
+    const id = parsed.data.id;
 
     const moderadores = await moderador_service.listarModeradoresDaSubComunidade(id);
 
@@ -139,11 +155,16 @@ export const eliminarSubComunidadeController = async (req: Request, res: Respons
 // GET subcomunidades por comunidade
 export const getSubComunidadesByComunidadesController = async (req: Request, res: Response) => {
     try {
-        const id = Number(req.params.id);
+        const parsed = comunidadePaiIdParamSchema.safeParse(req.params);
 
-        if (isNaN(id)) {
-            return res.status(400).json({ error: "ID inválido" });
+        if (!parsed.success) {
+        return res.status(400).json({
+            error: "ID inválido",
+            details: parsed.error.issues
+        });
         }
+
+        const id = parsed.data.id;
 
         const subcomunidades =
             await subcomunidade_service.findAllSubComunidadesByComunidade(id);
@@ -162,11 +183,16 @@ export const getModeradoresSubController = async (req: Request, res: Response) =
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const id = Number(req.params.id);
+    const parsed = subComunidadeIdParamSchema.safeParse(req.params);
 
-    if (isNaN(id)) {
-        return res.status(400).json({ error: "ID inválido" });
+    if (!parsed.success) {
+    return res.status(400).json({
+        error: "ID inválido",
+        details: parsed.error.issues
+    });
     }
+
+    const id = parsed.data.id;
 
     const eMembro = await membro_service.findMembroSub(req.user.id, id);
 
@@ -193,11 +219,16 @@ export const getMembrosFromSubComunidadeController = async (req: Request, res: R
     }
 
     try {
-        const id = Number(req.params.id);
+        const parsed = subComunidadeIdParamSchema.safeParse(req.params);
 
-        if (isNaN(id)) {
-            return res.status(400).json({ error: "ID inválido" });
+        if (!parsed.success) {
+        return res.status(400).json({
+            error: "ID inválido",
+            details: parsed.error.issues
+        });
         }
+
+        const id = parsed.data.id;
 
         const membros =
             await membro_service.listAllComunitidadesMembros(id, "subcomunidade");

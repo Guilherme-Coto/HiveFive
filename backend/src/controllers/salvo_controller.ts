@@ -2,18 +2,22 @@ import { type Request, type Response } from 'express';
 import * as salvo_service from "../services/salvo_service.js";
 import * as membro_service from '../services/membro_service.js';
 import * as publicacao_service from '../services/publicacao_service.js';
+import { salvoParamSchema,salvoUtilizadorSchema } from '../schemas/salvo_schema.js';
 
 export const createSalvoController = async (req: Request, res: Response) => {
   if (!req.user) {
     return res.status(401).json({ error: "Utilizador não autenticado." });
   }
 
-  const publicacaoId = Number(req.params.publicacaoId);
+  const paramsResult = salvoParamSchema.safeParse(req.params);
 
-  if (isNaN(publicacaoId)) {
-    return res.status(400).json({ error: "ID inválido" });
+  if (!paramsResult.success) {
+    return res.status(400).json({
+      error: "ID inválido.",
+      details: paramsResult.error.issues
+    });
   }
-
+  const publicacaoId = paramsResult.data.publicacaoId;
   const publicacao = await publicacao_service.findPublicacaoById(publicacaoId);
 
   if (!publicacao) {
@@ -61,8 +65,18 @@ export const getSalvoController = async (req: Request, res: Response) => {
   }
 
   try {
-    const utilizadorId = req.user.id;
+    const utilizadorResult = salvoUtilizadorSchema.safeParse({
+      utilizadorId: req.user.id
+    });
 
+    if (!utilizadorResult.success) {
+      return res.status(400).json({
+        error: "Utilizador inválido.",
+        details: utilizadorResult.error.issues
+      });
+    }
+
+    const utilizadorId = utilizadorResult.data.utilizadorId;
     const salvos = await salvo_service.findSalvoById(utilizadorId);
 
     return res.json(salvos);

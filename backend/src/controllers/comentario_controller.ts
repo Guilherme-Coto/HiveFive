@@ -5,7 +5,8 @@ import * as membro_service from '../services/membro_service.js';
 import {
     utilizadorId,
     comentarioId,
-    comentarioCreateSchema
+    comentarioCreateSchema,
+    comentarioUpdateSchema
 } from '../schemas/comentario_schema.js';
 
 
@@ -127,15 +128,18 @@ export const atualizarComentarioController = async (req: Request, res: Response)
             });
         }
 
-        const comentarioId = Number(req.params.id);
+        const parsedId = comentarioId.safeParse(req.params);
 
-        if (isNaN(comentarioId)) {
+        if (!parsedId.success) {
             return res.status(400).json({
-                error: "ID inválido."
+                error: "ID inválido.",
+                details: parsedId.error.issues
             });
         }
 
-        const comentarioBD = await comentario_service.findComentarioById(comentarioId);
+        const comentarioID = parsedId.data.id;
+
+        const comentarioBD = await comentario_service.findComentarioById(comentarioID);
 
         if (!comentarioBD) {
             return res.status(404).json({
@@ -179,10 +183,19 @@ export const atualizarComentarioController = async (req: Request, res: Response)
             });
         }
 
-        const { comentario } = req.body;
+        const parsedBody = comentarioUpdateSchema.safeParse(req.body);
+
+        if (!parsedBody.success) {
+            return res.status(422).json({
+                error: "Dados inválidos.",
+                details: parsedBody.error.issues
+            });
+        }
+
+        const { comentario } = parsedBody.data;
 
         const updated = await comentario_service.updateComentario(
-            comentarioId,
+            comentarioID,
             comentario
         );
 
@@ -208,15 +221,18 @@ export const eliminarComentarioController = async (req: Request, res: Response) 
             });
         }
 
-        const comentarioId = Number(req.params.id);
+        const parsedId = comentarioId.safeParse(req.params);
 
-        if (isNaN(comentarioId)) {
+        if (!parsedId.success) {
             return res.status(400).json({
-                error: "ID inválido."
+                error: "ID inválido.",
+                details: parsedId.error.issues
             });
         }
 
-        const comentarioBD = await comentario_service.findComentarioById(comentarioId);
+        const comentarioID = parsedId.data.id;
+
+        const comentarioBD = await comentario_service.findComentarioById(comentarioID);
 
         if (!comentarioBD) {
             return res.status(404).json({
@@ -260,7 +276,7 @@ export const eliminarComentarioController = async (req: Request, res: Response) 
             });
         }
 
-        const deleted = await comentario_service.deleteComentario(comentarioId);
+        const deleted = await comentario_service.deleteComentario(comentarioID);
 
         return res.status(200).json({
             message: "Comentário eliminado com sucesso.",

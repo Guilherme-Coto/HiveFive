@@ -3,7 +3,7 @@ import * as comunidade_service from '../services/comunidade_service.js';
 import * as membro_service from '../services/membro_service.js';
 import * as moderador_service from '../services/moderador_service.js';
 import * as criador_service from '../services/criador_service.js';
-import { comunidadeCreateSchema, comunidadeID, utilizadorID, idParamSchema } from '../schemas/comunidade_schema.js';
+import { comunidadeCreateSchema, comunidadeID, utilizadorID, idParamSchema, comunidadeUpdateSchema } from '../schemas/comunidade_schema.js';
 
 import * as gemini_service from '../services/llm/gemini_service.js';
 
@@ -106,7 +106,17 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
     }
 
     try {
-        const { nome, descricao, regras } = req.body;
+        const parsedBody = comunidadeUpdateSchema.safeParse(req.body);
+
+        if (!parsedBody.success) {
+            return res.status(422).json({
+                errors: parsedBody.error.issues.map(
+                    (issue) => `${issue.path}: ${issue.message}`
+                ),
+            });
+        }
+
+        const { nome, descricao, regras } = parsedBody.data;
 
         const comunidade_atualizada =
             await comunidade_service.updateComunidade(
@@ -126,17 +136,23 @@ export const atualizarComunidadeController = async (req: Request, res: Response)
 //Função que chama o serviço para atualizar criador da comunidade
 export const atualizarCriadorComunidadeController = async (req: Request, res: Response) => {
 
-    const result = Number(req.body.id_utilizador);
+    const parsedUser = utilizadorID.safeParse({
+        id_utilizador: req.body.id_utilizador
+    });
 
-    if (isNaN(result)) {
-        return res.status(400).json({ error: "ID inválido" });
+    if (!parsedUser.success) {
+        return res.status(400).json({
+            errors: parsedUser.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`
+            ),
+        });
     }
 
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const requestedId = parseInt(result as any);
+    const requestedId = parsedUser.data.id_utilizador;
 
     if (req.user.id !== requestedId) {
         return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar o seu próprio perfil." });
@@ -152,7 +168,7 @@ export const atualizarCriadorComunidadeController = async (req: Request, res: Re
 
     try {
         const id = Number(req.params.id);
-        const id_utilizador = Number(req.body.id_utilizador);
+        const id_utilizador = parsedUser.data.id_utilizador;
 
         const criador_comunidade_atualizada =
             await comunidade_service.updateCriadorComunidade(id, id_utilizador);
@@ -249,7 +265,20 @@ export const getModeradoresComController = async (req: Request, res: Response) =
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const eMembro = await membro_service.findMembroCom(req.user.id, Number(req.params.id));
+    const parsedId = comunidadeID.safeParse(req.params);
+
+    if (!parsedId.success) {
+        return res.status(400).json({
+            errors: parsedId.error.issues.map(
+                (issue) => `${issue.path}: ${issue.message}`
+            ),
+        });
+    }
+
+    const eMembro = await membro_service.findMembroCom(
+        req.user.id,
+        parsedId.data.id
+    );
 
     if (!eMembro) {
         return res.status(403).json({
@@ -258,7 +287,7 @@ export const getModeradoresComController = async (req: Request, res: Response) =
     }
 
     try {
-        const parametros = Number(req.params.id);
+        const parametros = parsedId.data.id;
         const mods = await moderador_service.listarModeradoresDaComunidade(parametros);
         res.json(mods);
     } catch (error) {
@@ -273,7 +302,17 @@ export const getMembrosFromComunidadeController = async(req: Request, res: Respo
     }
 
     try {
-        const id = Number(req.params.id);
+        const parsedId = comunidadeID.safeParse(req.params);
+
+        if (!parsedId.success) {
+            return res.status(400).json({
+                errors: parsedId.error.issues.map(
+                    (issue) => `${issue.path}: ${issue.message}`
+                ),
+            });
+        }
+
+        const id = parsedId.data.id;
         const membros = await membro_service.listAllComunitidadesMembros(id, "comunidade");
         res.status(200).json(membros);
     } catch (error) {
