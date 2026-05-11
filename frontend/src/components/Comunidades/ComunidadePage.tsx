@@ -64,9 +64,8 @@ export const ComunidadePage = ({ comunidadeId, onVoltar }: Props) => {
     setJoining(comunidadeId); 
     const token = localStorage.getItem("authToken");
 
-    axios.post(`http://localhost:3000/membro/comunidade/`, 
+    axios.post(`http://localhost:3000/comunidade/${comunidadeId}/membro`, 
       { id_utilizador: userId, 
-        id_comunidade: comunidadeId,
       },
 
       { headers: { Authorization: `Bearer ${token}` } }
