@@ -151,32 +151,6 @@ export const eliminarSubComunidadeController = async (req: Request, res: Respons
     }
 };
 
-
-// GET subcomunidades por comunidade
-export const getSubComunidadesByComunidadesController = async (req: Request, res: Response) => {
-    try {
-        const parsed = comunidadePaiIdParamSchema.safeParse(req.params);
-
-        if (!parsed.success) {
-        return res.status(400).json({
-            error: "ID inválido",
-            details: parsed.error.issues
-        });
-        }
-
-        const id = parsed.data.id;
-
-        const subcomunidades =
-            await subcomunidade_service.findAllSubComunidadesByComunidade(id);
-
-        return res.status(200).json(subcomunidades);
-
-    } catch {
-        return res.status(404).json({ error: "Comunidade pai não encontrada" });
-    }
-};
-
-
 // GET moderadores subcomunidade
 export const getModeradoresSubController = async (req: Request, res: Response) => {
     if (!req.user) {

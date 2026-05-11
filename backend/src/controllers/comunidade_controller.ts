@@ -1,5 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as comunidade_service from '../services/comunidade_service.js';
+import * as subcomunidade_service from '../services/subcomunidade_service.js';
 import * as membro_service from '../services/membro_service.js';
 import * as moderador_service from '../services/moderador_service.js';
 import * as criador_service from '../services/criador_service.js';
@@ -228,6 +229,31 @@ export const getComunidadesByUtilizadorController = async(req: Request, res: Res
         res.status(404).json({ error: "Utilizador não encontrado" });
     }
 }
+
+// GET subcomunidades por comunidade
+export const getSubComunidadesByComunidadesController = async (req: Request, res: Response) => {
+    try {
+        const parsed = comunidadeID.safeParse(req.params);
+
+        if (!parsed.success) {
+        return res.status(400).json({
+            error: "ID inválido",
+            details: parsed.error.issues
+        });
+        }
+
+        const id = parsed.data.id;
+
+        const subcomunidades =
+            await subcomunidade_service.findAllSubComunidadesByComunidade(id);
+
+        return res.status(200).json(subcomunidades);
+
+    } catch {
+        return res.status(404).json({ error: "Comunidade pai não encontrada" });
+    }
+};
+
 
 
 //Função que gera uma descrição gerada por LLM sobre a comunidade

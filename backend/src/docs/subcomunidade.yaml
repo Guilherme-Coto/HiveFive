@@ -97,21 +97,6 @@ paths:
           description: Sub-Comunidade removido com sucesso
         '404':
           description: Sub-Comunidade não encontrado
-  /subcomunidade/{id}/comunidade:
-    get:
-      tags: [Sub-Comunidades]
-      summary: Retorna todas as sub-comunidades de uma comunidade
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      security:
-        - bearerAuth: [ ]
-      responses:
-        200:
-          description: Sucesso
   /subcomunidade/{id}/membro:
     get:
       tags: [Sub-Comunidades]

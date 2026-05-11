@@ -84,6 +84,21 @@ paths:
           description: Comunidade removido com sucesso
         '404':
           description: Comunidade não encontrado       
+  /comunidade/{id}/subcomunidade:
+    get:
+      tags: [Comunidades]
+      summary: Retorna todas as sub-comunidades de uma comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        200:
+          description: Sucesso
   /comunidade/{id}/criador/:
     put:
       summary: Atualiza o criador de uma comunidade específica
