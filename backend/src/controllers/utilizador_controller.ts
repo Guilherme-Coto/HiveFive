@@ -79,20 +79,31 @@ export const atualizarUserController = async (req: Request, res: Response) => {
     }
 }
 
+
 //Função que chama o serviço para eliminar uma comunidade
 export const eliminarUserController = async (req: Request, res: Response) => {
-    try{
-        const parametros = userIdSchema.safeParse(req.params);
-        if (!parametros.success) {
-            return res.status(400).json({ errors: parametros.error.issues.map(i => i.message) });
-        }
-        const user_eliminado = await userService.deleteUser(parametros.data.id)
-
-        res.status(200).json(user_eliminado)
-    } catch(error){
-        res.status(404).json({ error: "Utilizador não encontrado" });
+    const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
     }
-}
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
+    const id = Number(result.data.id);
+
+    if (req.user.id !== id) {
+        return res.status(403).json({ error: "Acesso negado." });
+    }
+
+    try {
+        const user_eliminado = await userService.deleteUser(id);
+        return res.status(200).json(user_eliminado);
+    } catch {
+        return res.status(404).json({ error: "Utilizador não encontrado" });
+    }
+};
 
 
 
@@ -152,22 +163,23 @@ export const getComentariosByUserController = async (req: Request, res: Response
 };
 
 export const getSalvosByUserController = async (req: Request, res: Response) => {
-  const utilizadorId = Number(req.params.id);
+    const result = userIdSchema.safeParse(req.params);
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
 
-  if (isNaN(utilizadorId)) {
-    return res.status(400).json({ error: "ID inválido" });
-  }
-  if (!req.user) {
+    if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-  const requestedId = parseInt(utilizadorId as string);
-  if (req.user.id !== requestedId) {
-        return res.status(403).json({ error: "Acesso negado. Apenas pode ver os seus próprios salvos." });
+
+    const id = Number(result.data.id);
+
+    if (req.user.id !== id) {
+        return res.status(403).json({ error: "Acesso negado." });
     }
 
-  const salvos = await userService.findSalvosByUser(utilizadorId);
-
-  res.json(salvos);
+    const salvos = await userService.findSalvosByUser(id);
+    return res.json(salvos);
 };
 
 // Função que retorna os produtos que um utilizador segue

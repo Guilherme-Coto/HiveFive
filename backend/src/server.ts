@@ -33,6 +33,7 @@ const app = express();
 connectMongo(); //conecta à mongodb
 
 //await initCounters(); 
+initCounters().catch(console.error);
 app.use(express.json());
 
 // 1. Ocultar metadados do servidor e mitigar XSS

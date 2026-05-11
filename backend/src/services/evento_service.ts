@@ -20,7 +20,7 @@ export const createEvento = async (nome: string, duracao: number, comunidadeId: 
 };
 
 //Serviço que atualiza um evento na base de dados e retorna-o
-export const updateEvento = async (id : number, nome: string, duracao: number, comunidadeId: number, data_inicio: Date) => {
+export const updateEvento = async (id : number, nome: string, duracao: number, data_inicio: Date) => {
     return await prisma.evento.update({
         where: { id },
         data: { nome, duracao, data_inicio}

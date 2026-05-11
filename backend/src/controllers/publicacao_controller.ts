@@ -1,200 +1,352 @@
 import { type Request, type Response } from 'express';
 import * as publicacao_service from '../services/publicacao_service.js';
 import * as membro_service from '../services/membro_service.js';
-import { publicacaoCreateSchema } from '../schemas/publicacao_schema.js';
+import { publicacaoCreateSchema, publicacaoUpdateSchema, idParamSchema } from '../schemas/publicacao_schema.js';
 
-//Função que chama o serviço de ir buscar todas as publicações
+// GET /publicacao
 export const getPublicacaoController = async (req: Request, res: Response) => {
-    const publicacao = await publicacao_service.findAllPublicacoes();
-    res.json(publicacao); //retorna em formato json todas as publicações
-};
-
-//Função que chama o serviço de ir buscar determinada publicação
-export const getPublicacaoByIdController = async (req: Request, res: Response) => {
-  if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
-   }
-  const id = Number(req.params.id);
-
-  if (isNaN(id)) {
-    return res.status(400).json({ error: "ID inválido" });
-  }
-
-  const publicacao = await publicacao_service.findPublicacaoById(id);
-  let eMembro = null;
-
-  if (publicacao.comunidadeId) {
-    eMembro = await membro_service.findMembroCom(req.user.id, Number(publicacao.comunidadeId));
-  }
-  if (!eMembro && publicacao.subcomunidadeId) {
-    eMembro = await membro_service.findMembroSub(req.user.id, Number(publicacao.subcomunidadeId));
-  }
-  if (!eMembro) {
-        return res.status(403).json({
-            error: "Acesso negado. Não pertence à comunidade da publicação que deseja ver."
+    try {
+        const publicacao = await publicacao_service.findAllPublicacoes();
+        return res.status(200).json(publicacao);
+    } catch {
+        return res.status(500).json({
+            error: "Erro interno do servidor."
         });
     }
-
-  if (!publicacao) {
-    return res.status(404).json({ error: "Publicação não encontrada" });
-  }
-
-  res.json(publicacao);
 };
 
-//Função que chama o serviço para criar um comentário
-export const createPublicacaoController = async (req: Request, res: Response) => {
-    if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
-    }
-    const requestedId = parseInt(req.body.utilizadorId as string);
-    if (req.user.id !== requestedId) {
-        return res.status(403).json({ error: "Acesso negado. Apenas pode criar uma publicacao no seu próprio perfil." });
-    }
-    let eMembro = null;
-    if (req.body.comunidadeId != null) {
-        eMembro = await membro_service.findMembroCom(req.user.id, Number(req.body.comunidadeId));
-    }
-    if (req.body.subComunidadeId != null) {
-        eMembro = await membro_service.findMembroSub(req.user.id, Number(req.body.subComunidadeId));
-    }
-    if (!eMembro) {
-            return res.status(403).json({
-                error: "Acesso negado. Não pertence a esta comunidade."
+// GET /publicacao/:id
+export const getPublicacaoByIdController = async (req: Request, res: Response) => {
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                error: "Utilizador não autenticado."
             });
         }
-    const result = publicacaoCreateSchema.safeParse(req.body);
 
-    if (!result.success) {
-        return res.status(400).json({
-            errors: result.error.issues
+        const paramsResult = idParamSchema.safeParse(req.params);
+
+        if (!paramsResult.success) {
+            return res.status(400).json({
+                error: "ID inválido.",
+                details: paramsResult.error.issues
+            });
+        }
+
+        const id = paramsResult.data.id;
+
+        const publicacao = await publicacao_service.findPublicacaoById(id);
+
+        if (!publicacao) {
+            return res.status(404).json({
+                error: "Publicação não encontrada."
+            });
+        }
+
+        let eMembro = null;
+
+        if (publicacao.comunidadeId) {
+            eMembro = await membro_service.findMembroCom(
+                req.user.id,
+                Number(publicacao.comunidadeId)
+            );
+        }
+
+        if (!eMembro && publicacao.subComunidadeId) {
+            eMembro = await membro_service.findMembroSub(
+                req.user.id,
+                Number(publicacao.subComunidadeId)
+            );
+        }
+
+        if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence à comunidade da publicação."
+            });
+        }
+
+        return res.status(200).json(publicacao);
+
+    } catch {
+        return res.status(500).json({
+            error: "Erro interno do servidor."
         });
     }
+};
 
-    const {
-        mensagem,
-        midia,
-        tipo,
-        utilizadorId,
-        comunidadeId,
-        subComunidadeId
-    } = result.data;
-
+// POST /publicacao
+export const createPublicacaoController = async (req: Request, res: Response) => {
     try {
-        const newPublicacao = await publicacao_service.createPublicacao(
+        if (!req.user) {
+            return res.status(401).json({
+                error: "Não autenticado."
+            });
+        }
+
+        if (!req.is("application/json")) {
+            return res.status(415).json({
+                error: "Content-Type deve ser application/json."
+            });
+        }
+
+        const parsed = publicacaoCreateSchema.safeParse(req.body);
+
+        if (!parsed.success) {
+            return res.status(422).json({
+                error: "Dados inválidos.",
+                details: parsed.error.issues
+            });
+        }
+
+        const {
             mensagem,
             midia,
             tipo,
             utilizadorId,
             comunidadeId,
             subComunidadeId
-        );
+        } = parsed.data;
 
-        return res.status(201).json(newPublicacao);
 
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ error: "Erro interno" });
-    }
-};
-//Função que chama o serviço para atualizar uma publicação
-export const atualizarPublicacaoController = async (req: Request, res: Response) => {
-    if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
-    }
-    const publicacao = await publicacao_service.findPublicacaoById(Number(req.params.id))
-    const requestedId = parseInt(publicacao.utilizadorId as string);
-    if (req.user.id !== requestedId) {
-        return res.status(403).json({ error: "Acesso negado. Apenas pode atualizar uma publicação sua." });
-    }
-    let eMembro = null;
-
-    if (publicacao.comunidadeId) {
-        eMembro = await membro_service.findMembroCom(req.user.id, Number(publicacao.comunidadeId));
-     }
-    if (!eMembro && publicacao.subcomunidadeId) {
-        eMembro = await membro_service.findMembroSub(req.user.id, Number(publicacao.subcomunidadeId));
-    }
-    if (!eMembro) {
-        return res.status(403).json({
-            error: "Acesso negado. Não pertence à comunidade da publicação que deseja atulizar."
-           });
-       }
-    try{
-        const id = Number(req.params.id)
-        const { mensagem, midia, tipo, utilizadorId, comunidadeId, subComunidadeId } = req.body;
-        const Publicacao_atualizada = await publicacao_service.updatePublicacao(id, mensagem, midia, tipo, utilizadorId, comunidadeId, subComunidadeId)
-
-        //Caso a publicação não tenha sido atualizada
-        if (!Publicacao_atualizada) {
-            return res.status(404).json({ error: "Publicação não encontrada" });
+        if (req.user.id !== utilizadorId) {
+            return res.status(403).json({
+                error: "Não pode criar publicações neste utilizador."
+            });
         }
 
-        res.status(200).json(Publicacao_atualizada)
-    } catch(error){
-        res.status(400).json({ error: "Invalid data" });
-    }
-}
+        let eMembro = null;
 
-//Função que chama o serviço para eliminar uma publicação
+        if (comunidadeId != null) {
+            eMembro = await membro_service.findMembroCom(req.user.id, comunidadeId);
+
+            if (!eMembro) {
+                return res.status(409).json({
+                    error: "Não pertence à comunidade."
+                });
+            }
+        }
+
+        if (subComunidadeId != null) {
+            eMembro = await membro_service.findMembroSub(req.user.id, subComunidadeId);
+
+            if (!eMembro) {
+                return res.status(409).json({
+                    error: "Não pertence à subcomunidade."
+                });
+            }
+        }
+
+        const newPublicacao = await publicacao_service.createPublicacao({
+            mensagem,
+            midia,
+            tipo,
+            utilizadorId,
+            comunidadeId,
+            subComunidadeId
+        });
+
+        return res.status(201).json({
+            message: "Publicação criada com sucesso.",
+            data: newPublicacao
+        });
+
+    } catch {
+        return res.status(500).json({
+            error: "Erro interno do servidor."
+        });
+    }
+};
+
+// DELETE /publicacao/:id
 export const eliminarPublicacaoController = async (req: Request, res: Response) => {
-    if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
-    }
-    const publicacao = await publicacao_service.findPublicacaoById(Number(req.params.id))
-    const requestedId = parseInt(publicacao.utilizadorId as string);
-    if (req.user.id !== requestedId) {
-        return res.status(403).json({ error: "Acesso negado. Apenas pode eliminar uma publicação sua." });
-    }
-    let eMembro = null;
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                error: "Utilizador não autenticado."
+            });
+        }
 
-    if (publicacao.comunidadeId) {
-        eMembro = await membro_service.findMembroCom(req.user.id, Number(publicacao.comunidadeId));
-     }
-    if (!eMembro && publicacao.subComunidadeId) {
-        eMembro = await membro_service.findMembroSub(req.user.id, Number(publicacao.subComunidadeId));
-    }
-    if (!eMembro) {
-        return res.status(403).json({
-            error: "Acesso negado. Não pertence à comunidade da publicação que deseja eliminar."
-           });
-       }
-    try{
-        const id = Number(req.params.id)
-        const publicacao_eliminada = await publicacao_service.deletePublicacao(id)
+        const paramsResult = idParamSchema.safeParse(req.params);
 
-        res.status(200).json(publicacao_eliminada)
-    } catch(error){
-        res.status(404).json({ error: "Publicação não encontrada" });
-    }
-}
+        if (!paramsResult.success) {
+            return res.status(400).json({
+                error: "ID inválido.",
+                details: paramsResult.error.issues
+            });
+        }
 
+        const id = paramsResult.data.id;
+
+        const publicacao = await publicacao_service.findPublicacaoById(id);
+
+        if (!publicacao) {
+            return res.status(404).json({
+                error: "Publicação não encontrada."
+            });
+        }
+
+        if (req.user.id !== publicacao.utilizadorId) {
+            return res.status(403).json({
+                error: "Apenas pode eliminar as suas próprias publicações."
+            });
+        }
+
+        let eMembro = null;
+
+        if (publicacao.comunidadeId) {
+            eMembro = await membro_service.findMembroCom(
+                req.user.id,
+                Number(publicacao.comunidadeId)
+            );
+        }
+
+        if (!eMembro && publicacao.subComunidadeId) {
+            eMembro = await membro_service.findMembroSub(
+                req.user.id,
+                Number(publicacao.subComunidadeId)
+            );
+        }
+
+        if (!eMembro) {
+            return res.status(403).json({
+                error: "Não pertence à comunidade da publicação."
+            });
+        }
+
+        const publicacao_eliminada =
+            await publicacao_service.deletePublicacao(id);
+
+        return res.status(200).json({
+            message: "Publicação eliminada com sucesso.",
+            data: publicacao_eliminada
+        });
+
+    } catch {
+        return res.status(500).json({
+            error: "Erro interno do servidor."
+        });
+    }
+};
+
+// GET /publicacao/:id/comentarios
 export const getComentariosByPublicacaoController = async (req: Request, res: Response) => {
-  if (!req.user) {
-        return res.status(401).json({ error: "Utilizador não autenticado." });
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                error: "Utilizador não autenticado."
+            });
+        }
+
+        const paramsResult = idParamSchema.safeParse(req.params);
+
+        if (!paramsResult.success) {
+            return res.status(400).json({
+                error: "ID inválido.",
+                details: paramsResult.error.issues
+            });
+        }
+
+        const id = paramsResult.data.id;
+
+        const publicacao =
+            await publicacao_service.findPublicacaoById(publicacaoId);
+
+        if (!publicacao) {
+            return res.status(404).json({
+                error: "Publicação não encontrada."
+            });
+        }
+
+        let eMembro = null;
+
+        if (publicacao.comunidadeId) {
+            eMembro = await membro_service.findMembroCom(
+                req.user.id,
+                Number(publicacao.comunidadeId)
+            );
+        }
+
+        if (!eMembro && publicacao.subComunidadeId) {
+            eMembro = await membro_service.findMembroSub(
+                req.user.id,
+                Number(publicacao.subComunidadeId)
+            );
+        }
+
+        if (!eMembro) {
+            return res.status(403).json({
+                error: "Sem permissão para ver comentários desta publicação."
+            });
+        }
+
+        const comentarios =
+            await publicacao_service.findComentariosByPublicacao(publicacaoId);
+
+        return res.status(200).json(comentarios);
+
+    } catch {
+        return res.status(500).json({
+            error: "Erro interno do servidor."
+        });
     }
-  const publicacaoId = Number(req.params.id);
+};
 
-  if (isNaN(publicacaoId)) {
-    return res.status(400).json({ error: "ID inválido" });
-  }
-  const publicacao = await publicacao_service.findPublicacaoById(publicacaoId)
-  let eMembro = null;
+export const atualizarPublicacaoController = async (req: Request, res: Response) => {
+    try {
+        if (!req.user) {
+            return res.status(401).json({ error: "Utilizador não autenticado." });
+        }
 
-  if (publicacao.comunidadeId) {
-      eMembro = await membro_service.findMembroCom(req.user.id, Number(publicacao.comunidadeId));
-  }
-  if (publicacao.subComunidadeId) {
-      eMembro = await membro_service.findMembroSub(req.user.id, Number(publicacao.subComunidadeId));
-  }
-  if (!eMembro) {
-      return res.status(403).json({
-          error: "Acesso negado. Não pertence à comunidade da publicação que deseja ver."
-          });
-       }
+        const paramsResult = idParamSchema.safeParse(req.params);
+
+        if (!paramsResult.success) {
+            return res.status(400).json({
+                error: "ID inválido.",
+                details: paramsResult.error.issues
+            });
+        }
+
+        const id = paramsResult.data.id;
+
+        const publicacao = await publicacao_service.findPublicacaoById(id);
+
+        if (!publicacao) {
+            return res.status(404).json({ error: "Publicação não encontrada." });
+        }
+
+        if (req.user.id !== publicacao.utilizadorId) {
+            return res.status(403).json({
+                error: "Não pode atualizar esta publicação."
+            });
+        }
+
+        const bodyResult = publicacaoUpdateSchema.safeParse(req.body);
 
 
-  const comentarios = await publicacao_service.findComentariosByPublicacao(publicacaoId);
+        if (!bodyResult.success) {
+            return res.status(422).json({
+                error: "Dados inválidos.",
+                details: bodyResult.error.issues
+            });
+        }
 
-  res.json(comentarios);
+        const updated = await publicacao_service.updatePublicacao(id, {
+            mensagem: bodyResult.data.mensagem,
+            midia: bodyResult.data.midia,
+            tipo: bodyResult.data.tipo,
+            utilizadorId: bodyResult.data.utilizadorId,
+            comunidadeId: bodyResult.data.comunidadeId,
+            subComunidadeId: bodyResult.data.subComunidadeId
+        });
+
+        return res.status(200).json({
+            message: "Atualizada com sucesso.",
+            data: updated
+        });
+
+    } catch {
+        return res.status(500).json({
+            error: "Erro interno do servidor."
+        });
+    }
 };

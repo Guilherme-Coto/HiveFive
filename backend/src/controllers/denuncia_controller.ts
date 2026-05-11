@@ -6,27 +6,40 @@ import { denunciaCreateSchema, denunciaUpdateSchema, denunciaIdSchema } from '..
 export const getAllDenunciasController = async (req: Request, res: Response) => {
     const { alvo_tipo, estado, denunciante_id } = req.query;
     
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
     // Caso tenha filtros, usa query params
     if (alvo_tipo || estado || denunciante_id) {
         const filtro: any = {};
+
         if (alvo_tipo) filtro["metadata.alvo_tipo"] = alvo_tipo;
         if (estado) filtro["metadata.estado"] = estado;
-        if (denunciante_id) filtro.denunciante_id = parseInt(denunciante_id as string);
-        
+        if (denunciante_id) {
+            const id = Number(denunciante_id);
+            if (isNaN(id)) {
+                return res.status(400).json({ error: "denunciante_id inválido" });
+            }
+            filtro.denunciante_id = id;
+        }
+
         const denuncias = await denuncia_service.findDenunciasComFiltro(filtro);
-        return res.json(denuncias);
+        return res.status(200).json(denuncias);
     }
-    
-    // Sem filtros, retorna todas
+
     const denuncias = await denuncia_service.findAllDenuncias();
-    res.json(denuncias);
+    res.status(200).json(denuncias);
 };
+
 
 //Função que chama o serviço de ir buscar uma denúncia pelo ID (agora número)
 export const getDenunciaByIdController = async (req: Request, res: Response) => {
     const result = denunciaIdSchema.safeParse(req.params);
     if (!result.success) {
-        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+        return res.status(400).json({
+            errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`)
+        });
     }
     
     const id = parseInt(result.data.id);
@@ -35,49 +48,86 @@ export const getDenunciaByIdController = async (req: Request, res: Response) => 
     res.json(denuncia);
 };
 
-//Função que chama o serviço para criar uma denúncia
+// POST /denuncia
 export const createDenunciaController = async (req: Request, res: Response) => {
     const result = denunciaCreateSchema.safeParse(req.body);
+
     if (!result.success) {
-        return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+        return res.status(400).json({
+            errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`)
+        });
+    }
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
     try {
         const { denunciante_id, alvo_tipo, alvo_id, motivo } = result.data;
-        const newDenuncia = await denuncia_service.createDenuncia(denunciante_id, alvo_tipo, alvo_id, motivo);
-        res.status(201).json(newDenuncia);
+
+        if (req.user.id !== denunciante_id) {
+            return res.status(403).json({
+                error: "Não pode criar denúncias como outro utilizador."
+            });
+        }
+
+        const newDenuncia = await denuncia_service.createDenuncia(
+            denunciante_id,
+            alvo_tipo,
+            alvo_id,
+            motivo
+        );
+
+        return res.status(201).json(newDenuncia);
+
     } catch (error) {
         const err = error as Error;
+
         if (err.message === "Já denunciou este conteúdo anteriormente") {
             return res.status(409).json({ error: err.message });
         }
-        res.status(400).json({ error: "Invalid data" });
+
+        return res.status(400).json({ error: "Erro ao criar denúncia." });
     }
 };
 
-//Função que chama o serviço para atualizar uma denúncia
+// PUT /denuncia/:id
 export const updateDenunciaController = async (req: Request, res: Response) => {
+
     const resultID = denunciaIdSchema.safeParse(req.params);
     if (!resultID.success) {
         return res.status(400).json({ errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
     
     const resultBody = denunciaUpdateSchema.safeParse(req.body);
-    if (!resultBody.success) {
-        return res.status(400).json({ errors: resultBody.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
+
+    if (!resultID.success) {
+        return res.status(400).json({
+            errors: resultID.error.issues.map((issue) => `${issue.path}: ${issue.message}`)
+        });
     }
-    
+
+    if (!resultBody.success) {
+        return res.status(400).json({
+            errors: resultBody.error.issues.map((issue) => `${issue.path}: ${issue.message}`)
+        });
+    }
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
     try {
         const id = parseInt(resultID.data.id);
         const updated = await denuncia_service.updateDenuncia(id, resultBody.data);
         if (!updated) return res.status(404).json({ error: "Denúncia não encontrada" });
         res.json(updated);
     } catch (error) {
-        res.status(400).json({ error: "Erro ao atualizar" });
+        res.status(400).json({ error: "Erro ao atualizar denúncia." });
     }
 };
 
-//Função que chama o serviço para eliminar uma denúncia
+// DELETE /denuncia/:id
 export const deleteDenunciaController = async (req: Request, res: Response) => {
     const result = denunciaIdSchema.safeParse(req.params);
     if (!result.success) {
@@ -89,6 +139,6 @@ export const deleteDenunciaController = async (req: Request, res: Response) => {
         await denuncia_service.deleteDenuncia(id);
         res.status(204).send();
     } catch (error) {
-        res.status(404).json({ error: "Denúncia não encontrada" });
+        return res.status(404).json({ error: "Denúncia não encontrada" });
     }
 };
