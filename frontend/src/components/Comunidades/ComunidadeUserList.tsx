@@ -32,7 +32,6 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
       }
     })
     .then(response => {
-      console.log('response.data:', response.data);
       setComunidade(response.data);
       setLoading(false);
     })

@@ -129,6 +129,66 @@ paths:
           description: "Sucesso."
         '404':
           description: "Subcomunidade não encontrada."
+    post:
+      tags: [Sub-Comunidades]
+      summary: Adiciona um membro à sub-comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Dados necessários para juntar um membro a uma sub-comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembroCria' 
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
+    delete:
+      tags: [Sub-Comunidades]
+      summary: Retira um membro da Comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Dados necessários para retirar um membro a uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembroCria'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
+
+
 components:
   schemas:
     Cria_SubComunidade:
@@ -174,3 +234,7 @@ components:
               type: string
             email:
               type: string
+    MembroCria:
+      type: object
+      properties:
+        id_utilizador: { type: integer }
