@@ -3,6 +3,8 @@ paths:
     get:
       tags: [Produto]
       summary: Lista todos os produtos
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -44,6 +46,8 @@ paths:
             example:
               nome: "telemovel"
               publicacaoId: 1
+      security:
+        - bearerAuth: [ ]
       responses:
         201:
           description: Produto criado com sucesso
@@ -67,6 +71,8 @@ paths:
           schema:
             type: integer
           description: ID numérico do produto
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -117,6 +123,8 @@ paths:
                 preco_atual: 39.99
                 loja: "Amazon"
               publicacaoId: 1
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Produto atualizado com sucesso
@@ -139,6 +147,8 @@ paths:
           schema:
             type: integer
           description: ID numérico do produto
+      security:
+        - bearerAuth: [ ]
       responses:
         204:
           description: Produto eliminado
