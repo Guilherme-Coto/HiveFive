@@ -7,15 +7,16 @@ import { ComunidadeList } from './components/Comunidades/ComunidadeList';
 import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
 import { ComunidadePage } from './components/Comunidades/ComunidadePage';
 import { ComunidadeUserList} from './components/Comunidades/ComunidadeUserList';
-
+import { SubComunidadePage } from './components/SubComunidades/SubComunidadePage';
 import { motion } from "framer-motion";
 
 
-type View = 'home' | 'login' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user';
+type View = 'home' | 'login' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open';
 
 function App() {
   const [view, setView] = useState<View>('home');
   const [comunidadeId, setComunidadeId] = useState<number | null>(null);
+  const [subComunidadeId, setSubComunidadeId] = useState<number | null>(null);
 
   return (
     <AuthProvider>
@@ -72,7 +73,14 @@ function App() {
 
           {view === 'comunidade_open' && comunidadeId !== null && (
             <section>
-              <ComunidadePage comunidadeId={comunidadeId} onVoltar={() => setView('comunidade_user')} />
+              <ComunidadePage 
+                comunidadeId={comunidadeId} 
+                onVoltar={() => setView('comunidade_user')}
+                onOpenSubComunidade={(id) => {
+                  setSubComunidadeId(id);
+                  setView('subcomunidade_open');
+                }}
+              />
             </section>
           )}
           {view == 'comunidade_create' && (
@@ -86,6 +94,14 @@ function App() {
                 setComunidadeId(id);
                 setView('comunidade_open');
               }} />
+            </section>
+          )}
+          {view == 'subcomunidade_open' && subComunidadeId !== null && (
+            <section>
+              <SubComunidadePage 
+                subComunidadeId={subComunidadeId} 
+                onVoltar={() => setView('comunidade_user')}
+              />
             </section>
           )}
         </main>

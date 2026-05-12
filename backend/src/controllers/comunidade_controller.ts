@@ -15,7 +15,7 @@ export const getComunidadesController = async (req: Request, res: Response) => {
 };
 
 //Função que chama o serviço de ir buscar uma comunidade por id
-export const getComuncidadesByIdController = async(req: Request, res: Response) => {
+export const getComunidadesByIdController = async(req: Request, res: Response) => {
     const result = comunidadeID.safeParse(req.params);
     if (!result.success) {
         return res.status(400).json({

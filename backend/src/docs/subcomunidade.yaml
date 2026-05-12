@@ -53,6 +53,22 @@ paths:
         '404':
           description: Moderadores não encontradas
   /subcomunidade/{id}:
+    get:
+      tags: [Sub-Comunidades]
+      summary: Retorna uma sub-comunidade com um id específico
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:  
+        200:
+          description: Sucesso
+        404:
+          description: SubComunidade não encontrada.
     put:
       tags: [Sub-Comunidades]
       summary: Atualiza uma sub-comunidade existente

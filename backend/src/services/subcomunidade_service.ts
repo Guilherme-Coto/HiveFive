@@ -8,6 +8,12 @@ export const findAllSubComunidades = async () => {
     return comunidades.map(c => c.metadata); //retorna apenas os metadados
 };
 
+//Serviço que retorna uma subcomunidade com um determinado id
+export const findSubComunidadesById = async (id: number) => {
+    const comunidade = await prisma.subComunidade.findUnique({ where: { id }})
+    return comunidade;
+}
+
 //Serviço que retorna todas as sub-comunidades de uma dada comunidade na base de dados
 export const findAllSubComunidadesByComunidade = async (id: number) => {
     //vai buscar apenas as subcomunidades
@@ -15,13 +21,11 @@ export const findAllSubComunidadesByComunidade = async (id: number) => {
     return comunidades.map(c => c.metadata); //retorna apenas os metadados
 }
 
-
 //Serviço que retorna todas as comunidades que um dado utilizador pertence
 export const findSubComunidadesByUtilizador = async (id: number) => {
     const comunidades = await Comunidade.find({"metadata.membros.id": id,"metadata.comunidadePai": { $exists: true }}).sort({  timestamp: -1 }).lean();
     return comunidades.map(c => c.metadata)
 }
-
 
 //Serviço que cria uma sub-comunidade na base de dados e retorna-a
 export const createSubComunidade = async (nome: string, descricao: string, regras: string, comunidadePaiId: number) => {

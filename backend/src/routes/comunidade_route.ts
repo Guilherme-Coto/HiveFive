@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { getComunidadesController, createComunidadeController, getPublicacaoComunidadeIdController ,atualizarComunidadeController, eliminarComunidadeController, atualizarCriadorComunidadeController,getComuncidadesByIdController, geraDescricaoController, getModeradoresComController, getMembrosFromComunidadeController, getSubComunidadesByComunidadesController } from '../controllers/comunidade_controller.js';
+import { getComunidadesController, createComunidadeController, getPublicacaoComunidadeIdController ,atualizarComunidadeController, eliminarComunidadeController, atualizarCriadorComunidadeController,getComunidadesByIdController, geraDescricaoController, getModeradoresComController, getMembrosFromComunidadeController, getSubComunidadesByComunidadesController } from '../controllers/comunidade_controller.js';
 import { joinUtilizadorToComunidadeController, unjoinUtilizadorToComunidadeController} from '../controllers/membro_controller.js';
 
 import { authGuard } from '../middlewares/authGuard.js';
@@ -8,7 +8,7 @@ import { authGuard } from '../middlewares/authGuard.js';
 const router = Router();
 
 router.get('/', getComunidadesController); //Rota GET para ir buscar todas as comunidades
-router.get('/:id', getComuncidadesByIdController); //Rota GET para ir buscar todas as comunidades
+router.get('/:id', getComunidadesByIdController); //Rota GET para ir buscar todas as comunidades
 router.get('/:id/publicacao', getPublicacaoComunidadeIdController); //Rota GET para ir buscar todas as publicações de determinada comunidade
 router.get('/:id/moderadores',authGuard, getModeradoresComController);
 router.post('/', authGuard, createComunidadeController); //Rota POST para criar uma comunidade

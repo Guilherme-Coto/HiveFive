@@ -22,14 +22,15 @@ interface SubComunidade {
 interface Props {
   comunidadeId: number;
   onVoltar: () => void;
-  onOpenSubComunidade: () => {}
+  onOpenSubComunidade: (id: number) => void;
 }
 
 export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: Props) => {
   const [comunidade, setComunidade] = useState<Comunidade | null>(null); 
   const [loading, setLoading] = useState(true);
-  const [subcomunidade, setSubComunidade] = useState<SubComunidade[]>([])
+  const [subcomunidade, setSubComunidade] = useState<SubComunidade[]>([]);
   const [joining, setJoining] = useState<number | null>(null);
+  const [subcomunidadeUser, setSubComunidadeUser] = useState<number[]>([]);
 
   const { userId } = useAuth();
 
@@ -41,21 +42,29 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
     try{
       setLoading(true)      
 
-      const [subComunidade, comunidade_atual] = await Promise.all([
-        axios.get(`http://localhost:3000/subcomunidade/${comunidadeId}/comunidade`,{
+      const [subComunidade, comunidade_atual, subcomunidades_user] = await Promise.all([
+        axios.get(`http://localhost:3000/comunidade/${comunidadeId}/subcomunidade`,{
           headers: { Authorization: `Bearer ${token}` }
         }),
         axios.get(`http://localhost:3000/comunidade/${comunidadeId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }),
+        axios.get(`http://localhost:3000/utilizador/${userId}/subcomunidade`,{
           headers: { Authorization: `Bearer ${token}` }
         })
       ]);
 
       setComunidade(comunidade_atual.data);
       setSubComunidade(subComunidade.data);
+      setSubComunidadeUser(subcomunidades_user.data.map((s: SubComunidade) => s.comunidadeId)); //vai buscar as subcomunidades
+
     }
     catch(error){
       console.log("Erro ao carregar a comunidade: ", error)
       alert("Erro ao carregar a comunidade ou as subcomunidades")
+    }
+    finally{
+      setLoading(false)      
     }
   }, [comunidadeId]); 
 
@@ -108,7 +117,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
           <div className="flex gap-2 mt-4">
             <button 
                 onClick={() => handleJuntar(s.comunidadeId)}
-                disabled={joining === s.comunidadeId || comunidadesUser.includes(s.comunidadeId)} 
+                disabled={joining === s.comunidadeId || subcomunidadeUser.includes(s.comunidadeId)} 
                 className="bg-yellow-400 px-4 py-2 rounded-lg hover:bg-yellow-500 disabled:opacity-50">
                 {joining === s.comunidadeId ? 'A juntar...' : 'Juntar'}
             </button>

@@ -15,6 +15,25 @@ export const getSubComunidadesController = async (req: Request, res: Response) =
     return res.json(subcomunidade);
 };
 
+//Função que chama o serviço de ir buscar uma comunidade por id
+export const getSubComunidadeByIdController = async(req: Request, res: Response) => {
+    const result = subComunidadeIdParamSchema.safeParse(req.params);
+    
+    if (!result.success) {
+        return res.status(400).json({
+            errors: result.error.issues.map(
+            (issue) => `${issue.path}: ${issue.message}`,),
+        });
+    }
+
+    const subcomunidade = await subcomunidade_service.findSubComunidadesById(result.data.id);
+
+    if (!subcomunidade) {
+        return res.status(404).json({ error: "Sub-Comunidade não encontrada" });
+    }
+
+    res.status(200).json(subcomunidade);
+}
 
 // CREATE subcomunidade
 export const createSubComunidadeController = async (req: Request, res: Response) => {
