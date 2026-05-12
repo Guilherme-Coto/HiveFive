@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Login } from './components/Login';
+import { Registo } from './components/Registo';
+
 //import { TopicoList } from './components/Topico'
 import { AuthProvider } from './context/AuthContext';
 import { ComunidadeList } from './components/Comunidades/ComunidadeList';
@@ -11,7 +13,7 @@ import { SubComunidadePage } from './components/SubComunidades/SubComunidadePage
 import { motion } from "framer-motion";
 
 
-type View = 'home' | 'login' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open';
+type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open';
 
 function App() {
   const [view, setView] = useState<View>('home');
@@ -61,6 +63,10 @@ function App() {
               <Login />
             </section>
           )}
+          {view == 'registo' && 
+          (<section>
+            <Registo onRegistar={() => setView('login')}/>
+            </section>)}
 
           {view === 'comunidade_list' && (
             <section>

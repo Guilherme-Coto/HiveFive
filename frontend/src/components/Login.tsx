@@ -10,7 +10,6 @@ export const Login = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log("HANDLER ")
     const success = await login(email, password);
 
     if (success) {
