@@ -52,8 +52,7 @@ export const createProdutoController = async (req: Request, res: Response) => {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
 
-    const { nome } = result.data;
-
+        const { nome, preco, loja } = result.data;
     try {
         const produtosAPI = await searchProducts(nome);
         
@@ -77,8 +76,8 @@ export const createProdutoController = async (req: Request, res: Response) => {
                 marca: null,
                 categorias: null,
                 imagem_url: null,
-                preco: null,
-                loja: null
+                preco: preco ?? null,
+                loja: loja ?? null
             };
         }
 

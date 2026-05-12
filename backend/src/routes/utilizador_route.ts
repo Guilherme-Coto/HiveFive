@@ -16,7 +16,7 @@ router.get('/:id/notificacao',authGuard, getNotificacoesByUserController); // Ro
 router.get('/:id/denuncia',authGuard, getDenunciasByUserController);
 router.get('/:id/comunidade',authGuard, getComunidadesByUtilizadorController) //Rota GET para ir buscar as comunidades de um utilizador
 router.get('/:id/produtos', authGuard, getProdutosSeguidosByUserController);
-router.post('/produtos/favoritos', authGuard, adicionarProdutoFavoritoController);
-router.delete('/produtos/favoritos', authGuard, removerProdutoFavoritoController);
+router.post('/:id/favorito', authGuard, adicionarProdutoFavoritoController);
+router.delete('/:id/favorito', authGuard, removerProdutoFavoritoController);
 router.get('/:id/votacoes', authGuard, getVotacoesByUserController);
 export default router;

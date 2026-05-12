@@ -280,21 +280,28 @@ export const getComunidadesByUtilizadorController = async (req: Request, res: Re
     }
 }
 
-// Adicionar produto aos favoritos
+// Adicionar produto aos favoritos 
 export const adicionarProdutoFavoritoController = async (req: Request, res: Response) => {
-    const result = produtoFavoritoSchema.safeParse(req.body);
-    if (!result.success) {
-        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    // Buscar o ID do utilizador da URL
+    const utilizador_id = parseInt(req.params.id);
+    
+    if (isNaN(utilizador_id)) {
+        return res.status(400).json({ error: "ID do utilizador inválido" });
     }
 
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const { utilizador_id, produto_id } = result.data;
-
     if (req.user.id !== utilizador_id) {
         return res.status(403).json({ error: "Acesso negado. Apenas pode adicionar aos seus próprios favoritos." });
+    }
+
+    // Buscar produto_id do body
+    const { produto_id } = req.body;
+
+    if (!produto_id || isNaN(produto_id)) {
+        return res.status(400).json({ error: "produto_id é obrigatório e deve ser um número" });
     }
 
     try {
@@ -311,19 +318,26 @@ export const adicionarProdutoFavoritoController = async (req: Request, res: Resp
 
 // Remover produto dos favoritos
 export const removerProdutoFavoritoController = async (req: Request, res: Response) => {
-    const result = produtoFavoritoSchema.safeParse(req.body);
-    if (!result.success) {
-        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    // Buscar o ID do utilizador da URL
+    const utilizador_id = parseInt(req.params.id);
+    
+    if (isNaN(utilizador_id)) {
+        return res.status(400).json({ error: "ID do utilizador inválido" });
     }
 
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const { utilizador_id, produto_id } = result.data;
-
     if (req.user.id !== utilizador_id) {
         return res.status(403).json({ error: "Acesso negado. Apenas pode remover dos seus próprios favoritos." });
+    }
+
+    // Buscar produto_id do body
+    const { produto_id } = req.body;
+
+    if (!produto_id || isNaN(produto_id)) {
+        return res.status(400).json({ error: "produto_id é obrigatório e deve ser um número" });
     }
 
     try {

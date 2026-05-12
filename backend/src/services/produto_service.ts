@@ -26,7 +26,7 @@ export const findProdutosByUtilizador = async (utilizador_id: number) => {
     return produtos;
 };
 
-// Adicionar seguidor a um produto (agora por id numérico)
+// Adicionar seguidor a um produto
 export const adicionarSeguidor = async (produtoId: number, utilizador_id: number) => {
     const produto = await Produto.findOne({ id: produtoId });
     if (!produto) return null;
@@ -42,7 +42,7 @@ export const adicionarSeguidor = async (produtoId: number, utilizador_id: number
     return produto;
 };
 
-// Remover seguidor de um produto (agora por id numérico)
+// Remover seguidor de um produto
 export const removerSeguidor = async (produtoId: number, utilizador_id: number) => {
     const produto = await Produto.findOne({ id: produtoId });
     if (!produto) return null;
@@ -56,7 +56,7 @@ export const removerSeguidor = async (produtoId: number, utilizador_id: number) 
 };
 
 // Serviço que cria um produto com dados da API externa (com ID auto-increment)
-export const createProdutoComDadosExternos = async (dados: any, utilizador_id: number) => {
+export const createProdutoComDadosExternos = async (dados: any, publicacaoId?: number) => {  // ← ADICIONAR publicacaoId como parâmetro
     const existente = await Produto.findOne({
         "metadata.nome": { $regex: new RegExp(`^${dados.nome}$`, 'i') }
     });
@@ -69,6 +69,7 @@ export const createProdutoComDadosExternos = async (dados: any, utilizador_id: n
     
     const novoProduto = await Produto.create({
         id: novoId,
+        publicacaoId: publicacaoId ?? null,
         metadata: {
             nome: dados.nome,
             codigo_barras: dados.codigo_barras,
@@ -85,7 +86,7 @@ export const createProdutoComDadosExternos = async (dados: any, utilizador_id: n
     return novoProduto;
 };
 
-// Serviço que atualiza um produto (agora por id numérico)
+// Serviço que atualiza um produto
 export const updateProduto = async (id: number, updates: any) => {
     const produto = await Produto.findOneAndUpdate({ id }, updates, { new: true });
     return produto;

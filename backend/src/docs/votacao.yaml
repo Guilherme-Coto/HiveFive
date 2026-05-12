@@ -41,7 +41,7 @@ paths:
         - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `subcomunidade_id`, `evento_proposto`
         
         **subcomunidade** - para criar uma subcomunidade
-        - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `subcomunidade_id`, `subcomunidade_proposta`
+        - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `subcomunidade_id`, `comunidade_pai_id`, `subcomunidade_proposta`
       security:
         - bearerAuth: []
       requestBody:
@@ -102,6 +102,10 @@ paths:
                   type: string
                   description: "Obrigatório se tipo = subcomunidade"
                   example: "Subcomunidade de F1"
+                comunidade_pai_id:
+                  type: integer
+                  description: "Obrigatório se tipo = subcomunidade"
+                  example: 1
             examples:
               comunidade:
                 summary: "Votação para criar comunidade"
@@ -161,6 +165,7 @@ paths:
                   total_votos_necessarios: 5
                   subcomunidade_id: 1
                   subcomunidade_proposta: "Subcomunidade de F1"
+                  comunidade_pai_id: 1
       responses:
         201:
           description: Votação criada com sucesso
@@ -187,42 +192,14 @@ paths:
         404:
           description: Votação não encontrada
 
-    post:
-      tags: [Votacao]
-      summary: Votar numa votação
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - utilizador_id
-                - voto
-              properties:
-                utilizador_id:
-                  type: integer
-                voto:
-                  type: string
-                  enum: [sim, nao, neutro]
-            example:
-              utilizador_id: 2
-              voto: "sim"
-      responses:
-        200:
-          description: Voto registado
-        400:
-          description: Erro no voto
-
     put:
       tags: [Votacao]
-      summary: Atualiza uma votação
+      summary: Atualiza uma votação ou vota
+      description: |
+        Este endpoint tem duas funcionalidades:
+        
+        1. **Votar** - enviar `utilizador_id` e `voto`
+        2. **Atualizar informações** - enviar campos como `nome`, `descricao`, `estado`, etc.
       parameters:
         - name: id
           in: path
@@ -234,46 +211,95 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                criador_id:
-                  type: integer
-                metadata:
-                  type: object
+              oneOf:
+                - type: object
+                  title: "Votar numa votação"
+                  required:
+                    - utilizador_id
+                    - voto
+                  properties:
+                    utilizador_id:
+                      type: integer
+                      description: ID do utilizador que está a votar
+                      example: 2
+                    voto:
+                      type: string
+                      enum: [sim, nao, neutro]
+                      description: Sentido do voto
+                      example: "sim"
+                - type: object
+                  title: "Atualizar informações da votação"
                   properties:
                     nome:
                       type: string
+                      description: Nome da votação
+                      example: "Votação Atualizada"
                     descricao:
                       type: string
+                      description: Descrição da votação
+                      example: "Descrição atualizada"
                     estado:
                       type: string
+                      enum: [ativa, fechada, aprovada, rejeitada]
+                      description: Estado da votação
+                      example: "fechada"
                     data_fim:
                       type: string
+                      format: date-time
+                      description: Data de término
+                      example: "2026-12-31T23:59:59Z"
                     total_votos_necessarios:
                       type: integer
+                      description: Número mínimo de votos necessários
+                      example: 10
                     comunidade_proposta:
                       type: string
+                      description: Nome da comunidade proposta (para tipo comunidade)
+                      example: "Nova Comunidade"
                     comunidade_id:
                       type: integer
+                      description: ID da comunidade (para tipo moderador)
+                      example: 1
                     subcomunidade_id:
                       type: integer
+                      description: ID da subcomunidade (para tipo moderador/evento/subcomunidade)
+                      example: 1
                     candidato_id:
                       type: integer
+                      description: ID do candidato (para tipo moderador)
+                      example: 2
                     evento_proposto:
                       type: string
+                      description: Nome do evento proposto (para tipo evento)
+                      example: "Grande Evento"
                     subcomunidade_proposta:
                       type: string
-            example:
-              criador_id: 1
-              metadata:
-                nome: "string"
-                descricao: "string"
-                estado: "fechada"
-                data_fim: "2026-12-31T23:59:59Z"
-                total_votos_necessarios: 10
+                      description: Nome da subcomunidade proposta (para tipo subcomunidade)
+                      example: "Nova Subcomunidade"
+                    comunidade_pai_id:
+                      type: integer
+                      description: ID da comunidade pai (para tipo subcomunidade)
+                      example: 1
+            examples:
+              votar:
+                summary: "Votar"
+                value:
+                  utilizador_id: 2
+                  voto: "sim"
+              fechar_votacao:
+                summary: "Fechar votação"
+                value:
+                  estado: "fechada"
+              atualizar_dados:
+                summary: "Atualizar nome e descrição"
+                value:
+                  nome: "Nova Votação"
+                  descricao: "Descrição atualizada"
       responses:
         200:
-          description: Votação atualizada
+          description: Operação realizada com sucesso
+        400:
+          description: Dados inválidos
         404:
           description: Votação não encontrada
 

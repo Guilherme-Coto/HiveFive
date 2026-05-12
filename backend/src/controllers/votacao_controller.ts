@@ -7,6 +7,7 @@ import { votacaoCreateSchema, votarSchema, votacaoIdSchema } from '../schemas/vo
 // ============================================================
 // FUNÇÕES GERAIS
 // ============================================================
+
 // GET /votacao?tipo=comunidade&estado=ativa
 export const getAllVotacoesController = async (req: Request, res: Response) => {
     const { tipo, estado } = req.query;
@@ -24,7 +25,7 @@ export const getAllVotacoesController = async (req: Request, res: Response) => {
     res.json(votacoes);
 };
 
-// GET /votacao/:id (agora número)
+// GET /votacao/:id
 export const getVotacaoByIdController = async (req: Request, res: Response) => {
     const result = votacaoIdSchema.safeParse(req.params);
     if (!result.success) {
@@ -50,11 +51,19 @@ export const updateVotacaoController = async (req: Request, res: Response) => {
         const id = parseInt(result.data.id);
         const updates = req.body;
         
+        // Se tiver utilizador_id e voto, é uma operação de votar
+        if (updates.utilizador_id && updates.voto) {
+            const votacao = await votacao_service.votar(id, updates.utilizador_id, updates.voto);
+            return res.json(votacao);
+        }
+        
+        // Caso contrário, é atualização normal
         const updated = await votacao_service.updateVotacao(id, updates);
         if (!updated) return res.status(404).json({ error: "Votação não encontrada" });
         res.json(updated);
     } catch (error) {
-        res.status(400).json({ error: "Erro ao atualizar votação" });
+        const err = error as Error;
+        res.status(400).json({ error: err.message });
     }
 };
 
@@ -76,36 +85,11 @@ export const deleteVotacaoController = async (req: Request, res: Response) => {
     }
 };
 
-// POST /votacao/:id (votar)
-export const votarController = async (req: Request, res: Response) => {
-    const resultID = votacaoIdSchema.safeParse(req.params);
-    if (!resultID.success) {
-        return res.status(400).json({
-            errors: resultID.error.issues.map(i => `${i.path}: ${i.message}`)
-        });
-    }
-
-    const resultBody = votarSchema.safeParse(req.body);
-    if (!resultBody.success) {
-        return res.status(400).json({
-            errors: resultBody.error.issues.map(i => `${i.path}: ${i.message}`)
-        });
-    }
-
-    try {
-        const id = parseInt(resultID.data.id);
-        const votacao = await votacao_service.votar(id, resultBody.data.utilizador_id, resultBody.data.voto);
-        res.status(200).json(votacao);
-    } catch (error) {
-        const err = error as Error;
-        return res.status(400).json({ error: err.message });
-    }
-};
 // ============================================================
 // CRIAR VOTAÇÃO
 // ============================================================
 
-// POST /votacao (cria qualquer tipo de votação)
+// POST /votacao
 export const createVotacaoController = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
@@ -188,10 +172,19 @@ export const createVotacaoController = async (req: Request, res: Response) => {
                     error: "Não pertence à subcomunidade."
                 });
             }
-        } else if (tipo === 'subcomunidade') {
+
+            extras.subcomunidade_id = result.data.subcomunidade_id;
+            extras.evento_proposto = result.data.evento_proposto;
+        }
+
+        // ---------------- SUBCOMUNIDADE ----------------
+        else if (tipo === 'subcomunidade') {
             extras.subcomunidade_id = result.data.subcomunidade_id;
             extras.subcomunidade_proposta = result.data.subcomunidade_proposta;
-        } else {
+            extras.comunidade_pai_id = result.data.comunidade_pai_id; 
+        }
+        
+        else {
             return res.status(400).json({ error: "Tipo inválido" });
         }
 
