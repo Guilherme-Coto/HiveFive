@@ -32,3 +32,10 @@ export const comentarioId = z.object({
     error: "O ID tem de ser um número válido",
   }).int().positive()
 });
+
+export const comentarioUpdateSchema = z.object({
+  comentario: z
+    .string()
+    .min(3, "Mínimo 3 caracteres")
+    .max(500, "Máximo 500 caracteres")
+});

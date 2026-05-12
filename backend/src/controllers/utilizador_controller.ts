@@ -1,6 +1,7 @@
 import { type Request, type Response } from 'express';
 import * as userService from '../services/utilizador_service.js';
 import * as comunidade_service from '../services/comunidade_service.js';
+import * as subcomunidade_service from '../services/subcomunidade_service.js';
 import {userCreateSchema, userIdSchema, loginUserSchema } from '../schemas/utilizador_schema.js';
 import * as produto_service from '../services/produto_service.js';
 import * as notificacao_service from '../services/notificacao_service.js';
@@ -258,6 +259,7 @@ export const getDenunciasByUserController = async (req: Request, res: Response) 
     }
 };
 
+//Função que retorna as comunidades de um utilizador
 export const getComunidadesByUtilizadorController = async (req: Request, res: Response) => {
 
     if (!req.user) {
@@ -280,7 +282,32 @@ export const getComunidadesByUtilizadorController = async (req: Request, res: Re
     }
 }
 
-// Adicionar produto aos favoritos 
+//Função que retorna as subcomunidades de um utilizador
+export const getSubComunidadesByUtilizadorController = async (req: Request, res: Response) => {
+
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+
+
+    const result = userIdSchema.safeParse(req.params);
+    
+    if (!result.success) {
+        return res.status(400).json({ errors: result.error.issues.map(i => i.message) });
+    }
+
+    try {
+        const comunidades = await subcomunidade_service.findSubComunidadesByUtilizador(result.data.id);
+        return res.status(200).json(comunidades);
+    }
+    catch(error){
+        return res.status(404).json({errors: "Utilizador não encontrado."})
+    }
+}
+
+
+// Adicionar produto aos favoritos
+
 export const adicionarProdutoFavoritoController = async (req: Request, res: Response) => {
     // Buscar o ID do utilizador da URL
     const utilizador_id = parseInt(req.params.id);

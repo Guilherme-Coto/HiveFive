@@ -1,6 +1,6 @@
 import { type Request, type Response } from 'express';
 import * as notificacao_service from '../services/notificacao_service.js';
-import { notificacaoCreateSchema } from '../schemas/notificacao_schema.js';
+import { notificacaoCreateSchema, notificacaoIdSchema, notificacaoUpdateSchema, notificacaoQuerySchema } from '../schemas/notificacao_schema.js';
 
 // GET /notificacao
 export const getAllNotificacoesController = async (req: Request, res: Response) => {
@@ -8,7 +8,15 @@ export const getAllNotificacoesController = async (req: Request, res: Response) 
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const { utilizador_id, lida } = req.query;
+    const queryResult = notificacaoQuerySchema.safeParse(req.query);
+
+    if (!queryResult.success) {
+        return res.status(400).json({
+            errors: queryResult.error.issues.map(i => i.message)
+        });
+    }
+
+    const { utilizador_id, lida } = queryResult.data;
 
     if (utilizador_id && lida !== undefined) {
         const id = Number(utilizador_id);
@@ -42,10 +50,15 @@ export const getNotificacaoByIdController = async (req: Request, res: Response) 
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-    const id = parseInt(req.params.id);
-    if (isNaN(id)) {
-        return res.status(400).json({ error: "ID inválido" });
+    const paramsResult = notificacaoIdSchema.safeParse(req.params);
+
+    if (!paramsResult.success) {
+        return res.status(400).json({
+            errors: paramsResult.error.issues.map(i => i.message)
+        });
     }
+
+    const id = paramsResult.data.id;
 
     const notificacao = await notificacao_service.findNotificacaoById(id);
     if (!notificacao) return res.status(404).json({ error: "Notificação não encontrada" });
@@ -96,10 +109,15 @@ export const updateNotificacaoController = async (req: Request, res: Response) =
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-    const id = parseInt(req.params.id);
-    if (isNaN(id)) {
-        return res.status(400).json({ error: "ID inválido" });
+    const paramsResult = notificacaoIdSchema.safeParse(req.params);
+
+    if (!paramsResult.success) {
+        return res.status(400).json({
+            errors: paramsResult.error.issues.map(i => i.message)
+        });
     }
+
+    const id = paramsResult.data.id;
 
     const notificacao = await notificacao_service.findNotificacaoById(id);
     if (!notificacao) return res.status(404).json({ error: "Notificação não encontrada" });
@@ -109,7 +127,15 @@ export const updateNotificacaoController = async (req: Request, res: Response) =
     }
 
     try {
-        const updates = req.body;
+        const bodyResult = notificacaoUpdateSchema.safeParse(req.body);
+
+        if (!bodyResult.success) {
+            return res.status(400).json({
+                errors: bodyResult.error.issues.map(i => i.message)
+            });
+        }
+
+        const updates = bodyResult.data;
         const updated = await notificacao_service.updateNotificacao(id, updates);
         if (!updated) return res.status(404).json({ error: "Notificação não encontrada" });
         res.json(updated);
@@ -124,10 +150,15 @@ export const deleteNotificacaoController = async (req: Request, res: Response) =
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const id = parseInt(req.params.id);
-    if (isNaN(id)) {
-        return res.status(400).json({ error: "ID inválido" });
+    const paramsResult = notificacaoIdSchema.safeParse(req.params);
+
+    if (!paramsResult.success) {
+        return res.status(400).json({
+            errors: paramsResult.error.issues.map(i => i.message)
+        });
     }
+
+    const id = paramsResult.data.id;
 
     const notificacao = await notificacao_service.findNotificacaoById(id);
     if (!notificacao) return res.status(404).json({ error: "Notificação não encontrada" });

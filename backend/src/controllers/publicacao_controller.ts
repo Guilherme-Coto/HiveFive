@@ -1,7 +1,7 @@
 import { type Request, type Response } from 'express';
 import * as publicacao_service from '../services/publicacao_service.js';
 import * as membro_service from '../services/membro_service.js';
-import { publicacaoCreateSchema, publicacaoUpdateSchema } from '../schemas/publicacao_schema.js';
+import { publicacaoCreateSchema, publicacaoUpdateSchema, idParamSchema } from '../schemas/publicacao_schema.js';
 
 // GET /publicacao
 export const getPublicacaoController = async (req: Request, res: Response) => {
@@ -24,13 +24,16 @@ export const getPublicacaoByIdController = async (req: Request, res: Response) =
             });
         }
 
-        const id = Number(req.params.id);
+        const paramsResult = idParamSchema.safeParse(req.params);
 
-        if (isNaN(id)) {
+        if (!paramsResult.success) {
             return res.status(400).json({
-                error: "ID inválido."
+                error: "ID inválido.",
+                details: paramsResult.error.issues
             });
         }
+
+        const id = paramsResult.data.id;
 
         const publicacao = await publicacao_service.findPublicacaoById(id);
 
@@ -163,13 +166,16 @@ export const eliminarPublicacaoController = async (req: Request, res: Response) 
             });
         }
 
-        const id = Number(req.params.id);
+        const paramsResult = idParamSchema.safeParse(req.params);
 
-        if (isNaN(id)) {
+        if (!paramsResult.success) {
             return res.status(400).json({
-                error: "ID inválido."
+                error: "ID inválido.",
+                details: paramsResult.error.issues
             });
         }
+
+        const id = paramsResult.data.id;
 
         const publicacao = await publicacao_service.findPublicacaoById(id);
 
@@ -231,13 +237,16 @@ export const getComentariosByPublicacaoController = async (req: Request, res: Re
             });
         }
 
-        const publicacaoId = Number(req.params.id);
+        const paramsResult = idParamSchema.safeParse(req.params);
 
-        if (isNaN(publicacaoId)) {
+        if (!paramsResult.success) {
             return res.status(400).json({
-                error: "ID inválido."
+                error: "ID inválido.",
+                details: paramsResult.error.issues
             });
         }
+
+        const id = paramsResult.data.id;
 
         const publicacao =
             await publicacao_service.findPublicacaoById(publicacaoId);
@@ -288,11 +297,16 @@ export const atualizarPublicacaoController = async (req: Request, res: Response)
             return res.status(401).json({ error: "Utilizador não autenticado." });
         }
 
-        const id = Number(req.params.id);
+        const paramsResult = idParamSchema.safeParse(req.params);
 
-        if (isNaN(id)) {
-            return res.status(400).json({ error: "ID inválido." });
+        if (!paramsResult.success) {
+            return res.status(400).json({
+                error: "ID inválido.",
+                details: paramsResult.error.issues
+            });
         }
+
+        const id = paramsResult.data.id;
 
         const publicacao = await publicacao_service.findPublicacaoById(id);
 

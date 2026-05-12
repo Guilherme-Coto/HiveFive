@@ -18,7 +18,6 @@ import notificacao_route from './routes/noticacao_route.js';
 import denuncia_route from './routes/denuncia_route.js';
 import votacao_route from './routes/votacao_route.js';
 import produto_route from './routes/produto_route.js';
-import membro_route from './routes/membro_route.js';
 
 //Imports do Swagger
 import swaggerUi from 'swagger-ui-express';
@@ -69,7 +68,6 @@ app.use('/notificacao', notificacao_route);
 app.use('/denuncia', denuncia_route);
 app.use('/votacao', votacao_route);
 app.use('/produto', produto_route);
-app.use('/membro', membro_route)
 
 app.listen(3000, () => console.log("Servidor CRUD Prisma ativo em http://localhost:3000"));
 

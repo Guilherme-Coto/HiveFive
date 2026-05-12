@@ -32,7 +32,6 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
       }
     })
     .then(response => {
-      console.log('response.data:', response.data);
       setComunidade(response.data);
       setLoading(false);
     })
@@ -48,11 +47,10 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
     setLeaving(comunidadeId); 
     const token = localStorage.getItem("authToken");
 
-      axios.delete(`http://localhost:3000/membro/comunidade/`, {
+      axios.delete(`http://localhost:3000/comunidade/${comunidadeId}/membro`, {
         headers: { Authorization: `Bearer ${token}` },
         data: { 
           id_utilizador: userId, 
-          id_comunidade: comunidadeId 
         }
       })
     .then(() => {

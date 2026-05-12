@@ -84,6 +84,21 @@ paths:
           description: Comunidade removido com sucesso
         '404':
           description: Comunidade não encontrado       
+  /comunidade/{id}/subcomunidade:
+    get:
+      tags: [Comunidades]
+      summary: Retorna todas as sub-comunidades de uma comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        200:
+          description: Sucesso
   /comunidade/{id}/criador/:
     put:
       summary: Atualiza o criador de uma comunidade específica
@@ -201,6 +216,64 @@ paths:
           description: "Sucesso."
         '404':
           description: "Comunidade não encontrada."
+    post: 
+      tags: [Comunidades]
+      summary: Adiciona um membro à comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Dados necessários para juntar um membro a uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembroCria'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
+    delete:      
+      tags: [Comunidades]
+      summary: Retira um membro da Comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Dados necessários para retirar um membro a uma comunidade
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MembroCria'
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '201':
+          description: Membro adicionado à comunidade com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membro'
+        '400': 
+          description: Erro ao adicionar o membro à comunidade.
+        '404':
+          description: Utilizador ou comunidade não encontrados.
 components:
   schemas:
     Cria_Comunidade:
@@ -263,3 +336,7 @@ components:
               type: string
             email:
               type: string
+    MembroCria:
+      type: object
+      properties:
+        id_utilizador: { type: integer }
