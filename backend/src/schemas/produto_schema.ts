@@ -4,7 +4,8 @@ import { z } from 'zod';
 export const produtoCreateExternoSchema = z.object({
     nome: z.string().min(3, "Mínimo 3 caracteres").max(100, "Máximo 100 caracteres"),
     preco: z.number().positive("O preço deve ser um número positivo").optional(),
-    loja: z.string().min(2, "Mínimo 2 caracteres").max(50, "Máximo 50 caracteres").optional()
+    loja: z.string().min(2, "Mínimo 2 caracteres").max(50, "Máximo 50 caracteres").optional(),
+    publicacaoId: z.number().int().positive("ID da publicação é obrigatório")  // ← ADICIONAR
 });
 
 // Schema para atualizar produto

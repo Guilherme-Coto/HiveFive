@@ -52,7 +52,7 @@ export const createProdutoController = async (req: Request, res: Response) => {
         return res.status(400).json({ errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`) });
     }
 
-        const { nome, preco, loja } = result.data;
+        const { nome, preco, loja, publicacaoId } = result.data;
     try {
         const produtosAPI = await searchProducts(nome);
         
@@ -66,8 +66,8 @@ export const createProdutoController = async (req: Request, res: Response) => {
                 marca: api.marca,
                 categorias: api.categorias,
                 imagem_url: api.imagem_url,
-                preco: null,
-                loja: null
+                preco: preco ?? null,
+                loja: loja ?? null
             };
         } else {
             dadosProduto = {
@@ -82,7 +82,7 @@ export const createProdutoController = async (req: Request, res: Response) => {
         }
 
         // utilizador_id já não é usado na criação (opcional)
-        const novoProduto = await produto_service.createProdutoComDadosExternos(dadosProduto, 0);
+        const novoProduto = await produto_service.createProdutoComDadosExternos(dadosProduto, publicacaoId);
         
         res.status(201).json(novoProduto);
     } catch (error: any) {
