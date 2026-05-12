@@ -36,3 +36,8 @@ export const comunidadeUpdateSchema = z.object({
     descricao: z.string().min(20, "Mínimo de 20 caracteres").max(500, "Máximo de 500 caracteres.").trim().optional(),
     regras: z.string().min(20, "Mínimo de 20 caracteres").max(900, "Máximo de 900 caracteres.").trim().optional(),
 });
+
+//Verifica se o nome da comunidade é válido
+export const comunidadeNameSchema = z.object({
+    nome: z.string().min(3, "Mínimo 3 caracteres").max(30, "Máximo 30 caracteres"),
+});

@@ -4,7 +4,7 @@ import * as subcomunidade_service from '../services/subcomunidade_service.js';
 import * as membro_service from '../services/membro_service.js';
 import * as moderador_service from '../services/moderador_service.js';
 import * as criador_service from '../services/criador_service.js';
-import { comunidadeCreateSchema, comunidadeID, utilizadorID, idParamSchema, comunidadeUpdateSchema } from '../schemas/comunidade_schema.js';
+import { comunidadeCreateSchema, comunidadeID, utilizadorID, idParamSchema, comunidadeUpdateSchema, comunidadeNameSchema } from '../schemas/comunidade_schema.js';
 
 import * as gemini_service from '../services/llm/gemini_service.js';
 
@@ -259,7 +259,7 @@ export const getSubComunidadesByComunidadesController = async (req: Request, res
 //Função que gera uma descrição gerada por LLM sobre a comunidade
 export const geraDescricaoController = async(req: Request, res: Response) => {
     try {
-        const result = comunidadeID.safeParse(req.params);
+        const result = comunidadeNameSchema.safeParse(req.body);
 
         if (!result.success) {
             return res.status(400).json({
@@ -268,15 +268,7 @@ export const geraDescricaoController = async(req: Request, res: Response) => {
             });
         }
 
-        const comunidade =
-            await comunidade_service.findComunidadesById(result.data.id);
-
-        if (!comunidade) {
-            return res.status(404).json({ error: "Comunidade não encontrada" });
-        }
-
-        const descricao =
-            await gemini_service.gerarDescricao(comunidade.nome);
+        const descricao = await gemini_service.gerarDescricao(result.data.nome);
 
         res.status(200).json({ descricao });
 

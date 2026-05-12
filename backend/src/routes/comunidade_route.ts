@@ -15,7 +15,7 @@ router.post('/', authGuard, createComunidadeController); //Rota POST para criar 
 router.put('/:id', authGuard, atualizarComunidadeController); //Rota PUT para atualizar uma comunidade
 router.delete('/:id',authGuard, eliminarComunidadeController) //Rota DELETE para atualizar uma comunidade
 router.put('/:id/criador',authGuard, atualizarCriadorComunidadeController)
-router.get('/:id/descricao', geraDescricaoController);
+router.post('/descricao', geraDescricaoController);
 router.get('/:id/subcomunidade', getSubComunidadesByComunidadesController); //Rota GET para ir buscar todas as sub-comunidades da comunidade
 
 //router.get('/:nome', getComunidadeByNomeController) //Rota GET para pesquisar comunidades por nome

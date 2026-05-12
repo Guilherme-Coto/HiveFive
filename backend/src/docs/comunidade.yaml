@@ -184,16 +184,18 @@ paths:
           description: "Erro nos dados"
         '404':
           description: Moderadores não encontradas
-  /comunidade/{id}/descricao:
-    get:
+  /comunidade/descricao:
+    post:
       tags: [Comunidades]
       summay: Retorna uma descrição gerada por LLM para a comunidade.
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome: { type: string }
       responses:
         200:
           description: Sucesso.

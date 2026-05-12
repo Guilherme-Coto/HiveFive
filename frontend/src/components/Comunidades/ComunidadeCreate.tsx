@@ -13,6 +13,7 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
   const [regras, setRegras] = useState("");
   const [topicoId, setTopicoId] = useState(""); // Estado para o ID selecionado
   const [topicos, setTopicos] = useState<Topico[]>([]); // Lista de tópicos da API
+  const [loadingDesc, setLoadingDesc] = useState(false); // estado de loading
 
   //vai buscar os tópicos à base de dados
   useEffect(() => {
@@ -52,6 +53,28 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
     }
   };
 
+  //handler que substitui a descrição
+  const handlerDescription = async () => {
+    if (!nome || !topicoId) {
+      alert("Preenche o nome e seleciona um tópico antes de gerar a descrição.");
+      return;
+    }
+
+    setLoadingDesc(true);
+
+    try {
+      const res = await axios.post("http://localhost:3000/comunidade/descricao",
+        {nome}
+      );  
+      setDescricao(res.data.descricao);
+    } catch (error) {
+      alert("Erro ao gerar descrição automática.");
+      console.error(error);
+    } finally {
+      setLoadingDesc(false);
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8 space-y-4">
       <h3 className="text-xl font-bold">Nova Comunidade</h3>
@@ -81,13 +104,22 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
         </select>
       </div>
 
-      <textarea 
-        placeholder="Descrição"
-        value={descricao} 
-        onChange={e => setDescricao(e.target.value)}
-        className="w-full p-2 border rounded"
-      />
-
+      <div className="space-y-1">
+        <textarea
+          placeholder="Descrição"
+          value={descricao}
+          onChange={e => setDescricao(e.target.value)}
+          className="w-full p-2 border rounded min-h-[100px]"
+        />
+        <button
+          type="button"
+          onClick={handlerDescription}
+          disabled={loadingDesc}
+          className="text-sm text-blue-600 hover:underline disabled:opacity-50"
+        >
+          {loadingDesc ? "A gerar..." : "Gerar descrição"}
+        </button>
+      </div>
       <textarea 
         placeholder="Regras"
         value={regras} 
