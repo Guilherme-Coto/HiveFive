@@ -294,10 +294,17 @@ paths:
         '400':
           description: ID inválido
 
-  /utilizador/produtos/favoritos:
+  /utilizador/{id}/favorito:
     post:
       tags: [Utilizadores]
       summary: Adiciona um produto aos favoritos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID do utilizador
       requestBody:
         required: true
         content:
@@ -305,15 +312,12 @@ paths:
             schema:
               type: object
               required:
-                - utilizador_id
                 - produto_id
               properties:
-                utilizador_id:
-                  type: integer
-                  example: 1
                 produto_id:
                   type: integer
-                  example: "67f9a123abc456def789"
+                  description: ID do produto
+                  example: 1
       security:
         - bearerAuth: []
       responses:
@@ -339,6 +343,13 @@ paths:
     delete:
       tags: [Utilizadores]
       summary: Remove um produto dos favoritos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID do utilizador
       requestBody:
         required: true
         content:
@@ -346,15 +357,12 @@ paths:
             schema:
               type: object
               required:
-                - utilizador_id
                 - produto_id
               properties:
-                utilizador_id:
-                  type: integer
-                  example: 1
                 produto_id:
                   type: integer
-                  example: "67f9a123abc456def789"
+                  description: ID do produto
+                  example: 1
       security:
         - bearerAuth: []
       responses:
@@ -377,6 +385,7 @@ paths:
           description: Acesso negado
         404:
           description: Produto não encontrado
+
 components:
   schemas:
     Cria_Utilizador:
@@ -460,6 +469,11 @@ components:
       properties:
         _id:
           type: string
+        id:
+          type: integer
+        publicacaoId:
+          type: integer
+          nullable: true
         metadata:
           type: object
           properties:

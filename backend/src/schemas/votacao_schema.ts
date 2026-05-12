@@ -12,7 +12,7 @@ export const votacaoCreateSchema = z.discriminatedUnion('tipo', [
         total_votos_necessarios: z.number().int().positive("Deve ser um número positivo"),
         comunidade_proposta: z.string().min(3, "Mínimo 3 caracteres").max(100, "Máximo 100 caracteres")
     }),
-    // Tipo moderador (pode ser para comunidade OU subcomunidade)
+    // Tipo moderador 
     z.object({
         tipo: z.literal('moderador'),
         criador_id: z.number().int().positive("O criador_id deve ser um número positivo"),
@@ -27,7 +27,7 @@ export const votacaoCreateSchema = z.discriminatedUnion('tipo', [
         message: "É necessário fornecer comunidade_id ou subcomunidade_id",
         path: ["comunidade_id", "subcomunidade_id"]
     }),
-    // Tipo evento (apenas em subcomunidade)
+    // Tipo evento
     z.object({
         tipo: z.literal('evento'),
         criador_id: z.number().int().positive("O criador_id deve ser um número positivo"),
@@ -47,7 +47,8 @@ export const votacaoCreateSchema = z.discriminatedUnion('tipo', [
         data_fim: z.string().min(1, "Data fim é obrigatória"),
         total_votos_necessarios: z.number().int().positive("Deve ser um número positivo"),
         subcomunidade_id: z.number().int().positive("A subcomunidade_id é obrigatória"),
-        subcomunidade_proposta: z.string().min(3, "Mínimo 3 caracteres").max(100, "Máximo 100 caracteres")
+        subcomunidade_proposta: z.string().min(3, "Mínimo 3 caracteres").max(100, "Máximo 100 caracteres"),
+        comunidade_pai_id: z.number().int().positive("A comunidade_pai_id é obrigatória")
     })
 ]);
 

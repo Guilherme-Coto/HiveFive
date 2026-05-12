@@ -15,14 +15,14 @@ paths:
 
     post:
       tags: [Produto]
-      summary: Cria um novo produto
+      summary: Cria um novo produto associado a uma publicação
       description: |
         Cria um novo produto. O sistema vai buscar automaticamente os dados à API externa 
         (Open Products Facts) usando o nome fornecido.
 
         **Notas:**
-        - Apenas o campo `nome` é obrigatório.
-        - Os campos `preco` e `loja` são opcionais e podem ser preenchidos neste momento ou posteriormente.
+        - Os campos `nome` e `publicacaoId` são obrigatórios.
+        - O produto fica associado à publicação indicada.
       requestBody:
         required: true
         content:
@@ -31,19 +31,19 @@ paths:
               type: object
               required:
                 - nome
+                - publicacaoId
               properties:
                 nome:
                   type: string
                   description: Nome do produto a pesquisar na API externa
-                  example: "string"
-                preco:
-                  type: number
-                  description: Preço
-                  example: 0.00
-                loja:
-                  type: string
-                  description: Loja
-                  example: "string"
+                  example: "telemovel"
+                publicacaoId:
+                  type: integer
+                  description: ID da publicação à qual o produto está associado
+                  example: 1
+            example:
+              nome: "telemovel"
+              publicacaoId: 1
       responses:
         201:
           description: Produto criado com sucesso
@@ -53,16 +53,8 @@ paths:
                 $ref: '#/components/schemas/Produto'
         400:
           description: Dados inválidos
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Erro'
         409:
           description: Produto já existe
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Erro'
 
   /produto/{id}:
     get:
@@ -74,7 +66,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: ID do produto no MongoDB
+          description: ID numérico do produto
       responses:
         200:
           description: Sucesso
@@ -84,10 +76,6 @@ paths:
                 $ref: '#/components/schemas/Produto'
         404:
           description: Produto não encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Erro'
 
     put:
       tags: [Produto]
@@ -98,7 +86,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: ID do produto no MongoDB
+          description: ID numérico do produto
       requestBody:
         required: true
         content:
@@ -111,24 +99,24 @@ paths:
                   properties:
                     nome:
                       type: string
-                      example: "string"
+                      example: "Mouse Gamer"
                     preco_atual:
                       type: number
-                      example: 1.00
+                      example: 39.99
                     loja:
                       type: string
-                      example: "string"
-                seguidores:
-                  type: array
-                  items:
-                    type: integer
-                  example: [1,2]
+                      example: "Amazon"
+                publicacaoId:
+                  type: integer
+                  nullable: true
+                  description: ID da publicação associada
+                  example: 1
             example:
               metadata:
                 nome: "Mouse Gamer"
                 preco_atual: 39.99
                 loja: "Amazon"
-              seguidores: [1]
+              publicacaoId: 1
       responses:
         200:
           description: Produto atualizado com sucesso
@@ -138,16 +126,8 @@ paths:
                 $ref: '#/components/schemas/Produto'
         400:
           description: Dados inválidos
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Erro'
         404:
           description: Produto não encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Erro'
 
     delete:
       tags: [Produto]
@@ -158,16 +138,12 @@ paths:
           required: true
           schema:
             type: integer
-          description: ID do produto no MongoDB
+          description: ID numérico do produto
       responses:
         204:
-          description: Produto eliminado com sucesso
+          description: Produto eliminado
         404:
           description: Produto não encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Erro'
 
 components:
   schemas:
@@ -177,6 +153,13 @@ components:
         _id:
           type: string
           description: ID único no MongoDB
+        id:
+          type: integer
+          description: ID numérico do produto
+        publicacaoId:
+          type: integer
+          nullable: true
+          description: ID da publicação associada
         metadata:
           type: object
           properties:

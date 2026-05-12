@@ -18,7 +18,7 @@ export const findVotacoesComFiltro = async (filtro: any) => {
     return await Votacao.find(filtro).sort({ timestamp: -1 }).lean();
 };
 
-//Serviço que atualiza uma votação (agora por id numérico)
+//Serviço que atualiza uma votação 
 export const updateVotacao = async (id: number, updates: any) => {
     const votacao = await Votacao.findOneAndUpdate({ id }, updates, { new: true });
     return votacao;
@@ -31,7 +31,7 @@ export const deleteVotacao = async (id: number) => {
     return votacao;
 };
 
-//Serviço que cria uma votação (com ID auto-increment)
+//Serviço que cria uma votação
 export const createVotacao = async (
     criador_id: number,
     nome: string,
@@ -68,6 +68,7 @@ export const createVotacao = async (
     } else if (tipo === 'subcomunidade') {
         metadata.subcomunidade_id = extras.subcomunidade_id;
         metadata.subcomunidade_proposta = extras.subcomunidade_proposta;
+        metadata.comunidade_pai_id = extras.comunidade_pai_id; 
     }
     
     const novoId = await getNextSequenceValue('votacao_id');

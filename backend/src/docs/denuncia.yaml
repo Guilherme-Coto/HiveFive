@@ -27,9 +27,24 @@ paths:
       responses:
         200:
           description: Sucesso
+
     post:
       tags: [Denuncia]
       summary: Cria uma nova denúncia
+      description: |
+        O campo "alvo_tipo" define o tipo de alvo da denúncia:
+        
+        **publicacao** - denunciar uma publicação
+        - campos obrigatórios: `denunciante_id`, `alvo_tipo`, `alvo_id`, `motivo`
+        
+        **utilizador** - denunciar um utilizador
+        - campos obrigatórios: `denunciante_id`, `alvo_tipo`, `alvo_id`, `motivo`
+        
+        **comunidade** - denunciar uma comunidade
+        - campos obrigatórios: `denunciante_id`, `alvo_tipo`, `alvo_id`, `motivo`
+        
+        **comentario** - denunciar um comentário
+        - campos obrigatórios: `denunciante_id`, `alvo_tipo`, `alvo_id`, `motivo`
       requestBody:
         required: true
         content:
@@ -44,25 +59,59 @@ paths:
               properties:
                 denunciante_id:
                   type: integer
+                  description: ID do utilizador que está a denunciar
+                  example: 1
                 alvo_tipo:
                   type: string
                   enum: [publicacao, utilizador, comunidade, comentario]
+                  description: Tipo do alvo da denúncia
                 alvo_id:
                   type: string
+                  description: ID do alvo (pode ser string ou número)
                 motivo:
                   type: string
-            example:
-              denunciante_id: 1
-              alvo_tipo: "publicacao"
-              alvo_id: "pub_123"
-              motivo: "Conteúdo ofensivo contra as regras da comunidade"
+                  description: Motivo da denúncia
+                  minLength: 10
+                  maxLength: 500
+            examples:
+              denunciar_publicacao:
+                summary: "Denunciar uma publicação"
+                value:
+                  denunciante_id: 1
+                  alvo_tipo: "publicacao"
+                  alvo_id: "pub_123"
+                  motivo: "Conteúdo ofensivo e spam contra as regras da comunidade"
+              
+              denunciar_utilizador:
+                summary: "Denunciar um utilizador"
+                value:
+                  denunciante_id: 1
+                  alvo_tipo: "utilizador"
+                  alvo_id: "456"
+                  motivo: "Comportamento inadequado e assédio a outros membros"
+              
+              denunciar_comunidade:
+                summary: "Denunciar uma comunidade"
+                value:
+                  denunciante_id: 1
+                  alvo_tipo: "comunidade"
+                  alvo_id: "789"
+                  motivo: "Comunidade promove conteúdos ilegais e desinformação"
+              
+              denunciar_comentario:
+                summary: "Denunciar um comentário"
+                value:
+                  denunciante_id: 1
+                  alvo_tipo: "comentario"
+                  alvo_id: "1011"
+                  motivo: "Comentário ofensivo com linguagem inapropriada"
       responses:
         201:
-          description: Denúncia criada
+          description: Denúncia criada com sucesso
         400:
           description: Dados inválidos
         409:
-          description: Já denunciou este conteúdo
+          description: Já denunciou este conteúdo anteriormente
 
   /denuncia/{id}:
     get:
@@ -74,11 +123,15 @@ paths:
           required: true
           schema:
             type: integer
+          description: ID numérico da denúncia
       responses:
         200:
           description: Sucesso
+        400:
+          description: ID inválido
         404:
           description: Denúncia não encontrada
+
     put:
       tags: [Denuncia]
       summary: Atualiza uma denúncia
@@ -88,6 +141,7 @@ paths:
           required: true
           schema:
             type: integer
+          description: ID numérico da denúncia
       requestBody:
         required: true
         content:
@@ -108,8 +162,10 @@ paths:
                       type: string
                     estado:
                       type: string
+                      enum: [aberto, fechado]
                     acao_tomada:
                       type: string
+                      enum: [removido, avisado, banido, ignorado]
                     moderador_id:
                       type: integer
                     observacoes:
@@ -123,12 +179,15 @@ paths:
                 estado: "fechado"
                 acao_tomada: "removido"
                 moderador_id: 2
-                observacoes: "string"
+                observacoes: "Publicação removida pelo moderador"
       responses:
         200:
           description: Denúncia atualizada
+        400:
+          description: ID inválido ou dados inválidos
         404:
           description: Denúncia não encontrada
+
     delete:
       tags: [Denuncia]
       summary: Elimina uma denúncia
@@ -138,8 +197,11 @@ paths:
           required: true
           schema:
             type: integer
+          description: ID numérico da denúncia
       responses:
         204:
           description: Denúncia eliminada
+        400:
+          description: ID inválido
         404:
           description: Denúncia não encontrada
