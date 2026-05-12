@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { getSubComunidadesController, createSubComunidadeController, atualizarSubComunidadeController, eliminarSubComunidadeController, getModeradoresSubController, getMembrosFromSubComunidadeController } from '../controllers/subcomunidade_controller.js';
+import { getSubComunidadesController, createSubComunidadeController, atualizarSubComunidadeController, eliminarSubComunidadeController, getModeradoresSubController, getMembrosFromSubComunidadeController,getSubComunidadeByIdController } from '../controllers/subcomunidade_controller.js';
 import { joinUtilizadorToSubComunidadeController, unjoinUtilizadorToSubComunidadeController} from '../controllers/membro_controller.js';
 
 import { authGuard } from '../middlewares/authGuard.js';
@@ -9,6 +9,7 @@ import { authGuard } from '../middlewares/authGuard.js';
 const router = Router();
 
 router.get('/', authGuard, getSubComunidadesController); //Rota GET para ir buscar todas as sub-comunidades
+router.get('/:id', authGuard, getSubComunidadeByIdController); //Rota GET para ir buscar uma sub-comunidade
 router.post('/', authGuard, createSubComunidadeController); //Rota POST para criar uma sub-comunidade
 router.put('/:id', authGuard, atualizarSubComunidadeController); //Rota PUT para atualizar uma sub-comunidade
 router.delete('/:id',authGuard, eliminarSubComunidadeController); //Rota DELETE para eliminar uma sub-comunidade

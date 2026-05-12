@@ -18,7 +18,7 @@ export const createEventoController = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-    const eMembro = await membro_service.findMembro(req.user.id, req.body.comunidadeId)
+    const eMembro = await membro_service.findMembroSub(req.user.id, req.body.comunidadeId)
     if (!eMembro) {
             return res.status(403).json({
                 error: "Acesso negado. Não pertence a esta comunidade."
@@ -46,7 +46,7 @@ export const atualizarEventoController = async (req: Request, res: Response) => 
     if (!req.user) {
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
-    const eMembro = await membro_service.findMembro(req.user.id, req.body.comunidadeId)
+    const eMembro = await membro_service.findMembroSub(req.user.id, req.body.comunidadeId)
     if (!eMembro) {
             return res.status(403).json({
                 error: "Acesso negado. Não pertence a esta comunidade."
