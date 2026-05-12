@@ -16,48 +16,63 @@ interface Props {
 }
 
 export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
-  const [subcomunidade, setSubComunidade] = useState<SubComunidade[]>([]);
+  const [subcomunidade, setSubComunidade] = useState<SubComunidade>();
   const [loading, setLoading] = useState(true);
   const [subcomunidadeUser, setSubComunidadeUser] = useState<number[]>([]);
 
   const { userId } = useAuth();
 
-  if (loading) return <div className="text-center animate-pulse py-20">A carregar sub-comunidade...</div>;
-
   const fetchSubComunidade = useCallback(async () => {
-    setLoading(true);
+
+    if (!userId || !subComunidadeId) return;
 
     const token = localStorage.getItem("authToken");
 
-    try{
-      setLoading(true)      
-
+    try {
+      setLoading(true);
       const [subcomunidade_atual, subcomunidades_user] = await Promise.all([
         axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get(`http://localhost:3000/utilizador/${userId}/subcomunidade`,{
+        axios.get(`http://localhost:3000/utilizador/${userId}/subcomunidade`, {
           headers: { Authorization: `Bearer ${token}` }
         })
       ]);
 
       setSubComunidade(subcomunidade_atual.data);
-      setSubComunidadeUser(subcomunidades_user.data.map((s: SubComunidade) => s.comunidadeId)); //vai buscar as subcomunidades
+      setSubComunidadeUser(subcomunidades_user.data.map((s: SubComunidade) => s.comunidadeId));
+    } catch (error) {
+      console.error("Erro ao carregar a comunidade: ", error);
+      alert("Erro ao carregar a comunidade ou as subcomunidades");
+    } finally {
+      setLoading(false);
+    }
+  }, [subComunidadeId, userId]); 
 
-    }
-    catch(error){
-      console.log("Erro ao carregar a comunidade: ", error)
-      alert("Erro ao carregar a comunidade ou as subcomunidades")
-    }
-    finally{
-      setLoading(false)      
-    }
-  }, [subComunidadeId]); 
+  useEffect(() => {
+    fetchSubComunidade();
+  }, [fetchSubComunidade]);
 
+
+  if (loading) {
+    return <div className="text-center animate-pulse py-20">A carregar sub-comunidade...</div>;
+  }
+
+  if (!subcomunidade) {
+    return (
+      <div className="text-center py-20">
+        <p>SubComunidade não encontrada.</p>
+        <button onClick={onVoltar}>Voltar</button>
+      </div>
+    );
+  }
 
   return (
     <div>
-     
+      <button onClick={onVoltar}>← Voltar</button>
+      <h1>Sub-Comunidade {subcomunidade.nome}</h1> 
+      <p>{subcomunidade.descricao}</p>
+      <p>{subcomunidade.regras}</p>
     </div>
   );
 };
