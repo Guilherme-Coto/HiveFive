@@ -24,6 +24,8 @@ paths:
           schema:
             type: integer
           description: ID do utilizador que fez a denúncia (opcional)
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -105,6 +107,8 @@ paths:
                   alvo_tipo: "comentario"
                   alvo_id: "1011"
                   motivo: "Comentário ofensivo com linguagem inapropriada"
+      security:
+        - bearerAuth: [ ]
       responses:
         201:
           description: Denúncia criada com sucesso
@@ -124,6 +128,8 @@ paths:
           schema:
             type: integer
           description: ID numérico da denúncia
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -180,6 +186,8 @@ paths:
                 acao_tomada: "removido"
                 moderador_id: 2
                 observacoes: "Publicação removida pelo moderador"
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Denúncia atualizada
@@ -198,6 +206,8 @@ paths:
           schema:
             type: integer
           description: ID numérico da denúncia
+      security:
+        - bearerAuth: [ ]
       responses:
         204:
           description: Denúncia eliminada
