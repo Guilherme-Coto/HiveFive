@@ -1,19 +1,19 @@
 import { Router } from 'express';
 import {
+    createVotacaoController,
     getAllVotacoesController,
     getVotacaoByIdController,
     updateVotacaoController,
     deleteVotacaoController,
-    createVotacaoController,
 } from '../controllers/votacao_controller.js';
 import { authGuard } from '../middlewares/authGuard.js';
 const router = Router();
 
 // GET com query params: ?tipo=comunidade&estado=ativa
-router.get('/', getAllVotacoesController);
-router.get('/:id', getVotacaoByIdController);
+router.get('/', authGuard, getAllVotacoesController);
+router.get('/:id',authGuard,  getVotacaoByIdController);
 router.post('/',authGuard, createVotacaoController);
-router.put('/:id', updateVotacaoController);
-router.delete('/:id', deleteVotacaoController);
+router.put('/:id', authGuard, updateVotacaoController);
+router.delete('/:id', authGuard,deleteVotacaoController);
 
 export default router;

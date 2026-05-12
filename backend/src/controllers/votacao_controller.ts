@@ -33,10 +33,88 @@ export const getVotacaoByIdController = async (req: Request, res: Response) => {
             errors: result.error.issues.map(i => `${i.path}: ${i.message}`)
         });
     }
+    if (!req.user) {
+            return res.status(401).json({
+                error: "Utilizador não autenticado."
+            });
+        }
+    
     
     const id = parseInt(result.data.id);
     const votacao = await votacao_service.findVotacaoById(id);
     if (!votacao) return res.status(404).json({ error: "Votação não encontrada" });
+    console.log(votacao)
+    console.log(votacao.metadata.comunidade_pai_id)
+    if (votacao.metadata.tipo == "moderador"){
+
+        let eMembro = null;
+        
+        if (votacao.metadata.comunidade_id) {
+            eMembro = await membro_service.findMembroCom(
+                req.user.id,
+                Number(votacao.metadata.comunidade_id)
+            );
+        }
+
+        if (!eMembro && votacao.metadata.subcomunidade_id) {
+            eMembro = await membro_service.findMembroSub(
+                req.user.id,
+                Number(votacao.metadata.subcomunidade_id)
+            );
+        }
+
+        if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence à comunidade da votação."
+            });
+        }
+        
+    }
+    if (votacao.metadata.tipo == "evento"){
+
+        let eMembro = null;
+        
+
+        if (!eMembro && votacao.metadata.subcomunidade_id) {
+            eMembro = await membro_service.findMembroSub(
+                req.user.id,
+                Number(votacao.metadata.subcomunidade_id)
+            );
+        }
+
+        if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence à subcomunidade da votação."
+            });
+        }
+        
+    }
+
+    if (votacao.metadata.tipo == "subcomunidade"){
+
+        let eMembro = null;
+        console.log(votacao)
+        console.log(votacao.metadata.comunidade_pai_id)
+        
+
+        if (votacao.metadata.comunidade_pai_id) {
+            eMembro = await membro_service.findMembroCom(
+                req.user.id,
+                Number(votacao.metadata.comunidade_pai_id)
+            );
+        }
+
+        if (!eMembro) {
+            return res.status(403).json({
+                error: "Acesso negado. Não pertence à comunidade da votação."
+            });
+        }
+        
+    }
+
+
+
+
     res.json(votacao);
 };
 
@@ -53,11 +131,94 @@ export const updateVotacaoController = async (req: Request, res: Response) => {
         
         // Se tiver utilizador_id e voto, é uma operação de votar
         if (updates.utilizador_id && updates.voto) {
-            const votacao = await votacao_service.votar(id, updates.utilizador_id, updates.voto);
-            return res.json(votacao);
+
+            const votacao = await votacao_service.findVotacaoById(id)
+            if (req.user.id !== updates.utilizador_id){
+                 return res.status(403).json({
+                error: "Não podes votar neste utilizador."
+            });
+            }
+
+            if (!votacao) return res.status(404).json({ error: "Votação não encontrada" });
+
+            if (votacao.metadata.tipo === "moderador"){
+
+                let eMembro = null;
+                
+                if (votacao.metadata.comunidade_id) {
+                    eMembro = await membro_service.findMembroCom(
+                        req.user.id,
+                        Number(votacao.metadata.comunidade_id)
+                    );
+                }
+
+                if (!eMembro && votacao.metadata.subcomunidade_id) {
+                    eMembro = await membro_service.findMembroSub(
+                        req.user.id,
+                        Number(votacao.metadata.subcomunidade_id)
+                    );
+                }
+
+                if (!eMembro) {
+                    return res.status(403).json({
+                        error: "Acesso negado. Não pertence à onde quer votar."
+                    });
+                }
+                
+            }
+            if (votacao.metadata.tipo === "evento"){
+
+                let eMembro = null;
+                
+
+                if (!eMembro && votacao.metadata.subcomunidade_id) {
+                    eMembro = await membro_service.findMembroSub(
+                        req.user.id,
+                        Number(votacao.metadata.subcomunidade_id)
+                    );
+                }
+
+                if (!eMembro) {
+                    return res.status(403).json({
+                        error: "Acesso negado. Não pertence à subcomunidade onde quer vota."
+                    });
+                }
+                
+            }
+
+            if (votacao.metadata.tipo === "subcomunidade"){
+
+                let eMembro = null;
+                
+
+                if (votacao.metadata.comunidade_pai_id) {
+                    eMembro = await membro_service.findMembroCom(
+                        req.user.id,
+                        Number(votacao.metadata.comunidade_pai_id)
+                    );
+                }
+
+                if (!eMembro) {
+                    return res.status(403).json({
+                        error: "Acesso negado. Não pertence à comunidade onde quer votar."
+                    });
+                }
+                
+            }
+
+            
+            const voto = await votacao_service.votar(id, updates.utilizador_id, updates.voto);
+            return res.json(voto);
         }
         
         // Caso contrário, é atualização normal
+        const votacaoo = await votacao_service.findVotacaoById(id)
+            if (req.user.id !== votacaoo.criador_id){
+                 return res.status(403).json({
+                error: "Não pode atulizar votações neste utilizador."
+            });
+            }
+
         const updated = await votacao_service.updateVotacao(id, updates);
         if (!updated) return res.status(404).json({ error: "Votação não encontrada" });
         res.json(updated);
@@ -74,6 +235,12 @@ export const deleteVotacaoController = async (req: Request, res: Response) => {
         return res.status(400).json({
             errors: result.error.issues.map(i => `${i.path}: ${i.message}`)
         });
+    }
+     const votacao = await votacao_service.findVotacaoById(Number(result.data.id))
+    if (req.user.id !== votacao.criador_id){
+            return res.status(403).json({
+        error: "Não pode atulizar votações neste utilizador."
+    });
     }
 
     try {
@@ -179,6 +346,14 @@ export const createVotacaoController = async (req: Request, res: Response) => {
 
         // ---------------- SUBCOMUNIDADE ----------------
         else if (tipo === 'subcomunidade') {
+            const comId = result.data.comunidade_pai_id;
+            const eMembro = await membro_service.findMembroCom(req.user.id, comId);
+
+            if (!eMembro) {
+                return res.status(403).json({
+                    error: "Não pertence à comunidade."
+                });
+            }
             extras.subcomunidade_id = result.data.subcomunidade_id;
             extras.subcomunidade_proposta = result.data.subcomunidade_proposta;
             extras.comunidade_pai_id = result.data.comunidade_pai_id; 

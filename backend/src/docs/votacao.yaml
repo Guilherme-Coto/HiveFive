@@ -18,6 +18,8 @@ paths:
             type: string
             enum: [ativa, fechada, aprovada, rejeitada]
           description: Estado da votação (opcional)
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -42,8 +44,6 @@ paths:
         
         **subcomunidade** - para criar uma subcomunidade
         - campos obrigatórios: `tipo`, `criador_id`, `nome`, `descricao`, `data_fim`, `total_votos_necessarios`, `subcomunidade_id`, `comunidade_pai_id`, `subcomunidade_proposta`
-      security:
-        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -166,6 +166,8 @@ paths:
                   subcomunidade_id: 1
                   subcomunidade_proposta: "Subcomunidade de F1"
                   comunidade_pai_id: 1
+      security:
+        - bearerAuth: [ ]
       responses:
         201:
           description: Votação criada com sucesso
@@ -186,6 +188,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Sucesso
@@ -295,6 +299,8 @@ paths:
                 value:
                   nome: "Nova Votação"
                   descricao: "Descrição atualizada"
+      security:
+        - bearerAuth: [ ]
       responses:
         200:
           description: Operação realizada com sucesso
@@ -312,6 +318,8 @@ paths:
           required: true
           schema:
             type: integer
+      security:
+        - bearerAuth: [ ]
       responses:
         204:
           description: Votação eliminada
