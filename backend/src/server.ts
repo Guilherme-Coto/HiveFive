@@ -46,7 +46,7 @@ app.use(cors({
 // 3. Limitar o número de pedidos para prevenir Força Bruta e DDoS
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // Janela de 15 minutos
-    max: 100, // Limite de 100 pedidos por IP
+    max: 300, // Limite de 300 pedidos por IP
     message: { error: "Demasiados pedidos a partir deste IP, tente novamente mais tarde." }
 });
 app.use(limiter);

@@ -125,6 +125,7 @@ export const unjoinUtilizadorToComunidadeRealController = async (req: Request,re
         });
 
     } catch (error) {
+        console.log(error.message)
         return res.status(500).json({
             error: "Erro interno do servidor."
         });

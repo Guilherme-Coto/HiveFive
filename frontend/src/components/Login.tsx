@@ -14,7 +14,7 @@ export const Login = () => {
     const success = await login(email, password);
 
     if (success) {
-      alert("Credecniais corretas!");
+      alert("Credenciais corretas!");
     } else {
       alert('Credenciais incorretas!');
     }

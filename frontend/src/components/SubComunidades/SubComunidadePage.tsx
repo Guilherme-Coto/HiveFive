@@ -18,7 +18,7 @@ interface Props {
 export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
   const [subcomunidade, setSubComunidade] = useState<SubComunidade>();
   const [loading, setLoading] = useState(true);
-  const [subcomunidadeUser, setSubComunidadeUser] = useState<number[]>([]);
+  //const [subcomunidadeUser, setSubComunidadeUser] = useState<number[]>([]);
 
   const { userId } = useAuth();
 
@@ -30,17 +30,19 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
 
     try {
       setLoading(true);
-      const [subcomunidade_atual, subcomunidades_user] = await Promise.all([
+      const [subcomunidade_atual] = await Promise.all([
         axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
+        /*
         axios.get(`http://localhost:3000/utilizador/${userId}/subcomunidade`, {
           headers: { Authorization: `Bearer ${token}` }
         })
+          */
       ]);
 
       setSubComunidade(subcomunidade_atual.data);
-      setSubComunidadeUser(subcomunidades_user.data.map((s: SubComunidade) => s.comunidadeId));
+      //setSubComunidadeUser(subcomunidades_user.data.map((s: SubComunidade) => s.comunidadeId));
     } catch (error) {
       console.error("Erro ao carregar a comunidade: ", error);
       alert("Erro ao carregar a comunidade ou as subcomunidades");
