@@ -76,60 +76,73 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8 space-y-4">
-      <h3 className="text-xl font-bold">Nova Comunidade</h3>
-      
-      <input 
-        placeholder="Nome"
+      <div className="flex justify-center items-center py-10 px-10">
+    <div className="bg-[#f7e9a1] w-full py-[70px] px-20 shadow-sm rounded-lg w-[60vh] h-[75vh]">
+    <h3 className="text-xl font-bold titulo text-center ">Nova Comunidade</h3>
+    <form onSubmit={handleSubmit} >
+
+      <div className="mt-5">
+      <label className="texto" style={{ fontWeight: "bold"}}>Nome:</label>
+
+      <input
         value={nome} 
         onChange={e => setNome(e.target.value)}
-        className="w-full p-2 border rounded"
         required 
       />
+      </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Selecione o Tópico:</label>
+        <label className="texto" style={{ fontWeight: "bold"}}>Selecione o Tópico:</label>
         <select 
           value={topicoId} 
           onChange={e => setTopicoId(e.target.value)}
-          className="w-full p-2 border rounded bg-white"
+          className="caixa"
           required
         >
-          <option value="">-- Selecione um tópico --</option>
+          <option value="" className="texto">-- Selecione um tópico --</option>
           {topicos.map(topico => (
-            <option key={topico.id} value={topico.id}>
+            <option className="caixa" key={topico.id} value={topico.id}>
               {topico.nome}
             </option>
           ))}
         </select>
       </div>
-
-      <div className="space-y-1">
+        <div>
+      <label className="texto" style={{ fontWeight: "bold"}}>Descrição:</label>
         <textarea
-          placeholder="Descrição"
           value={descricao}
           onChange={e => setDescricao(e.target.value)}
-          className="w-full p-2 border rounded min-h-[100px]"
+          className="caixa"
         />
         <button
           type="button"
           onClick={handlerDescription}
           disabled={loadingDesc}
-          className="text-sm text-blue-600 hover:underline disabled:opacity-50"
+          className="text-sm text-blue-600 hover:underline disabled:opacity-50 texto"
         >
           {loadingDesc ? "A gerar..." : "Gerar descrição"}
         </button>
-      </div>
-      <textarea 
-        placeholder="Regras"
+        </div>
+
+        <label className="texto" style={{ fontWeight: "bold"}}>Regras:</label>
+      <textarea
         value={regras} 
         onChange={e => setRegras(e.target.value)}
-        className="w-full p-2 border rounded"
       />
 
-      <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700">
-        Criar Comunidade
-      </button>
+      <div className="flex justify-center pt-6">
+        <button type="submit" className="texto
+              px-8 py-2
+              bg-[#4f3119]
+              text-[#fdf5d7]
+              rounded-[10px]
+              hover:text-[#4f3119] hover:bg-[#4f3119]/30 px-4 py-2 rounded-lg'
+              transition-all duration-300
+              font-marker text-lg
+            ">Criar Comunidade </button>
+            </div>
     </form>
+    </div>
+    </div>
   );
 };

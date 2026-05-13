@@ -22,9 +22,9 @@ function App() {
 
   return (
     <AuthProvider>
-      <div className="min-h-screen bg-[#f7e9a1]">
+      <div className="min-h-screen bg-[#f7e9a1]" style={{overflow: "hidden"}}>
         <Navbar setView={(v) => setView(v as View)} currentView={view} />
-        <main className="container mx-auto px-6 py-8">
+        <main>
 
           {view === 'home' && (
             <div className="flex flex-col items-center justify-center text-center py-[22vh] gap-6 ">
@@ -47,7 +47,7 @@ function App() {
                 Bem-vindo ao<br />
                 <span className="titulo z-10">Painel do <span className="font-climate z-10">HIVE FIVE</span></span>
               </motion.h2>
-              <motion.p className="texto z-10"
+              <motion.p className="texto z-10 max-w-md"
                   initial={{ y: -30, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 1 }}
@@ -59,26 +59,31 @@ function App() {
           )}
           
           {view === 'login' && (
-            <section>
+              <div className="w-full imagem-bg px-5 py-10">
+            <section className="max-w-4xl mx-auto">
               <Login />
             </section>
+          </div>
           )}
           {view == 'registo' && 
-          (<section>
+          (<div className="w-full min-h-screen imagem-bg px-5 py-10">
+            <section className="max-w-4xl mx-auto">
             <Registo onRegistar={() => setView('login')}/>
-            </section>)}
+            </section> </div>)}
 
           {view === 'comunidade_list' && (
-            <section>
+            <div className="w-full min-h-screen imagem-bg px-5 py-10">
+            <section className="max-w-4xl mx-auto">
               <ComunidadeList onOpenComunidade={(id) => {
                 setComunidadeId(id);
                 setView('comunidade_open');
               }} />
-            </section>
+            </section></div>
           )}
 
           {view === 'comunidade_open' && comunidadeId !== null && (
-            <section>
+            <div className="w-full min-h-screen imagem-bg px-5 py-10">
+            <section className="max-w-4xl mx-auto">
               <ComunidadePage 
                 comunidadeId={comunidadeId} 
                 onVoltar={() => setView('comunidade_user')}
@@ -87,20 +92,22 @@ function App() {
                   setView('subcomunidade_open');
                 }}
               />
-            </section>
+            </section></div>
           )}
           {view == 'comunidade_create' && (
-            <section>
+            <div className="w-full min-h-screen imagem-bg px-5 py-10">
+            <section className="max-w-4xl mx-auto">
               <ComunidadeCreate onCreated={() => setView('comunidade_list')} />
-            </section>
+            </section></div>
           )}
           {view == 'comunidade_user' && (
-            <section>
+            <div className="w-full min-h-screen imagem-bg px-5 py-10">
+            <section className="max-w-4xl mx-auto">
               <ComunidadeUserList onOpenComunidade={(id) => {
                 setComunidadeId(id);
                 setView('comunidade_open');
               }} />
-            </section>
+            </section></div>
           )}
           {view == 'subcomunidade_open' && subComunidadeId !== null && (
             <section>

@@ -6,6 +6,56 @@
 @tailwind components;
 @tailwind utilities;
 
+input, textarea, select, option {
+  width: 100%;
+  padding: 8px;
+  margin: 8px 0;
+  border: 2px solid #bdbdbb;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.8);
+  outline: none;
+  transition: border-color 0.3s;
+}
+.caixa{
+  width: 100%;
+  padding: 8px;
+  margin: 8px 0;
+  border: 2px solid #bdbdbb;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.8);
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+input:hover{
+    border-color: #faf0ba;
+}
+
+input:focus {
+  border-color: #f7e9a1;
+}
+
+
+textarea:hover{
+    border-color: #faf0ba;
+}
+
+textarea:focus{
+    border-color: #f7e9a1;
+}
+
+.imagem-bg{
+  background-image: url('../public/bg.png');
+  background-position: center;
+  width: 99vw;
+  position: relative;
+  height: 100vh;
+
+  /* Impede que qualquer elemento "saia" para fora e crie scroll */
+  overflow: hidden;
+}
+
+
 .font-climate{
   font-family: "Climate Crisis", sans-serif;
   font-optical-sizing: auto;
@@ -30,7 +80,6 @@
   font-optical-sizing: auto;
   font-weight: <weight>;
   font-style: normal;
-  max-width: 28rem;
 }
 
 
