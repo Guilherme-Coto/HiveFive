@@ -61,7 +61,7 @@ function App() {
           {view === 'login' && (
               <div className="w-full imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
-              <Login />
+              <Login onLogin={() => setView('comunidade_list')} />
             </section>
           </div>
           )}

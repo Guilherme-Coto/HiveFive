@@ -2,7 +2,11 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 
-export const Login = () => {
+interface Props {
+  onLogin: () => void;
+}
+
+export const Login = ({ onLogin }: Props) => {
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   
@@ -14,6 +18,7 @@ export const Login = () => {
 
     if (success) {
       alert("Credenciais corretas!");
+      onLogin()
     } else {
       alert('Credenciais incorretas!');
     }
