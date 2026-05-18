@@ -134,7 +134,7 @@ async function inicializa_dados() {
             data: {
             id_utilizador: utilizadores[i + 5].id,
             id_comunidade: comunidades[i].id, // ligada à comunidade pai
-            id_subcomunidade: comunidades[i].id, // ligada à comunidade pai
+            id_subcomunidade: s.id,
             },
         })
         )
