@@ -3,6 +3,13 @@ paths:
     get:
       tags: [Comunidades]
       summary: Retorna a lista de todas as comunidades
+      parameters:
+        - in: query
+          name: nome
+          schema:
+            type: string
+          description: Nome da comunidade para pesquisar
+          required: false
       responses:
         200:
           description: Sucesso

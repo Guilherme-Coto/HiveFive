@@ -2,10 +2,20 @@ import { prisma } from '../lib/prisma.js';
 import { Comunidade } from '../../mongose/comunidade.js';
 
 //Serviço que retorna todas as sub comunidades na base de dados
-export const findAllSubComunidades = async () => {
-    //vai buscar apenas as subcomunidades
-    const comunidades = await Comunidade.find({"metadata.comunidadePai": { $exists: true }}).sort({ timestamp: -1 }).lean();
-    return comunidades.map(c => c.metadata); //retorna apenas os metadados
+export const findAllSubComunidades = async (nome: string) => {
+    let query: any = { "metadata.comunidadePai": { $exists: true } }; //filtra para as comunidades apenas
+
+    //caso haja nome adiciona aos filtros
+    if (nome) {
+        query["metadata.nome"] = { $regex: nome, $options: 'i' }; 
+    }
+
+    const subcomunidades = await Comunidade.find(query)
+        .sort({ timestamp: -1 })
+        .lean();
+
+    return subcomunidades.map(s => s.metadata);
+    
 };
 
 //Serviço que retorna uma subcomunidade com um determinado id

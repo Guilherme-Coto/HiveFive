@@ -29,18 +29,24 @@ export const ComunidadeList = ({ onOpenComunidade }: Props) => {
     const token = localStorage.getItem("authToken");
 
     try {
-      const [comunidades, comunidades_user] = await Promise.all([
-        axios.get('http://localhost:3000/comunidade/', {
-          headers: { Authorization: `Bearer ${token}` }
-        }),
-        axios.get(`http://localhost:3000/utilizador/${userId}/comunidade`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-      ]);
+      if (token){ //se estiver com o login
+        const [comunidades, comunidades_user] = await Promise.all([
+          axios.get('http://localhost:3000/comunidade/'),
+          axios.get(`http://localhost:3000/utilizador/${userId}/comunidade`, {
+            headers: { Authorization: `Bearer ${token}` }
+          })
+        ]);
 
-      setComunidade(comunidades.data);
-      setComunidadesUser(comunidades_user.data.map((c: Comunidade) => c.comunidadeId)); //vai buscar as comunidades
-   
+        setComunidade(comunidades.data);
+        setComunidadesUser(comunidades_user.data.map((c: Comunidade) => c.comunidadeId)); //vai buscar as comunidades
+      }
+      else{ //senão estiver com login
+        const [comunidades] = await Promise.all([
+          axios.get('http://localhost:3000/comunidade/')
+        ])
+
+        setComunidade(comunidades.data);
+      }
     } catch (error) {
       console.error('Erro ao carregar comunidades:', error);
     } finally {

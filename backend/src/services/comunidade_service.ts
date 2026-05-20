@@ -3,10 +3,19 @@ import { prisma } from '../lib/prisma.js';
 import { Comunidade } from '../../mongose/comunidade.js';
 import {PublicacaoMongo } from '../../mongose/publicacao.js';
 //Serviço que retorna todas as comunidades na base de dados
-export const findAllComunidades = async () => {
-    //vai buscar as comunidades diretamente ao mongo ordenadas pelo ordem de inserção
-    const comunidades = await Comunidade.find({"metadata.topico": { $exists: true}}).sort({ timestamp: -1 }).lean();
-    return comunidades.map(c => c.metadata); //retorna apenas os metadados
+export const findAllComunidades = async (nome: string) => {
+    let query: any = { "metadata.topico": { $exists: true } }; //filtra para as comunidades apenas
+
+    //caso haja nome adiciona aos filtros
+    if (nome) {
+        query["metadata.nome"] = { $regex: nome, $options: 'i' }; 
+    }
+
+    const comunidades = await Comunidade.find(query)
+        .sort({ timestamp: -1 })
+        .lean();
+
+    return comunidades.map(c => c.metadata);
 };
 
 //Serviço que retorna uma comunidade com um determinado id

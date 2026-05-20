@@ -11,8 +11,17 @@ export const getSubComunidadesController = async (req: Request, res: Response) =
         return res.status(401).json({ error: "Utilizador não autenticado." });
     }
 
-    const subcomunidade = await subcomunidade_service.findAllSubComunidades();
-    return res.json(subcomunidade);
+    try{
+        const { nome } = req.query; //vai buscar os parâmetros
+
+        const subcomunidade = await subcomunidade_service.findAllSubComunidades(nome as string);
+        return res.json(subcomunidade);
+    }
+    catch (error) {
+        res.status(500).json({ message: "Erro ao procurar sub-comunidades" });
+    }
+
+
 };
 
 //Função que chama o serviço de ir buscar uma comunidade por id

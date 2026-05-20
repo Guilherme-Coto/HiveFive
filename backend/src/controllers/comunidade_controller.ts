@@ -10,8 +10,15 @@ import * as gemini_service from '../services/llm/gemini_service.js';
 
 //Função que chama o serviço de ir buscar todas as comunidades
 export const getComunidadesController = async (req: Request, res: Response) => {
-    const comunidade = await comunidade_service.findAllComunidades();
-    res.status(200).json(comunidade);
+    try {
+        const { nome } = req.query; //vai buscar os parâmetros
+
+        const comunidades = await comunidade_service.findAllComunidades(nome as string);
+        
+        res.status(200).json(comunidades);
+    } catch (error) {
+        res.status(500).json({ message: "Erro ao procurar comunidades" });
+    }
 };
 
 //Função que chama o serviço de ir buscar uma comunidade por id
