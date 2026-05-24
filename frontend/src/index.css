@@ -85,6 +85,16 @@ textarea:focus{
   overflow: hidden;
 }
 
+/*imagem da colmeia*/
+.imagem-bgcolmeia{
+  background-image: url('../bgcolmeia.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat; /*isto é para não duplicar o background*/
+  background-attachment: fixed;
+  overflow: hidden;
+}
+
 .font-climate{
   font-family: "Climate Crisis", sans-serif;
   font-optical-sizing: auto;

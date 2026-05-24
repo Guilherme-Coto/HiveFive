@@ -122,13 +122,10 @@ function App() {
             </section> </div>)}
 
           {view === 'comunidade_list' && (
-            <div className="w-full min-h-screen imagem-bg px-5 py-10">
-            <section className="max-w-4xl mx-auto">
-              <ComunidadeList onOpenComunidade={(id) => {
-                setComunidadeId(id);
-                setView('comunidade_open');
-              }} />
-            </section></div>
+            <ComunidadeList onOpenComunidade={(id) => {
+              setComunidadeId(id);
+              setView('comunidade_open');
+            }} />
           )}
 
           {view === 'comunidade_open' && comunidadeId !== null && (
