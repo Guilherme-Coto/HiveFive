@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Login } from './components/Login';
 import { Registo } from './components/Registo';
+import { PaginaPerfil } from './components/PaginaPerfil';
 
 //import { TopicoList } from './components/Topico'
 import { AuthProvider } from './context/AuthContext';
@@ -13,17 +14,66 @@ import { SubComunidadePage } from './components/SubComunidades/SubComunidadePage
 import { motion } from "framer-motion";
 
 
-type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open';
+type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'perfil';
 
 function App() {
   const [view, setView] = useState<View>('home');
   const [comunidadeId, setComunidadeId] = useState<number | null>(null);
   const [subComunidadeId, setSubComunidadeId] = useState<number | null>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userAvatar, setUserAvatar] = useState<string | undefined>(undefined);
+
+  const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
+  const [userId, setUserId] = useState<string | null>(localStorage.getItem('userId'));
+  const [username, setUsername] = useState<string | null>(localStorage.getItem('nome'));
+
+  const handleLoginSuccess = (avatarUrlDoBackend?: string, usernameDoBackend?: string) => {
+      setIsLoggedIn(true);
+      if (usernameDoBackend) {
+        localStorage.setItem('nome', usernameDoBackend);
+        setUsername(usernameDoBackend);
+      }
+
+      if (avatarUrlDoBackend) {
+          const urlCompletaDaFoto = `http://localhost:3000/${avatarUrlDoBackend}`;
+          setUserAvatar(urlCompletaDaFoto);
+      } else {
+          setUserAvatar(undefined);
+      }
+      setView('comunidade_list');
+    };
+
+  const logout = async () => {
+    if (token) {
+      try {
+        await fetch('http://localhost:3000/api/auth/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      } catch (error) {
+        console.error('Erro no logout via API:', error);
+      }
+    }
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('nome');
+    setToken(null);
+    setUserId(null);
+    setUserAvatar(undefined);
+    setIsLoggedIn(false);
+    setView('home');
+  };
 
   return (
     <AuthProvider>
       <div className="min-h-screen bg-[#f7e9a1]" style={{overflow: "hidden"}}>
-        <Navbar setView={(v) => setView(v as View)} currentView={view} />
+        <Navbar
+          setView={(v) => setView(v as View)}
+          currentView={view}
+          isLoggedIn={isLoggedIn}
+          userAvatar={userAvatar}
+          onLogout={logout}
+        />
         <main>
 
           {view === 'home' && (
@@ -57,18 +107,18 @@ function App() {
               </motion.p>
             </div>
           )}
-          
+
           {view === 'login' && (
               <div className="w-full imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
-              <Login onLogin={() => setView('comunidade_list')} />
+              <Login onLogin={(avatarDoUser) => handleLoginSuccess(avatarDoUser)} />
             </section>
           </div>
           )}
           {view == 'registo' && 
           (<div className="w-full min-h-screen imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
-            <Registo onRegistar={() => setView('login')}/>
+            <Registo onRegistar={(newUser) => handleLoginSuccess(newUser?.avatar)} />
             </section> </div>)}
 
           {view === 'comunidade_list' && (
@@ -116,6 +166,19 @@ function App() {
                 onVoltar={() => setView('comunidade_user')}
               />
             </section>
+          )}
+
+          {view === 'perfil' && (
+                <PaginaPerfil
+                  userId={userId}
+                  userAvatar={userAvatar}
+                  username={username || "utilizador"}
+                  setView={(v) => setView(v as View)}
+                  onOpenComunidade={(id) => {
+                    setComunidadeId(id);
+                    setView('comunidade_open');
+                  }}
+                />
           )}
         </main>
       </div>

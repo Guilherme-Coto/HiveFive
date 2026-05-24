@@ -6,7 +6,7 @@
 @tailwind components;
 @tailwind utilities;
 
-input, textarea, select, option {
+.input, textarea, select, option{
   width: 100%;
   padding: 8px;
   margin: 8px 0;
@@ -16,6 +16,29 @@ input, textarea, select, option {
   outline: none;
   transition: border-color 0.3s;
 }
+
+.file {
+  width: 100%;
+  padding: 8px 0;
+  background-color: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+.file::file-selector-button {
+  padding: 8px 16px;
+  border: 2px solid #bdbdbb;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.file::file-selector-button:hover {
+  border-color: #faf0ba;
+}
+
 .caixa{
   width: 100%;
   padding: 8px;
@@ -27,11 +50,11 @@ input, textarea, select, option {
   transition: border-color 0.3s;
 }
 
-input:hover{
+.input:hover{
     border-color: #faf0ba;
 }
 
-input:focus {
+.input:focus {
   border-color: #f7e9a1;
 }
 
@@ -45,7 +68,7 @@ textarea:focus{
 }
 
 .imagem-bg{
-  background-image: url('../public/bg.png');
+  background-image: url('../bg.png');
   background-position: center;
   width: 99vw;
   position: relative;
@@ -55,6 +78,12 @@ textarea:focus{
   overflow: hidden;
 }
 
+.imagem-bgrelva{
+  background-image: url('../bgrelva.png');
+  background-position: center 80%;
+
+  overflow: hidden;
+}
 
 .font-climate{
   font-family: "Climate Crisis", sans-serif;
@@ -83,7 +112,18 @@ textarea:focus{
 }
 
 
-/* No teu ficheiro CSS global */
+.btn-fechar {
+  transition: transform 0.1s ease-in-out;
+}
+
+.btn-fechar:hover {
+  transform: scale(1.1);
+}
+
+.btn-fechar:active {
+  transform: scale(1.3);
+}
+
 @keyframes float {
   0% { transform: translateY(0px) rotate(12deg); }
   50% { transform: translateY(-10px) rotate(14deg); }
