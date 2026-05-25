@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import { PublicacaoList } from "./Publicacoes/PublicacaoList";
 
 interface Comunidade {
   comunidadeId: number;
@@ -84,10 +85,8 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
           </div>
 
           <div className="p-6 min-h-[250px] bg-[#f7e9a1]">
-            {activeAba === 'posts' && (
-              <div className="flex flex-col items-center justify-center text-center py-8 opacity-60 texto">
-                <p>Ainda não fizeste nenhuma publicação.</p>
-              </div>
+            {activeAba === 'posts' && userId && (
+              <PublicacaoList utilizadorId={Number(userId)} />
             )}
             {activeAba === 'comunidades' && (
               <div className="flex flex-col gap-4 max-w-md mx-auto py-2 texto" >
@@ -106,10 +105,8 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
                 </button>
               </div>
             )}
-            {activeAba === 'guardado' && (
-              <div className="flex flex-col items-center justify-center text-center py-8 opacity-60 texto">
-                <p>Aqui vão aparecer os teus posts guardados.</p>
-              </div>
+            {activeAba === 'guardado' && userId && (
+              <PublicacaoList utilizadorId={Number(userId)} salvos />
             )}
           </div>
         </div>

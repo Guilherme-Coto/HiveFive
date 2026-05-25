@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { PublicacaoCreate } from "../Publicacoes/PublicacaoCreate";
+import { PublicacaoList } from "../Publicacoes/PublicacaoList";
 //import { useAuth } from '../../context/AuthContext';
 
 interface Comunidade { 
@@ -35,6 +37,8 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
   const [membros, setMembros] = useState<Membro[] | []>([]);
   const [loading, setLoading] = useState(true);
   const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
+  const [mostrarFormPublicacao, setMostrarFormPublicacao] = useState(false);
+  const [refreshPublicacoes, setRefreshPublicacoes] = useState(0);
 
   //const { userId } = useAuth();
 
@@ -109,19 +113,24 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
           </div>
           {/*botão para adicionar uma publicação*/}
           <button
+            onClick={() => setMostrarFormPublicacao(!mostrarFormPublicacao)}
             className="w-full rounded-2xl border-2 border-dashed py-4 text-sm font-bold transition-all duration-150 hover:opacity-80 active:scale-95"
-            style={{ borderColor: BROWN, color: BROWN, background: `${YELLOW}88` }}>
-            + Adicionar publicação
+            style={{ borderColor: BROWN, color: BROWN, background: `${YELLOW}88` }}
+          >
+            {mostrarFormPublicacao ? "Cancelar" : "+ Adicionar publicação"}
           </button>
-          {/*Publicações, Diogo modifica aqui para mostrar as publicações*/}
-          <div
-            className="rounded-2xl border-2 p-6 flex flex-col items-center justify-center gap-3 min-h-[300px]"
-            style={{ background: `${YELLOW}66`, borderColor: `${BROWN}55`, boxShadow: `4px 4px 0px ${BROWN}33` }}>
-            {/*emoji da abelha fixe*/}
-            <span className="text-4xl">🐝</span>
-            <p className="text-sm font-semibold text-center" style={{ color: BROWN_LITE }}>
-              Ainda não há publicações aqui.<br />Sê o primeiro a partilhar!</p>
-          </div>
+
+          {mostrarFormPublicacao && (
+            <PublicacaoCreate
+              comunidadeId={comunidadeId}
+              onCreated={() => {
+                setMostrarFormPublicacao(false);
+                setRefreshPublicacoes((v) => v + 1);
+              }}
+            />
+          )}
+
+          <PublicacaoList comunidadeId={comunidadeId} refreshKey={refreshPublicacoes} />
         </div>
         <div
           className="w-72 shrink-0 rounded-2xl border-2 overflow-hidden"
