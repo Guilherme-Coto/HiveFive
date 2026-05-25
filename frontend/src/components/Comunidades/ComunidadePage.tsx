@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { useAuth } from '../../context/AuthContext';
-
+//import { useAuth } from '../../context/AuthContext';
 
 interface Comunidade { 
   comunidadeId: number; 
@@ -11,12 +10,11 @@ interface Comunidade {
   topico: string;
 }
 
-interface SubComunidade {
-  comunidadeId: number,
-  nome: string,
-  descricao: string,
-  regras: string,
-  comunidadePai: number
+interface Membro {
+  id: number;
+  nome: string;
+  email: string;
+  avatar: string;
 }
 
 interface Props {
@@ -25,14 +23,20 @@ interface Props {
   onOpenSubComunidade: (id: number) => void;
 }
 
+const YELLOW  = '#FAEAA0';
+const BROWN   = '#3B1F0E';
+const BROWN_LITE = '#5C3A1E';
+const YELLOW_2 = '#F5D96B';
+
+type tabLateral = 'info' | 'membros'; //uso para as tabs
+
 export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: Props) => {
   const [comunidade, setComunidade] = useState<Comunidade | null>(null); 
+  const [membros, setMembros] = useState<Membro[] | []>([]);
   const [loading, setLoading] = useState(true);
-  const [subcomunidade, setSubComunidade] = useState<SubComunidade[]>([]);
-  const [joining, setJoining] = useState<number | null>(null);
-  const [subcomunidadeUser, setSubComunidadeUser] = useState<number[]>([]);
+  const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
 
-  const { userId } = useAuth();
+  //const { userId } = useAuth();
 
   const fetchComunidade = useCallback(async () => {
     setLoading(true);
@@ -42,22 +46,17 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
     try{
       setLoading(true)      
 
-      const [subComunidade, comunidade_atual, subcomunidades_user] = await Promise.all([
-        axios.get(`http://localhost:3000/comunidade/${comunidadeId}/subcomunidade`,{
-          headers: { Authorization: `Bearer ${token}` }
-        }),
+      const [comunidade_atual, membros] = await Promise.all([
         axios.get(`http://localhost:3000/comunidade/${comunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get(`http://localhost:3000/utilizador/${userId}/subcomunidade`,{
+        axios.get(`http://localhost:3000/comunidade/${comunidadeId}/membro`, {
           headers: { Authorization: `Bearer ${token}` }
-        })
+        }),
       ]);
 
       setComunidade(comunidade_atual.data);
-      setSubComunidade(subComunidade.data);
-      setSubComunidadeUser(subcomunidades_user.data.map((s: SubComunidade) => s.comunidadeId)); //vai buscar as subcomunidades
-
+      setMembros(membros.data.map((m: any) => m.utilizador));
     }
     catch(error){
       console.log("Erro ao carregar a comunidade: ", error)
@@ -68,65 +67,145 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
     }
   }, [comunidadeId]); 
 
-  const handleJuntar = useCallback((comunidadeId: number) => {
-    if (!userId) return;
-
-    setJoining(comunidadeId); 
-    const token = localStorage.getItem("authToken");
-
-    axios.post(`http://localhost:3000/subcomunidade/${comunidadeId}/membro`, 
-      { id_utilizador: userId },
-      { headers: { Authorization: `Bearer ${token}` } }
-    )
-    .then(() => {
-      alert('Entraste na comunidade!');
-      setJoining(null);
-      fetchComunidade();
-    })
-    .catch(error => {
-      console.error('Erro ao entrar na comunidade:', error);
-      alert('Erro ao entrar na comunidade.');
-      setJoining(null);
-    });
-  }, [userId]);
-
 
   useEffect(() => { fetchComunidade(); }, [fetchComunidade]);
 
-  if (loading) return <div className="text-center animate-pulse py-20">A carregar comunidade...</div>;
-  if (!comunidade) return <div className="text-center py-20">Comunidade não encontrada.</div>;
+  if (loading) return (
+    <div className="text-center animate-pulse py-20 text-lg font-semibold" style={{ color: BROWN }}>
+      A carregar comunidade...
+    </div>
+  );
+  if (!comunidade) return (
+    <div className="text-center py-20 font-semibold" style={{ color: BROWN }}>
+      Comunidade não encontrada.
+    </div>
+  );
 
   return (
-    <div>
-      <div>
-        <button onClick={onVoltar}>← Voltar</button>
-        <h1>Comunidade {comunidade.nome}</h1> 
-        <p>{comunidade.descricao}</p>
-        <p>{comunidade.regras}</p>
+    <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
+      <div className="flex items-center gap-3 mb-8">
+        <button
+          onClick={onVoltar}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-x-1"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Voltar
+        </button>
+
+        <button
+          onClick={() => onOpenSubComunidade(comunidadeId)}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
+          style={{ borderColor: BROWN, color: YELLOW, background: BROWN }}
+        >
+          Explorar Sub-Comunidades
+        </button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {subcomunidade.map(s => (
-        <div key={s.comunidadeId} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200
-          hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          
-          <p><span className="text-base font-bold text-slate-800">Nome: </span>{s.nome}</p>
-          <p><span className="text-base font-bold mt-1">Descrição: </span>{s.descricao}</p>
-          <p><span className="text-base font-bold mt-1">Regras: </span>{s.regras}</p>
-          <div className="flex gap-2 mt-4">
-            <button 
-                onClick={() => handleJuntar(s.comunidadeId)}
-                disabled={joining === s.comunidadeId || subcomunidadeUser.includes(s.comunidadeId)} 
-                className="bg-yellow-400 px-4 py-2 rounded-lg hover:bg-yellow-500 disabled:opacity-50">
-                {joining === s.comunidadeId ? 'A juntar...' : 'Juntar'}
-            </button>
-            <button 
-                onClick={() => onOpenSubComunidade(s.comunidadeId)}
-                className="bg-slate-800 text-white px-4 py-2 rounded-lg hover:bg-slate-700">
-                Ver
-            </button>
+      <div className="flex gap-6 items-start">
+        <div className="flex flex-col gap-5 flex-1 min-w-0">
+          <div
+            className="rounded-2xl p-6 border-2"
+            style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
+            <h1 className="text-center text-2xl font-bold mb-1" style={{ color: BROWN }}>Bem vindo à {comunidade.nome}</h1>
+          </div>
+          {/*botão para adicionar uma publicação*/}
+          <button
+            className="w-full rounded-2xl border-2 border-dashed py-4 text-sm font-bold transition-all duration-150 hover:opacity-80 active:scale-95"
+            style={{ borderColor: BROWN, color: BROWN, background: `${YELLOW}88` }}>
+            + Adicionar publicação
+          </button>
+          {/*Publicações, Diogo modifica aqui para mostrar as publicações*/}
+          <div
+            className="rounded-2xl border-2 p-6 flex flex-col items-center justify-center gap-3 min-h-[300px]"
+            style={{ background: `${YELLOW}66`, borderColor: `${BROWN}55`, boxShadow: `4px 4px 0px ${BROWN}33` }}>
+            {/*emoji da abelha fixe*/}
+            <span className="text-4xl">🐝</span>
+            <p className="text-sm font-semibold text-center" style={{ color: BROWN_LITE }}>
+              Ainda não há publicações aqui.<br />Sê o primeiro a partilhar!</p>
           </div>
         </div>
-      ))}
+        <div
+          className="w-72 shrink-0 rounded-2xl border-2 overflow-hidden"
+          style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
+          <div className="grid grid-cols-2 border-b-2" style={{ borderColor: BROWN }}>
+            <button
+              onClick={() => setTabLateral('info')}
+              className="py-3 text-sm font-bold transition-all duration-150"
+              style={tabLateral === 'info'
+                ? { background: BROWN, color: YELLOW }
+                : { background: 'transparent', color: BROWN }
+              }>
+              Info
+            </button>
+            <button
+              onClick={() => setTabLateral('membros')}
+              className="py-3 text-sm font-bold border-l-2 transition-all duration-150"
+              style={tabLateral === 'membros'
+                ? { background: BROWN, color: YELLOW, borderColor: BROWN }
+                : { background: 'transparent', color: BROWN, borderColor: BROWN }
+              }>
+              Membros
+            </button>
+          </div>
+          {/*mostra informação*/}
+          <div className="p-4 flex flex-col gap-3">
+            {/*tab das infos da comunidade*/}
+            {tabLateral === 'info' && (
+              <>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN_LITE }}>
+                  Sobre
+                </p>
+                <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
+                  {comunidade.descricao}
+                </p>
+                <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
+                    Regras
+                  </p>
+                  <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
+                    {comunidade.regras}
+                  </p>
+                </div>
+                <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
+                    Tópico
+                  </p>
+                  <span
+                    className="inline-block text-xs font-bold px-3 py-1 rounded-full border-2"
+                    style={{ borderColor: BROWN, color: BROWN, background: BROWN_LITE }}
+                  >
+                    {comunidade.topico}
+                  </span>
+                </div>
+              </>
+            )}
+            {/*tab dos membros*/}
+            {tabLateral === 'membros' && (
+              <>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN_LITE }}>
+                  Membros ({membros.length})
+                </p>
+                {membros.length === 0 && (
+                  <p className="text-sm font-semibold text-center py-6" style={{ color: BROWN_LITE }}>
+                    Sem membros ainda.
+                  </p>
+                )}
+                {membros.map(m => (
+                  <div key={m.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: `${BROWN}22` }}>
+                    <div
+                      className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
+                      style={{ borderColor: BROWN, background: YELLOW_2 }}>
+                      {m.avatar
+                        ? <img src={`http://localhost:3000/${m.avatar}`} alt={m.nome} className="w-full h-full object-cover" />
+                        : <span className="text-xs font-bold" style={{ color: BROWN }}>{m.nome.charAt(0).toUpperCase()}</span>
+                      }
+                    </div>
+                    <span className="text-sm font-semibold truncate" style={{ color: BROWN }}>{m.nome}</span>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

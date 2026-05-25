@@ -10,11 +10,12 @@ import { ComunidadeList } from './components/Comunidades/ComunidadeList';
 import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
 import { ComunidadePage } from './components/Comunidades/ComunidadePage';
 import { ComunidadeUserList} from './components/Comunidades/ComunidadeUserList';
+import { SubComunidadeList } from './components/SubComunidades/SubComunidadeList';
 import { SubComunidadePage } from './components/SubComunidades/SubComunidadePage';
 import { motion } from "framer-motion";
 
 
-type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'perfil';
+type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 'perfil';
 
 function App() {
   const [view, setView] = useState<View>('home');
@@ -129,18 +130,23 @@ function App() {
           )}
 
           {view === 'comunidade_open' && comunidadeId !== null && (
-            <div className="w-full min-h-screen imagem-bg px-5 py-10">
-            <section className="max-w-4xl mx-auto">
-              <ComunidadePage 
-                comunidadeId={comunidadeId} 
-                onVoltar={() => setView('comunidade_user')}
-                onOpenSubComunidade={(id) => {
-                  setSubComunidadeId(id);
-                  setView('subcomunidade_open');
-                }}
-              />
-            </section></div>
+            <ComunidadePage 
+              comunidadeId={comunidadeId} 
+              onVoltar={() => setView('comunidade_list')}
+              onOpenSubComunidade={(id) => {
+                setSubComunidadeId(id);
+                setView('subcomunidade_list');
+              }}
+            />
           )}
+          {view == 'subcomunidade_list' && comunidadeId !== null && (
+            <SubComunidadeList
+              comunidadeId={comunidadeId}
+              onOpenSubComunidade={() => setView('comunidade_list')}
+              onVoltar={() => setView('comunidade_list')}
+            />
+          )}
+
           {view == 'comunidade_create' && (
             <div className="w-full min-h-screen imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
