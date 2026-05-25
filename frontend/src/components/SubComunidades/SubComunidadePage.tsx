@@ -15,6 +15,14 @@ interface Props {
   onVoltar: () => void;
 }
 
+const YELLOW  = '#FAEAA0';
+const BROWN   = '#3B1F0E';
+const BROWN_LITE = '#5C3A1E';
+const YELLOW_2 = '#F5D96B';
+
+type tabLateral = 'info' | 'membros'; //uso para as tabs
+
+
 export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
   const [subcomunidade, setSubComunidade] = useState<SubComunidade>();
   const [loading, setLoading] = useState(true);
@@ -70,11 +78,131 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
   }
 
   return (
-    <div>
-      <button onClick={onVoltar}>← Voltar</button>
-      <h1>Sub-Comunidade {subcomunidade.nome}</h1> 
-      <p>{subcomunidade.descricao}</p>
-      <p>{subcomunidade.regras}</p>
+    <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
+      <div className="flex items-center gap-3 mb-8">
+        <button
+          onClick={onVoltar}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-x-1"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Voltar
+        </button>
+
+        <button
+          onClick={() => onOpenSubComunidade(comunidadeId)}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
+          style={{ borderColor: BROWN, color: YELLOW, background: BROWN }}
+        >
+          Explorar Sub-Comunidades
+        </button>
+      </div>
+      <div className="flex gap-6 items-start">
+        <div className="flex flex-col gap-5 flex-1 min-w-0">
+          <div
+            className="rounded-2xl p-6 border-2"
+            style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
+            <h1 className="text-center text-2xl font-bold mb-1" style={{ color: BROWN }}>Bem vindo à {comunidade.nome}</h1>
+          </div>
+          {/*botão para adicionar uma publicação*/}
+          <button
+            className="w-full rounded-2xl border-2 border-dashed py-4 text-sm font-bold transition-all duration-150 hover:opacity-80 active:scale-95"
+            style={{ borderColor: BROWN, color: BROWN, background: `${YELLOW}88` }}>
+            + Adicionar publicação
+          </button>
+          {/*Publicações, Diogo modifica aqui para mostrar as publicações*/}
+          <div
+            className="rounded-2xl border-2 p-6 flex flex-col items-center justify-center gap-3 min-h-[300px]"
+            style={{ background: `${YELLOW}66`, borderColor: `${BROWN}55`, boxShadow: `4px 4px 0px ${BROWN}33` }}>
+            {/*emoji da abelha fixe*/}
+            <span className="text-4xl">🐝</span>
+            <p className="text-sm font-semibold text-center" style={{ color: BROWN_LITE }}>
+              Ainda não há publicações aqui.<br />Sê o primeiro a partilhar!</p>
+          </div>
+        </div>
+        <div
+          className="w-72 shrink-0 rounded-2xl border-2 overflow-hidden"
+          style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
+          <div className="grid grid-cols-2 border-b-2" style={{ borderColor: BROWN }}>
+            <button
+              onClick={() => setTabLateral('info')}
+              className="py-3 text-sm font-bold transition-all duration-150"
+              style={tabLateral === 'info'
+                ? { background: BROWN, color: YELLOW }
+                : { background: 'transparent', color: BROWN }
+              }>
+              Info
+            </button>
+            <button
+              onClick={() => setTabLateral('membros')}
+              className="py-3 text-sm font-bold border-l-2 transition-all duration-150"
+              style={tabLateral === 'membros'
+                ? { background: BROWN, color: YELLOW, borderColor: BROWN }
+                : { background: 'transparent', color: BROWN, borderColor: BROWN }
+              }>
+              Membros
+            </button>
+          </div>
+          {/*mostra informação*/}
+          <div className="p-4 flex flex-col gap-3">
+            {/*tab das infos da comunidade*/}
+            {tabLateral === 'info' && (
+              <>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN_LITE }}>
+                  Sobre
+                </p>
+                <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
+                  {comunidade.descricao}
+                </p>
+                <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
+                    Regras
+                  </p>
+                  <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
+                    {comunidade.regras}
+                  </p>
+                </div>
+                <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
+                    Tópico
+                  </p>
+                  <span
+                    className="inline-block text-xs font-bold px-3 py-1 rounded-full border-2"
+                    style={{ borderColor: BROWN, color: BROWN, background: BROWN_LITE }}
+                  >
+                    {comunidade.topico}
+                  </span>
+                </div>
+              </>
+            )}
+            {/*tab dos membros*/}
+            {tabLateral === 'membros' && (
+              <>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN_LITE }}>
+                  Membros ({membros.length})
+                </p>
+                {membros.length === 0 && (
+                  <p className="text-sm font-semibold text-center py-6" style={{ color: BROWN_LITE }}>
+                    Sem membros ainda.
+                  </p>
+                )}
+                {membros.map(m => (
+                  <div key={m.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: `${BROWN}22` }}>
+                    <div
+                      className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
+                      style={{ borderColor: BROWN, background: YELLOW_2 }}>
+                      {m.avatar
+                        ? <img src={`http://localhost:3000/${m.avatar}`} alt={m.nome} className="w-full h-full object-cover" />
+                        : <span className="text-xs font-bold" style={{ color: BROWN }}>{m.nome.charAt(0).toUpperCase()}</span>
+                      }
+                    </div>
+                    <span className="text-sm font-semibold truncate" style={{ color: BROWN }}>{m.nome}</span>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

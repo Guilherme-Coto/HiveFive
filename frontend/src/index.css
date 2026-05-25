@@ -6,7 +6,7 @@
 @tailwind components;
 @tailwind utilities;
 
-.input, textarea, select, option{
+input, textarea, select, option{
   width: 100%;
   padding: 8px;
   margin: 8px 0;
