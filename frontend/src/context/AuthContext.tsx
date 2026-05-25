@@ -14,7 +14,13 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem('authToken');
+    const savedToken = localStorage.getItem('authToken');
+
+    if (savedToken) {
+      api.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
+    }
+
+    return savedToken;
   });
   
   const [userId, setUserId] = useState<number | null>(() => {
@@ -40,6 +46,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.log('Resposta da API:', response.data);
       const newToken = response.data.token;
       const payload = JSON.parse(atob(newToken.split('.')[1]));
+
+      localStorage.setItem('authToken', newToken);
+      api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+
       setUserId(payload.id); 
       setToken(newToken);
 
@@ -51,6 +61,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = () => {
+    localStorage.removeItem('authToken');
     setToken(null);
     setUserId(null); 
   };
