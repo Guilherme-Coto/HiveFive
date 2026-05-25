@@ -15,9 +15,16 @@ interface Props {
   onVoltar: () => void;
 }
 
+interface Membro {
+  id: number;
+  nome: string;
+  email: string;
+  avatar: string;
+}
+
 const YELLOW  = '#FAEAA0';
-const BROWN   = '#3B1F0E';
-const BROWN_LITE = '#5C3A1E';
+const BROWN   = '#4f3119';
+const BROWN_LITE = '#4f3119';
 const YELLOW_2 = '#F5D96B';
 
 type tabLateral = 'info' | 'membros'; //uso para as tabs
@@ -25,10 +32,13 @@ type tabLateral = 'info' | 'membros'; //uso para as tabs
 
 export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
   const [subcomunidade, setSubComunidade] = useState<SubComunidade>();
+  const [membros, setMembros] = useState<Membro[] | []>([]);
   const [loading, setLoading] = useState(true);
-  //const [subcomunidadeUser, setSubComunidadeUser] = useState<number[]>([]);
+  const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
 
   const { userId } = useAuth();
+
+  console.log("ID da subcomunidade",subComunidadeId);
 
   const fetchSubComunidade = useCallback(async () => {
 
@@ -38,19 +48,17 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
 
     try {
       setLoading(true);
-      const [subcomunidade_atual] = await Promise.all([
+      const [subcomunidade_atual, membros] = await Promise.all([
         axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        /*
-        axios.get(`http://localhost:3000/utilizador/${userId}/subcomunidade`, {
+        axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}/membro`, {
           headers: { Authorization: `Bearer ${token}` }
-        })
-          */
+        }),
       ]);
 
       setSubComunidade(subcomunidade_atual.data);
-      //setSubComunidadeUser(subcomunidades_user.data.map((s: SubComunidade) => s.comunidadeId));
+      setMembros(membros.data.map((m: any) => m.utilizador));
     } catch (error) {
       console.error("Erro ao carregar a comunidade: ", error);
       alert("Erro ao carregar a comunidade ou as subcomunidades");
@@ -87,21 +95,13 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
         >
           Voltar
         </button>
-
-        <button
-          onClick={() => onOpenSubComunidade(comunidadeId)}
-          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
-          style={{ borderColor: BROWN, color: YELLOW, background: BROWN }}
-        >
-          Explorar Sub-Comunidades
-        </button>
       </div>
       <div className="flex gap-6 items-start">
         <div className="flex flex-col gap-5 flex-1 min-w-0">
           <div
             className="rounded-2xl p-6 border-2"
             style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
-            <h1 className="text-center text-2xl font-bold mb-1" style={{ color: BROWN }}>Bem vindo à {comunidade.nome}</h1>
+            <h1 className="text-center text-2xl font-bold mb-1" style={{ color: BROWN }}>Bem vindo à {subcomunidade.nome}</h1>
           </div>
           {/*botão para adicionar uma publicação*/}
           <button
@@ -151,26 +151,15 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
                   Sobre
                 </p>
                 <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
-                  {comunidade.descricao}
+                  {subcomunidade.descricao}
                 </p>
                 <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
                   <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
                     Regras
                   </p>
                   <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
-                    {comunidade.regras}
+                    {subcomunidade.regras}
                   </p>
-                </div>
-                <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
-                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
-                    Tópico
-                  </p>
-                  <span
-                    className="inline-block text-xs font-bold px-3 py-1 rounded-full border-2"
-                    style={{ borderColor: BROWN, color: BROWN, background: BROWN_LITE }}
-                  >
-                    {comunidade.topico}
-                  </span>
                 </div>
               </>
             )}

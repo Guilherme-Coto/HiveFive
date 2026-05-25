@@ -50,11 +50,11 @@ input, textarea, select, option{
   transition: border-color 0.3s;
 }
 
-.input:hover{
+input:hover{
     border-color: #faf0ba;
 }
 
-.input:focus {
+input:focus {
   border-color: #f7e9a1;
 }
 
@@ -97,6 +97,7 @@ textarea:focus{
 
 .font-climate{
   font-family: "Climate Crisis", sans-serif;
+  letter-spacing: 0.1px;
   font-optical-sizing: auto;
   font-weight: 400;
   font-style: normal;

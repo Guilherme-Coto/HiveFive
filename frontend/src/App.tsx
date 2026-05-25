@@ -133,16 +133,18 @@ function App() {
             <ComunidadePage 
               comunidadeId={comunidadeId} 
               onVoltar={() => setView('comunidade_list')}
-              onOpenSubComunidade={(id) => {
-                setSubComunidadeId(id);
-                setView('subcomunidade_list');
-              }}
+              onOpenSubComunidade={() =>
+                setView('subcomunidade_list')
+              }
             />
           )}
           {view == 'subcomunidade_list' && comunidadeId !== null && (
             <SubComunidadeList
               comunidadeId={comunidadeId}
-              onOpenSubComunidade={() => setView('comunidade_list')}
+              onOpenSubComunidade={(id) => {
+                setSubComunidadeId(id);
+                setView('subcomunidade_open')
+              }}
               onVoltar={() => setView('comunidade_list')}
             />
           )}
@@ -156,10 +158,12 @@ function App() {
           {view == 'comunidade_user' && (
             <div className="w-full min-h-screen imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
-              <ComunidadeUserList onOpenComunidade={(id) => {
-                setComunidadeId(id);
-                setView('comunidade_open');
-              }} />
+              <ComunidadeUserList 
+                onOpenComunidade={(id) => {
+                  setComunidadeId(id);
+                  setView('comunidade_open');
+                }}
+                />
             </section></div>
           )}
           {view == 'subcomunidade_open' && subComunidadeId !== null && (
