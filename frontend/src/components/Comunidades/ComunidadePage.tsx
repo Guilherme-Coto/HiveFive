@@ -26,8 +26,8 @@ interface Props {
 }
 
 const YELLOW  = '#FAEAA0';
-const BROWN   = '#3B1F0E';
-const BROWN_LITE = '#5C3A1E';
+const BROWN   = '#4f3119';
+const BROWN_LITE = '#4f3119';
 const YELLOW_2 = '#F5D96B';
 
 type tabLateral = 'info' | 'membros'; //uso para as tabs

@@ -16,8 +16,8 @@ interface Props {
 
 //cores da página
 const YELLOW = '#FAEAA0';
-const BROWN  = '#3B1F0E';
-const BROWN_LITE = '#5C3A1E';
+const BROWN  = '#4f3119';
+const BROWN_LITE = '#4f3119';
 
 const CARDS_POR_PAGINA = 6; //esta variável diz quantos cards tem por página
 

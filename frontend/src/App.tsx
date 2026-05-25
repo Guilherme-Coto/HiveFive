@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Login } from './components/Login';
 import { Registo } from './components/Registo';
 import { PaginaPerfil } from './components/PaginaPerfil';
 
 //import { TopicoList } from './components/Topico'
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ComunidadeList } from './components/Comunidades/ComunidadeList';
 import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
 import { ComunidadePage } from './components/Comunidades/ComunidadePage';
@@ -17,19 +17,28 @@ import { motion } from "framer-motion";
 
 type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 'perfil';
 
-function App() {
+function AppContent() {
+  const { token, userId, logout: authLogout } = useAuth();
   const [view, setView] = useState<View>('home');
   const [comunidadeId, setComunidadeId] = useState<number | null>(null);
   const [subComunidadeId, setSubComunidadeId] = useState<number | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   const [userAvatar, setUserAvatar] = useState<string | undefined>(undefined);
 
-  const [token, setToken] = useState<string | null>(localStorage.getItem('authToken'));
-  const [userId, setUserId] = useState<string | null>(localStorage.getItem('userId'));
+  const isLoggedIn = !!token;
   const [username, setUsername] = useState<string | null>(localStorage.getItem('nome'));
 
+  useEffect(() => {
+    if (token) {
+      if (view === 'home' || view === 'login' || view === 'registo') {
+        setView('comunidade_list');
+      }
+    } else {
+      setView('home');
+    }
+  }, [token]);
+
   const handleLoginSuccess = (avatarUrlDoBackend?: string, usernameDoBackend?: string) => {
-      setIsLoggedIn(true);
       if (usernameDoBackend) {
         localStorage.setItem('nome', usernameDoBackend);
         setUsername(usernameDoBackend);
@@ -44,7 +53,7 @@ function App() {
       setView('comunidade_list');
     };
 
-  const logout = async () => {
+  const handleLogout = async () => {
     if (token) {
       try {
         await fetch('http://localhost:3000/api/auth/logout', {
@@ -55,25 +64,23 @@ function App() {
         console.error('Erro no logout via API:', error);
       }
     }
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('userId');
+
     localStorage.removeItem('nome');
-    setToken(null);
-    setUserId(null);
     setUserAvatar(undefined);
-    setIsLoggedIn(false);
+    setUsername(null);
+
+    authLogout();
     setView('home');
   };
 
   return (
-    <AuthProvider>
       <div className="min-h-screen bg-[#f7e9a1]" style={{overflow: "hidden"}}>
         <Navbar
           setView={(v) => setView(v as View)}
           currentView={view}
           isLoggedIn={isLoggedIn}
           userAvatar={userAvatar}
-          onLogout={logout}
+          onLogout={handleLogout}
         />
         <main>
 
@@ -116,7 +123,7 @@ function App() {
             </section>
           </div>
           )}
-          {view == 'registo' && 
+          {view == 'registo' &&
           (<div className="w-full min-h-screen imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
             <Registo onRegistar={(newUser) => handleLoginSuccess(newUser?.avatar)} />
@@ -130,19 +137,21 @@ function App() {
           )}
 
           {view === 'comunidade_open' && comunidadeId !== null && (
-            <ComunidadePage 
-              comunidadeId={comunidadeId} 
+            <ComunidadePage
+              comunidadeId={comunidadeId}
               onVoltar={() => setView('comunidade_list')}
-              onOpenSubComunidade={(id) => {
-                setSubComunidadeId(id);
-                setView('subcomunidade_list');
-              }}
+              onOpenSubComunidade={() =>
+                setView('subcomunidade_list')
+              }
             />
           )}
           {view == 'subcomunidade_list' && comunidadeId !== null && (
             <SubComunidadeList
               comunidadeId={comunidadeId}
-              onOpenSubComunidade={() => setView('comunidade_list')}
+              onOpenSubComunidade={(id) => {
+                setSubComunidadeId(id);
+                setView('subcomunidade_open')
+              }}
               onVoltar={() => setView('comunidade_list')}
             />
           )}
@@ -156,16 +165,18 @@ function App() {
           {view == 'comunidade_user' && (
             <div className="w-full min-h-screen imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
-              <ComunidadeUserList onOpenComunidade={(id) => {
-                setComunidadeId(id);
-                setView('comunidade_open');
-              }} />
+              <ComunidadeUserList
+                onOpenComunidade={(id) => {
+                  setComunidadeId(id);
+                  setView('comunidade_open');
+                }}
+                />
             </section></div>
           )}
           {view == 'subcomunidade_open' && subComunidadeId !== null && (
             <section>
-              <SubComunidadePage 
-                subComunidadeId={subComunidadeId} 
+              <SubComunidadePage
+                subComunidadeId={subComunidadeId}
                 onVoltar={() => setView('comunidade_user')}
               />
             </section>
@@ -185,8 +196,13 @@ function App() {
           )}
         </main>
       </div>
-    </AuthProvider>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
