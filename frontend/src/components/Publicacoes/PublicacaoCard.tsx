@@ -22,11 +22,13 @@ export interface Publicacao {
 interface Props {
   publicacao: Publicacao;
   onChanged?: () => void;
+  nomeDonoPerfil?: string;
 }
 
-export const PublicacaoCard = ({ publicacao, onChanged }: Props) => {
+export const PublicacaoCard = ({ publicacao, onChanged, nomeDonoPerfil }: Props) => {
   const id = publicacao.id ?? publicacao.publicacaoId;
-
+  const nome = publicacao.utilizador?.nome || publicacao.user?.nome || nomeDonoPerfil || "Utilizador";
+  const primeiraLetra = nome.charAt(0).toUpperCase();
   const [loading, setLoading] = useState(false);
 
   const token = localStorage.getItem("token");
@@ -79,7 +81,7 @@ export const PublicacaoCard = ({ publicacao, onChanged }: Props) => {
     <div className="rounded-2xl border-2 p-5 bg-[#FAEAA0] border-[#3B1F0E] shadow-[4px_4px_0px_#3B1F0E]">
       <div className="mb-3 flex items-center gap-2">
         <div className="w-9 h-9 rounded-full bg-[#3B1F0E] text-[#FAEAA0] flex items-center justify-center font-bold">
-          {(publicacao.utilizador?.nome || publicacao.utilizador?.username || "U")[0]}
+          {primeiraLetra}
         </div>
 
         <div>
