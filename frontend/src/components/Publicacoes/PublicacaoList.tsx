@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
-import { PublicacaoCard, type Publicacao } from "./PublicacaoCard";
+import { PublicacaoCard, type Publicacao, } from "./PublicacaoCard";
 
 interface Props {
   comunidadeId?: number;
@@ -10,61 +10,112 @@ interface Props {
   refreshKey?: number;
 }
 
-export const PublicacaoList = ({ comunidadeId, subComunidadeId, utilizadorId, salvos, refreshKey }: Props) => {
+export const PublicacaoList = ({
+  comunidadeId,
+  subComunidadeId,
+  utilizadorId,
+  salvos,
+  refreshKey,
+}: Props) => {
   const [publicacoes, setPublicacoes] = useState<Publicacao[]>([]);
   const [loading, setLoading] = useState(false);
-
+  const token = localStorage.getItem("authToken") || localStorage.getItem("token");
   const carregar = useCallback(async () => {
     setLoading(true);
+
     try {
       let response;
 
       if (salvos && utilizadorId) {
-        response = await api.get(`/salvos/utilizador/${utilizadorId}`);
-        setPublicacoes(response.data.map((s: any) => s.publicacao));
+        response = await axios.get(`http://localhost:3000/salvos/utilizador/${utilizadorId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        setPublicacoes(
+          response.data.map((s: any) => s.publicacao)
+        );
         return;
       }
 
       if (utilizadorId) {
-        response = await api.get(`/utilizador/${utilizadorId}/publicacoes`);
+        response = await axios.get(`http://localhost:3000/utilizador/${utilizadorId}/publicacoes`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
         setPublicacoes(response.data);
         return;
       }
 
       if (comunidadeId) {
-        response = await api.get(`/publicacao/comunidade/${comunidadeId}`);
+        response = await axios.get(`http://localhost:3000/publicacao/comunidade/${comunidadeId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
         setPublicacoes(response.data);
+
         return;
       }
 
       if (subComunidadeId) {
-        response = await api.get(`/publicacao/subcomunidade/${subComunidadeId}`);
+        response = await axios.get(`http://localhost:3000/publicacao/subcomunidade/${subComunidadeId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
         setPublicacoes(response.data);
         return;
       }
 
-      response = await api.get("/publicacao/");
+      response = await axios.get("http://localhost:3000/publicacao/",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
       setPublicacoes(response.data);
     } catch (error) {
-      console.error("Erro ao carregar publicações:", error);
+      console.error(error);
       setPublicacoes([]);
     } finally {
       setLoading(false);
     }
-  }, [comunidadeId, subComunidadeId, utilizadorId, salvos]);
+  }, [
+    comunidadeId,
+    subComunidadeId,
+    utilizadorId,
+    salvos,
+    token,
+  ]);
 
   useEffect(() => {
     carregar();
   }, [carregar, refreshKey]);
 
   if (loading) {
-    return <p className="text-center font-bold text-[#3B1F0E]">A carregar publicações...</p>;
+    return <p>A carregar publicações...</p>;
   }
 
   if (publicacoes.length === 0) {
     return (
       <div className="rounded-2xl border-2 p-6 flex flex-col items-center justify-center gap-3 min-h-[250px] bg-[#FAEAA0]/60 border-[#3B1F0E]/40">
         <span className="text-4xl">🐝</span>
+
         <p className="text-sm font-semibold text-center text-[#5C3A1E]">
           Ainda não há publicações aqui.
         </p>

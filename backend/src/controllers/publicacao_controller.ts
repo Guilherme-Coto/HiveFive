@@ -108,6 +108,9 @@ export const createPublicacaoController = async (req: Request, res: Response) =>
         } = parsed.data;
 
 
+        console.log("REQ USER:", req.user);
+        console.log("BODY UTILIZADOR ID:", utilizadorId);
+
         if (req.user.id !== utilizadorId) {
             return res.status(403).json({
                 error: "Não pode criar publicações neste utilizador."
@@ -248,8 +251,7 @@ export const getComentariosByPublicacaoController = async (req: Request, res: Re
 
         const id = paramsResult.data.id;
 
-        const publicacao =
-            await publicacao_service.findPublicacaoById(publicacaoId);
+        const publicacao = await publicacao_service.findPublicacaoById(id);
 
         if (!publicacao) {
             return res.status(404).json({
@@ -279,8 +281,7 @@ export const getComentariosByPublicacaoController = async (req: Request, res: Re
             });
         }
 
-        const comentarios =
-            await publicacao_service.findComentariosByPublicacao(publicacaoId);
+        const comentarios = await publicacao_service.findComentariosByPublicacao(id);
 
         return res.status(200).json(comentarios);
 
@@ -349,4 +350,35 @@ export const atualizarPublicacaoController = async (req: Request, res: Response)
             error: "Erro interno do servidor."
         });
     }
+};
+
+export const getPublicacaoComunidadeIdController = async (req: Request,res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        error: "Utilizador não autenticado."
+      });
+    }
+
+    const result = idParamSchema.safeParse(req.params);
+
+    if (!result.success) {
+      return res.status(400).json({
+        errors: result.error.issues
+      });
+    }
+
+    const comunidadeId = result.data.id;
+
+    const publicacoes = await publicacao_service.findAllPublicacoesComunidadeId(comunidadeId);
+
+    return res.status(200).json(publicacoes);
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Erro ao procurar publicações da comunidade"
+    });
+  }
 };

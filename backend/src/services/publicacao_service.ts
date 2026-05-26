@@ -11,11 +11,26 @@ export const findAllPublicacoes = async () => {
     return publicacoes.map(p => p.metadata); //retorna apenas os metadados
 };
 
-
 //Serviço que retorna uma determinada publicação (SQL)
 export const findPublicacaoById = async (id: number) => {
     return await prisma.publicacao.findUnique({
         where: { id },
+        include: {
+            utilizador: true,
+        },
+    });
+};
+
+//Serviço que retorna todas as publicações de uma determinada comunidade na base de dados (SQL)
+export const findAllPublicacoesComunidadeId = async (comunidadeId: number) => {
+    return await prisma.publicacao.findMany({
+        where: { comunidadeId },
+        include: {
+            utilizador: true,
+        },
+        orderBy: {
+            id: 'desc',
+        },
     });
 };
 
@@ -46,8 +61,11 @@ export const createPublicacao = async (data: {
             utilizadorId,
             comunidadeId: comunidadeId ?? undefined,
             subComunidadeId: subComunidadeId ?? undefined
-        }
-});
+        },
+        include: {
+            utilizador: true,
+        },
+    });
 
     let comunidade = null;
     let subComunidade = null;
@@ -76,7 +94,13 @@ export const createPublicacao = async (data: {
             subComunidade: subComunidade
                 ? { id: subComunidade.id, nome: subComunidade.nome }
                 : null,
-            utilizadorId
+            utilizadorId,
+            utilizador: {
+                id: publicacao.utilizador.id,
+                nome: publicacao.utilizador.nome,
+                email: publicacao.utilizador.email
+            },
+            total_likes: publicacao.total_likes
         },
         tipo: "publicacao"
     });
@@ -86,51 +110,60 @@ export const createPublicacao = async (data: {
 
 //Serviço que atualiza uma publicação na base de dados e retorna-a (SQL + Mongo)
 export const updatePublicacao = async (
-  id: number,
-  data: {
-    mensagem: string;
-    midia?: string;
-    tipo: string;
-    utilizadorId: number;
-    comunidadeId?: number;
-    subComunidadeId?: number;
-  }
+    id: number,
+    data: {
+        mensagem: string;
+        midia?: string;
+        tipo: string;
+        utilizadorId: number;
+        comunidadeId?: number;
+        subComunidadeId?: number;
+    }
 ) => {
 
-  const {
-    mensagem,
-    midia,
-    tipo,
-    utilizadorId,
-    comunidadeId,
-    subComunidadeId
-  } = data;
+    const {
+        mensagem,
+        midia,
+        tipo,
+        utilizadorId,
+        comunidadeId,
+        subComunidadeId
+    } = data;
 
-  const publicacao = await prisma.publicacao.update({
-    where: { id },
-    data: {
-      mensagem,
-      midia,
-      tipo,
-      utilizadorId,
-      comunidadeId,
-      subComunidadeId
-    }
-  });
+    const publicacao = await prisma.publicacao.update({
+        where: { id },
+        data: {
+            mensagem,
+            midia,
+            tipo,
+            utilizadorId,
+            comunidadeId,
+            subComunidadeId
+        },
+        include: {
+            utilizador: true,
+        },
+    });
 
-  await PublicacaoMongo.findOneAndUpdate(
-    { "metadata.publicacaoId": Number(id) },
-    {
-      $set: {
-        "metadata.mensagem": mensagem,
-        "metadata.midia": midia,
-        "metadata.tipo": tipo,
-        "timestamp": new Date()
-      }
-    }
-  );
+    await PublicacaoMongo.findOneAndUpdate(
+        { "metadata.publicacaoId": Number(id) },
+        {
+            $set: {
+                "metadata.mensagem": mensagem,
+                "metadata.midia": midia,
+                "metadata.tipo": tipo,
+                "metadata.utilizadorId": utilizadorId,
+                "metadata.utilizador": {
+                    id: publicacao.utilizador.id,
+                    nome: publicacao.utilizador.nome,
+                    email: publicacao.utilizador.email
+                },
+                "timestamp": new Date()
+            }
+        }
+    );
 
-  return publicacao;
+    return publicacao;
 };
 
 //Serviço que elimina uma publicação na base de dados e retorna-a (SQL + Mongo)
@@ -138,7 +171,10 @@ export const deletePublicacao = async (id: number) => {
 
     //remove da base de dados relacional
     const publicacao = await prisma.publicacao.delete({
-        where: { id }
+        where: { id },
+        include: {
+            utilizador: true,
+        },
     });
 
     //remove da base de dados Mongo
@@ -151,7 +187,10 @@ export const deletePublicacao = async (id: number) => {
 
 //Serviço que retorna todos os comentários de uma publicação
 export const findComentariosByPublicacao = async (publicacaoId: number) => {
-  return await prisma.comentario.findMany({
-    where: { publicacaoId },
-  });
+    return await prisma.comentario.findMany({
+        where: { publicacaoId },
+        include: {
+            utilizador: true,
+        },
+    });
 };

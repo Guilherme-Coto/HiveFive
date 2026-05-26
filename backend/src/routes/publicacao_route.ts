@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getPublicacaoByIdController, getComentariosByPublicacaoController ,getPublicacaoController, createPublicacaoController, atualizarPublicacaoController, eliminarPublicacaoController }from '../controllers/publicacao_controller.js';
+import { getPublicacaoByIdController, getComentariosByPublicacaoController ,getPublicacaoController, createPublicacaoController, atualizarPublicacaoController, eliminarPublicacaoController, getPublicacaoComunidadeIdController } from '../controllers/publicacao_controller.js';
 import { authGuard } from '../middlewares/authGuard.js';
 
 const router = Router();
@@ -7,6 +7,7 @@ const router = Router();
 router.get('/', getPublicacaoController); //Rota GET para ir buscar todas as publicações
 router.post('/', authGuard, createPublicacaoController); //Rota POST para criar uma publicação
 router.get('/:id',authGuard, getPublicacaoByIdController); // uma publicação
+router.get('/comunidade/:id', authGuard, getPublicacaoComunidadeIdController);
 router.get('/:id/comentario', authGuard, getComentariosByPublicacaoController);
 router.put('/:id', authGuard, atualizarPublicacaoController); //Rota PUT para atualizar uma publicação
 router.delete('/:id',authGuard, eliminarPublicacaoController); //Rota DELETE para eliminar uma publicação
