@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
+import { VotacaoCreateModal } from '../Votacoes/VotacaoCreateModal';
 
 interface Comunidade { 
   comunidadeId: number; 
@@ -43,6 +44,7 @@ export const ComunidadeList = ({ onOpenComunidade }: Props) => {
 
   const [popup, setPopup] = useState<PopupState>({ visivel: false, id: null, nome: '' });
   const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
+  const [mostrarModalComunidade, setMostrarModalComunidade] = useState(false);
 
   const { userId } = useAuth();
 
@@ -139,24 +141,32 @@ export const ComunidadeList = ({ onOpenComunidade }: Props) => {
 
   return (
     <div className="w-full min-h-screen imagem-bgcolmeia px-20 py-10 text-[#4f3119]">
-      {/*barra de pesquisa*/}
-      <div className="relative w-full max-w-md mx-auto mb-20">
-        <span className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-base" style={{ color: BROWN_LITE }}>
-        </span>
-        <input
-          type="text"
-          placeholder="Pesquisar comunidades..."
-          value={pesquisa}
-          onChange={e => setPesquisa(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-full border-2 text-sm font-semibold outline-none transition-all duration-150 focus:ring-2"
-          style={{
-            background: YELLOW,
-            borderColor: BROWN,
-            color: BROWN,
-            boxShadow: `2px 2px 0px ${BROWN}`,
-          }}
-        />
+      {/*barra de pesquisa e botão propor comunidade*/}
+      <div className="flex justify-between items-center gap-4 mb-8">
+        <div className="relative w-full max-w-md">
+          <input
+            type="text"
+            placeholder="Pesquisar comunidades..."
+            value={pesquisa}
+            onChange={e => setPesquisa(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 rounded-full border-2 text-sm font-semibold outline-none transition-all duration-150 focus:ring-2"
+            style={{
+              background: YELLOW,
+              borderColor: BROWN,
+              color: BROWN,
+              boxShadow: `2px 2px 0px ${BROWN}`,
+            }}
+          />
+        </div>
+        <button
+          onClick={() => setMostrarModalComunidade(true)}
+          className="px-6 py-2.5 rounded-full text-sm font-bold border-2 transition-all duration-150 hover:scale-105 whitespace-nowrap"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Propor Nova Comunidade
+        </button>
       </div>
+
       {/*grid com os cards das comunidades*/}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {comunidadesPagina.map(c => (
@@ -266,6 +276,16 @@ export const ComunidadeList = ({ onOpenComunidade }: Props) => {
         <p className="text-center text-sm font-semibold py-10" style={{ color: BROWN_LITE }}>
           Nenhuma comunidade encontrada para "<span style={{ color: BROWN }}>{pesquisa}</span>"
         </p>
+      )}
+
+      {/* Modal para propor nova comunidade */}
+      {mostrarModalComunidade && (
+        <VotacaoCreateModal
+          isOpen={mostrarModalComunidade}
+          onClose={() => setMostrarModalComunidade(false)}
+          onCreated={() => setMostrarModalComunidade(false)}
+          tipo="comunidade"
+        />
       )}
     </div>
   );

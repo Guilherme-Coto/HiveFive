@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { PublicacaoCreate } from "../Publicacoes/PublicacaoCreate";
 import { PublicacaoList } from "../Publicacoes/PublicacaoList";
-//import { useAuth } from '../../context/AuthContext';
+import { VotacaoCreateModal } from '../Votacoes/VotacaoCreateModal';
 
 interface Comunidade { 
   comunidadeId: number; 
@@ -25,46 +25,29 @@ interface Props {
   onOpenSubComunidade: (id: number) => void;
 }
 
-interface AlertaState {
-  mensagem: string;
-  tipo: 'sucesso' | 'erro' | null;
-}
-
 const YELLOW  = '#FAEAA0';
 const BROWN   = '#4f3119';
 const YELLOW_2 = '#F5D96B';
 
-type tabLateral = 'info' | 'membros'; //uso para as tabs
+type tabLateral = 'info' | 'membros';
 
 export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: Props) => {
   const [comunidade, setComunidade] = useState<Comunidade | null>(null); 
   const [membros, setMembros] = useState<Membro[] | []>([]);
   const [criadorId, setCriadorId] = useState<number | null>(null);
-  const [moderadoresIds, setModeradoresIds] = useState<number[]>([]);
+  const [moderadorId, setModeradorId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
   const [mostrarFormPublicacao, setMostrarFormPublicacao] = useState(false);
   const [refreshPublicacoes, setRefreshPublicacoes] = useState(0);
-  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
-
-  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
-    setAlerta({ mensagem, tipo });
-    setTimeout(() => {
-      setAlerta({ mensagem: '', tipo: null });
-    }, 3000);
-  };
-
-  //const { userId } = useAuth();
+  const [tipoVotacao, setTipoVotacao] = useState<'comunidade' | 'subcomunidade' | 'moderador' | 'evento' | null>(null);
 
   const fetchComunidade = useCallback(async () => {
     setLoading(true);
-
     const token = localStorage.getItem("authToken");
 
     try{
-      setLoading(true)      
-
-      const [comunidade_atual, membros, criador, moderadores] = await Promise.all([
+      const [comunidade_atual, membros, criador, moderador] = await Promise.all([
         axios.get(`http://localhost:3000/comunidade/${comunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
@@ -84,7 +67,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
 
       setComunidade(comunidade_atual.data);
       setMembros(membros.data.map((m: any) => ({
-          id: m.id_utilizador || m.user?.id_utilizador || m.utilizador?.id, // Garante que apanha o ID correto
+          id: m.id_utilizador || m.user?.id_utilizador || m.utilizador?.id,
           nome: m.utilizador.nome,
           email: m.utilizador.email,
           avatar: m.utilizador.avatar
@@ -92,22 +75,20 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
       if (criador.data && criador.data.length > 0) {
         setCriadorId(criador.data[0].id_utilizador);
         }
-      if (moderadores && moderadores.data && moderadores.data.length > 0) {
-        const ids = moderadores.data.map((mod: any) => mod.id_utilizador);
-        setModeradoresIds(ids);
+      if (moderador && moderador.data && moderador.data.length > 0) {
+        setModeradorId(moderador.data[0].id_utilizador);
       } else {
-        setModeradoresIds([]);
+        setModeradorId(null);
       }
     }
     catch(error){
       console.log("Erro ao carregar a comunidade: ", error)
-      mostrarAlerta("Erro ao carregar os dados da colmeia.", "erro");
+      alert("Erro ao carregar a comunidade");
     }
     finally{
       setLoading(false)      
     }
   }, [comunidadeId]); 
-
 
   useEffect(() => { fetchComunidade(); }, [fetchComunidade]);
 
@@ -124,7 +105,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
 
   return (
     <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
-      <div className="flex items-center gap-3 mb-8">
+      <div className="flex items-center gap-3 mb-8 flex-wrap">
         <button
           onClick={onVoltar}
           className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-x-1"
@@ -140,7 +121,24 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
         >
           Explorar Sub-Comunidades
         </button>
+
+        <button
+          onClick={() => setTipoVotacao('subcomunidade')}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Propor Subcomunidade
+        </button>
+
+        <button
+          onClick={() => setTipoVotacao('moderador')}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Propor Moderador
+        </button>
       </div>
+
       <div className="flex gap-6 items-start">
         <div className="flex flex-col gap-5 flex-1 min-w-0">
           <div
@@ -148,7 +146,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
             style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
             <h1 className="text-center text-2xl font-bold mb-1" style={{ color: BROWN }}>Bem vindo à {comunidade.nome}</h1>
           </div>
-          {/*botão para adicionar uma publicação*/}
+
           <button
             onClick={() => setMostrarFormPublicacao(!mostrarFormPublicacao)}
             className="w-full rounded-2xl border-2 border-dashed py-4 text-sm font-bold transition-all duration-150 hover:opacity-80 active:scale-95"
@@ -169,6 +167,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
 
           <PublicacaoList comunidadeId={comunidadeId} refreshKey={refreshPublicacoes} />
         </div>
+
         <div
           className="w-72 shrink-0 rounded-2xl border-2 overflow-hidden"
           style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
@@ -192,9 +191,8 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
               Membros
             </button>
           </div>
-          {/*mostra informação*/}
+
           <div className="p-4 flex flex-col gap-3">
-            {/*tab das infos da comunidade*/}
             {tabLateral === 'info' && (
               <>
                 <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
@@ -224,7 +222,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
                 </div>
               </>
             )}
-            {/*tab dos membros*/}
+
             {tabLateral === 'membros' && (
               <>
                 <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
@@ -237,7 +235,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
                 )}
                 {membros.map(m => {
                   const isCriador = m.id === criadorId;
-                  const isModerador = moderadoresIds.includes(m.id);
+                  const isModerador = m.id === moderadorId;
 
                   return (
                     <div key={m.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: `${BROWN}22` }}>
@@ -249,28 +247,15 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
                           : <span className="text-xs font-bold" style={{ color: BROWN }}>{m.nome.charAt(0).toUpperCase()}</span>
                         }
                       </div>
-
-                      {/* Contentor para alinhar o nome e o ícone na mesma linha */}
                       <div className="flex items-center gap-1.5 min-w-0 justify-between w-full">
                         <span className="text-sm font-semibold truncate w-full" style={{ color: BROWN }}>
                           {m.nome}
                         </span>
-
                         {isCriador && (
-                          <img
-                              src="../../apicultor.png"
-                              alt="Criador"
-                              title="Criador da Comunidade"
-                              className="w-6 h-6 shrink-0  ml-auto"
-                            />
+                          <img src="../../apicultor.png" alt="Criador" title="Criador da Comunidade" className="w-6 h-6 shrink-0 ml-auto" />
                         )}
                         {isModerador && (
-                          <img
-                              src="../../coroa.png"
-                              alt="Moderador"
-                              title="Moderador da Comunidade"
-                              className="w-6 h-6 shrink-0  ml-auto"
-                            />
+                          <img src="../../coroa.png" alt="Moderador" title="Moderador da Comunidade" className="w-6 h-6 shrink-0 ml-auto" />
                         )}
                       </div>
                     </div>
@@ -281,6 +266,28 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
           </div>
         </div>
       </div>
+
+      {tipoVotacao === 'subcomunidade' && (
+        <VotacaoCreateModal
+          isOpen={true}
+          onClose={() => setTipoVotacao(null)}
+          onCreated={() => setTipoVotacao(null)}
+          tipo="subcomunidade"
+          comunidadeId={comunidadeId}
+          comunidadeNome={comunidade.nome}
+        />
+      )}
+
+      {tipoVotacao === 'moderador' && (
+        <VotacaoCreateModal
+          isOpen={true}
+          onClose={() => setTipoVotacao(null)}
+          onCreated={() => setTipoVotacao(null)}
+          tipo="moderador"
+          comunidadeId={comunidadeId}
+          comunidadeNome={comunidade.nome}
+        />
+      )}
     </div>
   );
 };
