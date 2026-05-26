@@ -1,37 +1,83 @@
 import { prisma } from './lib/prisma.js';
-
 import { connectMongo } from './lib/mongo.js';
 
-import { Comunidade } from './../mongose/comunidade.js'
+import { Comunidade } from './../mongose/comunidade.js';
+import { Votacao } from './../mongose/votacao.js';
+import { Denuncia } from './../mongose/denuncia.js';
+import { Notificacao } from './../mongose/notificacao.js';
+import { Chat } from './../mongose/chat.js';
+import { Produto } from './../mongose/produto.js';
 
-//este script não está a funcioanr na plenitude 
-// Consertar isto 
-// --------------------------------------------
+async function adicionarMembro(id_utilizador, id_comunidade, isSubcomunidade = false) {
+    const tipoMembro = isSubcomunidade ? "subcomunidade" : "comunidade";
 
+    try {
+        await prisma.membro.upsert({
+            where: {
+                id_utilizador_id_comunidade_tipo: { 
+                    id_utilizador: id_utilizador, 
+                    id_comunidade: id_comunidade,
+                    tipo: tipoMembro
+                }
+            },
+            update: {}, 
+            create: {
+                id_utilizador: id_utilizador,
+                id_comunidade: id_comunidade,
+                tipo: tipoMembro
+            }
+        });
+
+        const filtro = { "metadata.comunidadeId": id_comunidade };
+        if (isSubcomunidade) {
+            filtro["metadata.comunidadePai"] = { $exists: true };
+        } else {
+            filtro["metadata.topico"] = { $exists: true };
+        }
+
+        await Comunidade.findOneAndUpdate(
+            filtro,
+            { 
+                $addToSet: { "metadata.membros": { id: id_utilizador } } 
+            }
+        );
+
+    } catch (err) {
+        console.error(`Erro ao adicionar membro (User: ${id_utilizador}, Comunidade/Sub: ${id_comunidade}):`, err.message);
+    }
+}
 
 async function eliminar_dados() {
-    //Eliminar dados do SQL
-    await prisma.salvo.deleteMany();
-    await prisma.like.deleteMany();
-    await prisma.comentario.deleteMany();
-    await prisma.publicacao.deleteMany();
-    await prisma.membro.deleteMany();
-    await prisma.moderador.deleteMany();
-    await prisma.criador.deleteMany();
-    await prisma.sessao.deleteMany();
-    await prisma.evento.deleteMany();
-    await prisma.subComunidade.deleteMany();
-    await prisma.comunidade.deleteMany();
-    await prisma.topico.deleteMany();
-    await prisma.utilizador.deleteMany();
+    console.log("A eliminar dados...");
+    //elimina o sql
+    await prisma.salvo.deleteMany({});
+    await prisma.like.deleteMany({});
+    await prisma.comentario.deleteMany({});
+    await prisma.publicacao.deleteMany({});
+    await prisma.membro.deleteMany({});
+    await prisma.moderador.deleteMany({});
+    await prisma.criador.deleteMany({});
+    await prisma.sessao.deleteMany({});
+    await prisma.evento.deleteMany({});
+    await prisma.subComunidade.deleteMany({});
+    await prisma.comunidade.deleteMany({});
+    await prisma.topico.deleteMany({});
+    await prisma.utilizador.deleteMany({});
 
-    //Eliminar dados da Mongo DB
+    //elimina a mongo
     await Comunidade.deleteMany({});
+    await Votacao.deleteMany({});
+    await Denuncia.deleteMany({});
+    await Notificacao.deleteMany({});
+    await Chat.deleteMany({});
+    await Produto.deleteMany({});
 
-    console.log("Dados eliminados com sucesso.")
+    console.log("Dados eliminados com sucesso.");
 }
 
 async function inicializa_dados() {
+    console.log("A inicializar novos dados...");
+
     const topicos = await Promise.all([
         prisma.topico.create({ data: { nome: "Tecnologia",   descricao: "Tudo sobre tecnologia e inovação" } }),
         prisma.topico.create({ data: { nome: "Desporto",     descricao: "Notícias e debates desportivos" } }),
@@ -50,8 +96,7 @@ async function inicializa_dados() {
         ].map((c) => prisma.comunidade.create({ data: c }))
     );
 
-    //insere a comunidade na base de dados Mongo
-    for (let i: number = 0; i < comunidades.length; i++) {
+    for (let i = 0; i < comunidades.length; i++) {
         await Comunidade.create({
             metadata: {
                 comunidadeId: comunidades[i].id,
@@ -59,15 +104,14 @@ async function inicializa_dados() {
                 descricao: comunidades[i].descricao,
                 regras: comunidades[i].regras,
                 topico: {
-                    nome: topicos[i].nome, //nesta altura obrigatoriamente vai existir um tópico
+                    nome: topicos[i].nome,
                     id: topicos[i].id,
                 },
+                membros: [] 
             },
             tipo: "comunidade",
         });
     }
-
-  
 
     const subComunidades = await Promise.all(
         [
@@ -79,20 +123,19 @@ async function inicializa_dados() {
         ].map((s) => prisma.subComunidade.create({ data: s }))
     );
 
-    //insere as subcomunidades na base de dados Mongo
-    for (let i: number = 0; i < subComunidades.length; i++) {
+    for (let i = 0; i < subComunidades.length; i++) {
         await Comunidade.create({
             metadata: {
                 comunidadeId: subComunidades[i].id,
                 nome: subComunidades[i].nome,
                 descricao: subComunidades[i].descricao,
                 regras: subComunidades[i].regras,
-                comunidadePai: comunidades[i].id
+                comunidadePai: comunidades[i].id,
+                membros: [] // Inicializa o array vazio
             },
             tipo: "subcomunidade",
         });
     }
-
 
     const nomesUtilizadores = [
         "Ana Silva",       "Bruno Costa",     "Carla Mendes",   "Diogo Ferreira",
@@ -116,33 +159,36 @@ async function inicializa_dados() {
     );
 
     const criadoresComunidades = await Promise.all(
-        comunidades.map((c, i) =>
-        prisma.criador.create({
-            data: {
-            id_utilizador: utilizadores[i].id,
-            id_comunidade: c.id,
-            id_subcomunidade: null,
-
-            },
+        comunidades.map(async (c, i) => {
+            const criador = await prisma.criador.create({
+                data: {
+                    id_utilizador: utilizadores[i].id,
+                    id_comunidade: c.id,
+                    id_subcomunidade: null,
+                },
+            });
+            await adicionarMembro(utilizadores[i].id, c.id, false);
+            return criador;
         })
-        )
     );
     
     const criadoresSubComunidades = await Promise.all(
-        subComunidades.map((s, i) =>
-        prisma.criador.create({
-            data: {
-            id_utilizador: utilizadores[i + 5].id,
-            id_comunidade: comunidades[i].id, // ligada à comunidade pai
-            id_subcomunidade: s.id,
-            },
+        subComunidades.map(async (s, i) => {
+            const criador = await prisma.criador.create({
+                data: {
+                    id_utilizador: utilizadores[i + 5].id,
+                    id_comunidade: comunidades[i].id,
+                    id_subcomunidade: s.id,
+                },
+            });
+            await adicionarMembro(utilizadores[i + 5].id, s.id, true);
+            return criador;
         })
-        )
     );
     
     const moderadoresDados = [
         { id_utilizador: utilizadores[15].id, id_comunidade: comunidades[0].id, id_subcomunidade: null },
-        { id_utilizador: utilizadores[16].id, id_comunidade: comunidades[1].id,id_subcomunidade: null },
+        { id_utilizador: utilizadores[16].id, id_comunidade: comunidades[1].id, id_subcomunidade: null },
         { id_utilizador: utilizadores[17].id, id_comunidade: comunidades[2].id, id_subcomunidade: null },
         { id_utilizador: utilizadores[18].id, id_comunidade: comunidades[3].id, id_subcomunidade: null },
         { id_utilizador: utilizadores[19].id, id_comunidade: comunidades[4].id, id_subcomunidade: null },
@@ -153,8 +199,10 @@ async function inicializa_dados() {
         { id_utilizador: utilizadores[4].id,  id_comunidade: comunidades[0].id, id_subcomunidade: null },
     ];
 
-    await Promise.all(moderadoresDados.map((m) => prisma.moderador.create({ data: m })));
-
+    await Promise.all(moderadoresDados.map(async (m) => {
+        await prisma.moderador.create({ data: m });
+        await adicionarMembro(m.id_utilizador, m.id_comunidade, false);
+    }));
 
     const tiposPublicacao = ["texto", "imagem", "video", "link"];
     const mensagensPublicacao = [
@@ -181,18 +229,25 @@ async function inicializa_dados() {
     ];
     
     const publicacoes = await Promise.all(
-        mensagensPublicacao.map((mensagem, i) =>
-            prisma.publicacao.create({
-            data: {
-                utilizadorId:  utilizadores[i % utilizadores.length].id,
-                comunidadeId:  comunidades[i % comunidades.length].id,
-                mensagem: mensagem,
-                midia:         i % 3 === 0 ? `https://picsum.photos/seed/${i + 1}/800/600` : "",
-                tipo:          tiposPublicacao[i % tiposPublicacao.length],
-                total_likes:   0,
-            },
-            })
-        )
+        mensagensPublicacao.map(async (mensagem, i) => {
+            const utilizadorId = utilizadores[i % utilizadores.length].id;
+            const comunidadeId = comunidades[i % comunidades.length].id;
+
+            const pub = await prisma.publicacao.create({
+                data: {
+                    utilizadorId:  utilizadorId,
+                    comunidadeId:  comunidadeId,
+                    mensagem:      mensagem,
+                    midia:         i % 3 === 0 ? `https://picsum.photos/seed/${i + 1}/800/600` : "",
+                    tipo:          tiposPublicacao[i % tiposPublicacao.length],
+                    total_likes:   0,
+                },
+            });
+
+            // Para interagir (publicar), o utilizador torna-se membro da comunidade
+            await adicionarMembro(utilizadorId, comunidadeId, false);
+            return pub;
+        })
     );
 
     const textosComentarios = [
@@ -209,15 +264,21 @@ async function inicializa_dados() {
     ];
     
     await Promise.all(
-        textosComentarios.map((comentario, i) =>
-            prisma.comentario.create({
-            data: {
-                publicacaoId: publicacoes[i % publicacoes.length].id,
-                utilizadorId: utilizadores[(i + 5) % utilizadores.length].id,
-                comentario: comentario,
-            },
-            })
-        )
+        textosComentarios.map(async (comentario, i) => {
+            const pubAlvo = publicacoes[i % publicacoes.length];
+            const utilizadorId = utilizadores[(i + 5) % utilizadores.length].id;
+
+            await prisma.comentario.create({
+                data: {
+                    publicacaoId: pubAlvo.id,
+                    utilizadorId: utilizadorId,
+                    comentario: comentario,
+                },
+            });
+
+            // Quem comenta também se torna membro da comunidade onde a publicação existe
+            await adicionarMembro(utilizadorId, pubAlvo.comunidadeId, false);
+        })
     );
 
     const likesDados = [
@@ -236,11 +297,17 @@ async function inicializa_dados() {
     await Promise.all(
         likesDados.map(async (like) => {
             await prisma.like.create({ data: like });
-            // Incrementa o contador de likes na publicação
+            
             await prisma.publicacao.update({
-            where: { id: like.publicacaoId },
-            data: { total_likes: { increment: 1 } },
+                where: { id: like.publicacaoId },
+                data: { total_likes: { increment: 1 } },
             });
+
+            // Quem dá like passa a ser membro da comunidade da publicação
+            const pubAlvo = publicacoes.find(p => p.id === like.publicacaoId);
+            if (pubAlvo) {
+                await adicionarMembro(like.utilizadorId, pubAlvo.comunidadeId, false);
+            }
         })
     );
 
@@ -252,20 +319,26 @@ async function inicializa_dados() {
         { utilizadorId: utilizadores[14].id, publicacaoId: publicacoes[14].id },
     ];
     
-    await Promise.all(salvosDados.map((s) => prisma.salvo.create({ data: s })));
-    
+    await Promise.all(salvosDados.map(async (s) => {
+        await prisma.salvo.create({ data: s });
+        
+        const pubAlvo = publicacoes.find(p => p.id === s.publicacaoId);
+        if (pubAlvo) {
+            await adicionarMembro(s.utilizadorId, pubAlvo.comunidadeId, false);
+        }
+    }));
 }
 
 async function run() {
     try {
-        connectMongo();
+        await connectMongo();
         await eliminar_dados();
         await inicializa_dados();
         console.log("Processo concluído com sucesso!");
     } catch (error) {
         console.error("Erro durante a execução:", error);
     } 
-    finally{
+    finally {
          await prisma.$disconnect();
     }
 }
