@@ -21,7 +21,6 @@ export const Navbar = ({ setView, currentView, isLoggedIn, userAvatar, onLogout 
         ...(isLoggedIn ? [
             { id: 'comunidade_create', label: 'Criar Comunidade' },
             { id: 'comunidade_user', label: 'Minhas Comunidades' },
-            { id: 'notificacoes', label: 'Notificações' },
             { id: 'denuncias', label: 'Denúncias' },
             { id: 'denuncias_recebidas', label: 'Denúncias Contra Mim' },
             { id: 'votacoes', label: 'Votações' },

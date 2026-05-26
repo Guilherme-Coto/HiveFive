@@ -4,19 +4,16 @@ import { useAuth } from '../../context/AuthContext';
 import { NotificacaoItem } from './NotificacaoItem';
 
 export interface Notificacao {
-  _id: string;
   id: number;
   utilizador_id: number;
   metadata: {
-    titulo?: string;
-    mensagem?: string;
+    titulo: string;
+    mensagem: string;
+    lida: boolean;
     tipo?: string;
-    lida?: boolean;
   };
   timestamp: string;
 }
-
-const BROWN = '#4f3119';
 
 export const NotificacaoList = () => {
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
@@ -30,11 +27,9 @@ export const NotificacaoList = () => {
       const response = await axios.get('http://localhost:3000/notificacao/', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      
-      // Filtrar apenas as notificações do utilizador atual
-      const notificacoesUser = response.data.filter((n: Notificacao) => n.utilizador_id === userId);
-      
-      setNotificacoes(notificacoesUser);
+      const minhasNotificacoes = response.data.filter((n: Notificacao) => n.utilizador_id === userId);
+      console.log('Notificações carregadas:', minhasNotificacoes);
+      setNotificacoes(minhasNotificacoes);
     } catch (error) {
       console.error('Erro ao carregar notificações:', error);
     } finally {
@@ -44,24 +39,50 @@ export const NotificacaoList = () => {
 
   const marcarComoLida = async (id: number) => {
     try {
+      const notifAtual = notificacoes.find(n => n.id === id);
+      if (!notifAtual) {
+        console.log('Notificação não encontrada no estado');
+        return;
+      }
+
+      console.log('notifAtual:', notifAtual);
+      console.log('metadataAtual:', notifAtual.metadata);
+
+      const metadataAtual = notifAtual.metadata;
+      
+      const payload = {
+        utilizador_id: notifAtual.utilizador_id,
+        metadata: {
+          tipo: metadataAtual.tipo || "teste",
+          titulo: metadataAtual.titulo || "Notificação",
+          mensagem: metadataAtual.mensagem || "Sem conteúdo",
+          lida: true
+        }
+      };
+      
+      console.log('Payload a enviar:', payload);
+
       await axios.put(`http://localhost:3000/notificacao/${id}`,
-        { lida: true },
+        payload,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setNotificacoes(prev =>
-        prev.map(n => n.id === id 
-          ? { ...n, metadata: { ...n.metadata, lida: true } } 
-          : n
+      
+      setNotificacoes(prevNotificacoes =>
+        prevNotificacoes.map(notif =>
+          notif.id === id 
+            ? { ...notif, metadata: { ...notif.metadata, lida: true } } 
+            : notif
         )
       );
+      
+      console.log('Notificação marcada como lida com sucesso');
     } catch (error) {
       console.error('Erro ao marcar como lida:', error);
-      alert('Erro ao marcar notificação como lida');
     }
   };
 
   const marcarTodasComoLidas = async () => {
-    const naoLidas = notificacoes.filter(n => !n.metadata?.lida);
+    const naoLidas = notificacoes.filter(n => !n.metadata.lida);
     for (const notif of naoLidas) {
       await marcarComoLida(notif.id);
     }
@@ -70,70 +91,65 @@ export const NotificacaoList = () => {
   useEffect(() => { fetchNotificacoes(); }, [fetchNotificacoes]);
 
   const notificacoesFiltradas = filtro === 'naoLidas' 
-    ? notificacoes.filter(n => !n.metadata?.lida) 
+    ? notificacoes.filter(n => !n.metadata.lida) 
     : notificacoes;
 
-  const naoLidasCount = notificacoes.filter(n => !n.metadata?.lida).length;
+  const naoLidasCount = notificacoes.filter(n => !n.metadata.lida).length;
 
   if (loading) return (
-    <div className="text-center animate-pulse py-20" style={{ color: BROWN }}>
+    <div className="text-center py-10">
       A carregar notificações...
     </div>
   );
 
   return (
-    <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold" style={{ color: BROWN }}>Notificações</h1>
-          {naoLidasCount > 0 && (
-            <button
-              onClick={marcarTodasComoLidas}
-              className="text-sm px-3 py-1 rounded-full border-2"
-              style={{ borderColor: BROWN, color: BROWN }}
-            >
-              Marcar todas como lidas
-            </button>
-          )}
-        </div>
-
-        <div className="flex gap-3 mb-6">
+    <div>
+      <div className="flex justify-between items-center mb-4">
+        <div className="flex gap-2">
           <button
             onClick={() => setFiltro('todas')}
-            className={`px-4 py-1 rounded-full text-sm font-semibold transition-all
+            className={`px-3 py-1 rounded-full text-xs font-semibold transition-all
               ${filtro === 'todas' 
                 ? 'bg-[#4f3119] text-[#FAEAA0]' 
-                : 'border-2 border-[#4f3119] text-[#4f3119]'}`}
+                : 'border border-[#4f3119] text-[#4f3119]'}`}
           >
             Todas ({notificacoes.length})
           </button>
           <button
             onClick={() => setFiltro('naoLidas')}
-            className={`px-4 py-1 rounded-full text-sm font-semibold transition-all
+            className={`px-3 py-1 rounded-full text-xs font-semibold transition-all
               ${filtro === 'naoLidas' 
                 ? 'bg-[#4f3119] text-[#FAEAA0]' 
-                : 'border-2 border-[#4f3119] text-[#4f3119]'}`}
+                : 'border border-[#4f3119] text-[#4f3119]'}`}
           >
             Não lidas ({naoLidasCount})
           </button>
         </div>
-
-        {notificacoesFiltradas.length === 0 ? (
-          <div className="text-center py-16" style={{ color: BROWN }}>
-            <p className="mt-3">Nenhuma notificação</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {notificacoesFiltradas.map((notif, index) => (
-              <NotificacaoItem 
-                key={notif.id || index} 
-                notificacao={notif} 
-                onMarcarLida={marcarComoLida} 
-              />
-            ))}
-          </div>
+        {naoLidasCount > 0 && (
+          <button
+            onClick={marcarTodasComoLidas}
+            className="text-xs px-3 py-1 rounded-full border border-[#4f3119] text-[#4f3119] hover:bg-[#4f3119] hover:text-[#FAEAA0] transition-all"
+          >
+            Marcar todas
+          </button>
         )}
       </div>
+
+      {notificacoesFiltradas.length === 0 ? (
+        <div className="text-center py-10 text-[#4f3119]/60">
+          Nenhuma notificação
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {notificacoesFiltradas.map(notif => (
+            <NotificacaoItem 
+              key={notif.id} 
+              notificacao={notif} 
+              onMarcarLida={marcarComoLida} 
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
