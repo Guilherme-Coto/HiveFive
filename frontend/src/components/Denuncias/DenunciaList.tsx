@@ -16,9 +16,6 @@ export interface Denuncia {
   timestamp: string;
 }
 
-const BROWN = '#4f3119';
-const BROWN_LITE = '#4f3119';
-
 export const DenunciaList = () => {
   const [denuncias, setDenuncias] = useState<Denuncia[]>([]);
   const [loading, setLoading] = useState(true);
@@ -31,7 +28,6 @@ export const DenunciaList = () => {
       const response = await axios.get('http://localhost:3000/denuncia/', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      // Filtrar apenas denúncias do utilizador atual
       const denunciasUser = response.data.filter((d: Denuncia) => d.denunciante_id === userId);
       setDenuncias(denunciasUser);
     } catch (error) {
@@ -44,60 +40,71 @@ export const DenunciaList = () => {
   useEffect(() => { fetchDenuncias(); }, [fetchDenuncias]);
 
   if (loading) return (
-    <div className="text-center animate-pulse py-20" style={{ color: BROWN }}>
+    <div className="text-center py-10">
       A carregar denúncias...
     </div>
   );
 
   return (
-    <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold" style={{ color: BROWN }}>As minhas Denúncias</h1>
-          <button
-            onClick={() => setMostrarForm(!mostrarForm)}
-            className="px-4 py-2 rounded-full text-sm font-semibold border-2"
-            style={{ borderColor: BROWN, color: BROWN }}
-          >
-            {mostrarForm ? 'Cancelar' : '+ Nova Denúncia'}
-          </button>
-        </div>
-
-        {mostrarForm && <DenunciaCreate onDenunciaCriada={() => {
-          setMostrarForm(false);
-          fetchDenuncias();
-        }} />}
-
-        {denuncias.length === 0 ? (
-          <div className="text-center py-16" style={{ color: BROWN_LITE }}>
-            <p className="mt-3">Ainda não fizeste nenhuma denúncia</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {denuncias.map(d => (
-              <div key={d.id} className="rounded-2xl p-4 border-2 bg-[#FAEAA0] border-[#4f3119]">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="text-sm font-semibold" style={{ color: BROWN }}>
-                      {d.metadata.alvo_tipo} #{d.metadata.alvo_id}
-                    </p>
-                    <p className="text-sm mt-1">{d.metadata.motivo}</p>
-                    <p className="text-xs mt-2 opacity-60">
-                      {new Date(d.timestamp).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <span className={`text-xs px-3 py-1 rounded-full font-semibold
-                    ${d.metadata.estado === 'aberto' 
-                      ? 'bg-yellow-500/20 text-yellow-700' 
-                      : 'bg-green-500/20 text-green-700'}`}>
-                    {d.metadata.estado === 'aberto' ? 'Aberto' : 'Fechado'}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+    <div>
+      <div className="flex justify-end mb-4">
+        <button
+          onClick={() => setMostrarForm(!mostrarForm)}
+          className="text-xs px-3 py-1 rounded-full border border-[#4f3119] text-[#4f3119] hover:bg-[#4f3119] hover:text-[#FAEAA0] transition-all"
+        >
+          {mostrarForm ? 'Cancelar' : '+ Nova Denúncia'}
+        </button>
       </div>
+
+      {mostrarForm && <DenunciaCreate onDenunciaCriada={() => {
+        setMostrarForm(false);
+        fetchDenuncias();
+      }} />}
+
+      {denuncias.length === 0 ? (
+        <div className="text-center py-10 text-[#4f3119]/60">
+          Nenhuma denúncia encontrada
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {denuncias.map(d => (
+            <div
+              key={d.id}
+              className={`rounded-2xl p-4 border-2 transition-all bg-[#FAEAA0] border-[#4f3119] shadow-md`}
+            >
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-[#4f3119]/20">
+                      {d.metadata.alvo_tipo}
+                    </span>
+                    <span className="text-xs text-[#4f3119]/60">
+                      ID do alvo: #{d.metadata.alvo_id}
+                    </span>
+                  </div>
+                  <p className="text-sm" style={{ color: '#4f3119' }}>
+                    {d.metadata.motivo}
+                  </p>
+                  <p className="text-xs mt-2 opacity-60">
+                    {new Date(d.timestamp).toLocaleString()}
+                  </p>
+                  {d.metadata.acao_tomada && (
+                    <p className="text-xs mt-2 text-green-700">
+                      Ação: {d.metadata.acao_tomada}
+                    </p>
+                  )}
+                </div>
+                <span className={`text-xs px-2 py-1 rounded-full font-semibold
+                  ${d.metadata.estado === 'aberto' 
+                    ? 'bg-yellow-500/20 text-yellow-700' 
+                    : 'bg-green-500/20 text-green-700'}`}>
+                  {d.metadata.estado === 'aberto' ? 'Aberta' : 'Fechada'}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

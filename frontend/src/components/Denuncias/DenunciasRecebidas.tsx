@@ -15,9 +15,6 @@ export interface DenunciaRecebida {
   timestamp: string;
 }
 
-const BROWN = '#4f3119';
-const BROWN_LITE = '#4f3119';
-
 export const DenunciasRecebidas = () => {
   const [denuncias, setDenuncias] = useState<DenunciaRecebida[]>([]);
   const [loading, setLoading] = useState(true);
@@ -31,7 +28,6 @@ export const DenunciasRecebidas = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      // Filtrar denúncias onde o alvo é o utilizador atual
       const denunciasContraUser = response.data.filter((d: DenunciaRecebida) => {
         return d.metadata.alvo_tipo === 'utilizador' && parseInt(d.metadata.alvo_id) === userId;
       });
@@ -51,95 +47,91 @@ export const DenunciasRecebidas = () => {
     return true;
   });
 
+  const abertasCount = denuncias.filter(d => d.metadata.estado === 'aberto').length;
+  const fechadasCount = denuncias.filter(d => d.metadata.estado === 'fechado').length;
+
   if (loading) return (
-    <div className="text-center animate-pulse py-20" style={{ color: BROWN }}>
+    <div className="text-center py-10">
       A carregar denúncias...
     </div>
   );
 
   return (
-    <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold" style={{ color: BROWN }}>Denúncias Contra Mim</h1>
-          <p className="text-sm opacity-60">Denúncias que foram feitas contra o teu perfil</p>
-        </div>
-
-        {/* Filtro por estado */}
-        <div className="flex gap-2 mb-6">
-          <button
-            onClick={() => setFiltroEstado('todas')}
-            className={`px-4 py-1 rounded-full text-sm font-semibold transition-all
-              ${filtroEstado === 'todas' 
-                ? 'bg-[#4f3119] text-[#FAEAA0]' 
-                : 'border-2 border-[#4f3119] text-[#4f3119]'}`}
-          >
-            Todas ({denuncias.length})
-          </button>
-          <button
-            onClick={() => setFiltroEstado('aberto')}
-            className={`px-4 py-1 rounded-full text-sm font-semibold transition-all
-              ${filtroEstado === 'aberto' 
-                ? 'bg-[#4f3119] text-[#FAEAA0]' 
-                : 'border-2 border-[#4f3119] text-[#4f3119]'}`}
-          >
-            Abertas ({denuncias.filter(d => d.metadata.estado === 'aberto').length})
-          </button>
-          <button
-            onClick={() => setFiltroEstado('fechado')}
-            className={`px-4 py-1 rounded-full text-sm font-semibold transition-all
-              ${filtroEstado === 'fechado' 
-                ? 'bg-[#4f3119] text-[#FAEAA0]' 
-                : 'border-2 border-[#4f3119] text-[#4f3119]'}`}
-          >
-            Fechadas ({denuncias.filter(d => d.metadata.estado === 'fechado').length})
-          </button>
-        </div>
-
-        {denunciasFiltradas.length === 0 ? (
-          <div className="text-center py-16" style={{ color: BROWN_LITE }}>
-            <span className="text-5xl">🏷️</span>
-            <p className="mt-3">Não tens denúncias contra ti</p>
-            <p className="text-sm opacity-60 mt-2">Continua a seguir as regras da comunidade!</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {denunciasFiltradas.map(d => (
-              <div key={d.id} className="rounded-2xl p-5 border-2 bg-[#FAEAA0] border-[#4f3119] shadow-md">
-                <div className="flex justify-between items-start mb-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className={`text-xs px-3 py-1 rounded-full font-semibold
-                        ${d.metadata.estado === 'aberto' 
-                          ? 'bg-yellow-500/20 text-yellow-700' 
-                          : 'bg-green-500/20 text-green-700'}`}>
-                        {d.metadata.estado === 'aberto' ? 'Aberta' : 'Fechada'}
-                      </span>
-                      <span className="text-xs px-3 py-1 rounded-full bg-[#4f3119]/20">
-                        ID: #{d.id}
-                      </span>
-                    </div>
-                    
-                    <p className="text-sm mt-2">
-                      <span className="font-semibold">Motivo:</span> {d.metadata.motivo}
-                    </p>
-                    
-                    <p className="text-xs mt-2 opacity-60">
-                      Data: {new Date(d.timestamp).toLocaleString()}
-                    </p>
-                    
-                    {d.metadata.acao_tomada && (
-                      <p className="text-xs mt-2 text-green-700">
-                        Ação tomada: {d.metadata.acao_tomada}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+    <div>
+      <div className="flex gap-2 mb-4">
+        <button
+          onClick={() => setFiltroEstado('todas')}
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition-all
+            ${filtroEstado === 'todas' 
+              ? 'bg-[#4f3119] text-[#FAEAA0]' 
+              : 'border border-[#4f3119] text-[#4f3119]'}`}
+        >
+          Todas ({denuncias.length})
+        </button>
+        <button
+          onClick={() => setFiltroEstado('aberto')}
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition-all
+            ${filtroEstado === 'aberto' 
+              ? 'bg-[#4f3119] text-[#FAEAA0]' 
+              : 'border border-[#4f3119] text-[#4f3119]'}`}
+        >
+          Abertas ({abertasCount})
+        </button>
+        <button
+          onClick={() => setFiltroEstado('fechado')}
+          className={`px-3 py-1 rounded-full text-xs font-semibold transition-all
+            ${filtroEstado === 'fechado' 
+              ? 'bg-[#4f3119] text-[#FAEAA0]' 
+              : 'border border-[#4f3119] text-[#4f3119]'}`}
+        >
+          Fechadas ({fechadasCount})
+        </button>
       </div>
+
+      {denunciasFiltradas.length === 0 ? (
+        <div className="text-center py-10 text-[#4f3119]/60">
+          Nenhuma denúncia contra ti
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {denunciasFiltradas.map(d => (
+            <div
+              key={d.id}
+              className="rounded-2xl p-4 border-2 transition-all bg-[#FAEAA0] border-[#4f3119] shadow-md"
+            >
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-[#4f3119]/20">
+                      {d.metadata.alvo_tipo}
+                    </span>
+                    <span className="text-xs text-[#4f3119]/60">
+                      ID do alvo: #{d.metadata.alvo_id}
+                    </span>
+                  </div>
+                  <p className="text-sm" style={{ color: '#4f3119' }}>
+                    <span className="font-semibold">Motivo:</span> {d.metadata.motivo}
+                  </p>
+                  <p className="text-xs mt-2 opacity-60">
+                    Data: {new Date(d.timestamp).toLocaleString()}
+                  </p>
+                  {d.metadata.acao_tomada && (
+                    <p className="text-xs mt-2 text-green-700">
+                      Ação: {d.metadata.acao_tomada}
+                    </p>
+                  )}
+                </div>
+                <span className={`text-xs px-2 py-1 rounded-full font-semibold
+                  ${d.metadata.estado === 'aberto' 
+                    ? 'bg-yellow-500/20 text-yellow-700' 
+                    : 'bg-green-500/20 text-green-700'}`}>
+                  {d.metadata.estado === 'aberto' ? 'Aberta' : 'Fechada'}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
