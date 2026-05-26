@@ -28,17 +28,36 @@ export const PublicacaoList = ({
     try {
       let response;
 
-      if (salvos && utilizadorId) {
-        response = await axios.get(`http://localhost:3000/salvos/utilizador/${utilizadorId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        setPublicacoes(
-          response.data.map((s: any) => s.publicacao)
-        );
+
+        if (salvos) {
+        response = await axios.get(`http://localhost:3000/salvos`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (Array.isArray(response.data)) {
+          const postsComAutoresReais = await Promise.all(
+            response.data.map(async (item: any) => {
+              const pubId = item.publicacaoId || item.publicacao?.id;
+
+              if (pubId) {
+                try {
+                  const pubCompletaRes = await axios.get(`http://localhost:3000/publicacao/${pubId}`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                  });
+
+                  return pubCompletaRes.data;
+                } catch (err) {
+                  console.error(`Erro ao buscar detalhes da publicação #${pubId}:`, err);
+                }
+              }
+             return item.publicacao ? { ...item.publicacao, id: pubId } : { ...item, id: pubId };
+            })
+          );
+
+          setPublicacoes(postsComAutoresReais);
+        }
         return;
       }
 
@@ -115,11 +134,12 @@ export const PublicacaoList = ({
 
   if (publicacoes.length === 0) {
     return (
-      <div className="rounded-2xl p-6 flex flex-col items-center justify-center gap-3 min-h-[250px] bg-[#FAEAA0]/60  texto">
-        <span className="text-4xl"></span>
-
-        <p className="text-sm font-semibold text-center text-[#5C3A1E]">
-          Ainda não há publicações aqui.
+      <div className="rounded-2xl p-6 flex flex-col items-center justify-center gap-3 min-h-[200px] bg-[#FAEAA0]/60 border-4 border-dashed border-[#4f3119]/40 texto">
+        <span className="text-4xl">{salvos ? "🐓" : "🐝"}</span>
+        <p className="text-sm font-black text-center text-[#4f3119] uppercase tracking-wide">
+          {salvos
+            ? "Ainda não guardaste nenhuma publicação!"
+            : "Ainda não há publicações aqui."}
         </p>
       </div>
     );

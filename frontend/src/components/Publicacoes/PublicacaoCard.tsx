@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 
 export interface Publicacao {
@@ -99,6 +99,28 @@ export const PublicacaoCard = ({
     }
   };
 
+  useEffect(() => {
+    const verificarEstadoSalvo = async () => {
+      if (!id || !token) return;
+      try {
+        const response = await axios.get(`http://localhost:3000/salvos`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const estaSalvo = response.data.some((s: any) => {
+          const pId = s.publicacaoId || s.publicacao?.id || s.publicacao?.publicacaoId;
+          return pId === id;
+        });
+
+        setSaved(estaSalvo);
+      } catch (error) {
+        console.error("Erro ao verificar se a publicação estava salva:", error);
+      }
+    };
+
+    verificarEstadoSalvo();
+  }, [id, token]);
+
   const utilizadorAtualId = getUserIdFromToken();
 
   const getImageUrl = (midia?: string) => {
@@ -197,6 +219,7 @@ export const PublicacaoCard = ({
       );
 
       setSaved(response.data.saved === true);
+      onChanged?.();
     } catch (error: any) {
       alert(error.response?.data?.error || "Erro ao guardar publicação");
     } finally {

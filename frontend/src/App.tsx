@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Login } from './components/Login';
 import { Registo } from './components/Registo';
 import { PaginaPerfil } from './components/PaginaPerfil';
+import { PaginaPerfilMembro } from './components/PaginaPerfilMembro';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ComunidadeList } from './components/Comunidades/ComunidadeList';
@@ -26,7 +27,7 @@ import { VotacaoList as VotacaoUtilizadorList } from './components/Votacoes/Vota
 
 type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 
   'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 
-  'perfil' | 'evento' | 'notificacoes' | 'denuncias' | 'denuncias_recebidas' | 'votacoes' | 
+  'perfil' | 'perfil_membro' | 'evento' | 'notificacoes' | 'denuncias' | 'denuncias_recebidas' | 'votacoes' |
   'votacoes_comunidade' | 'votacoes_utilizador' | 'produtos';
 
 function AppContent() {
@@ -35,7 +36,7 @@ function AppContent() {
   const [comunidadeId, setComunidadeId] = useState<number | null>(null);
   const [subComunidadeId, setSubComunidadeId] = useState<number | null>(null);
   const [eventoId, setEventoId] = useState<number | null>(null);
-
+  const [membroClicado, setMembroClicado] = useState<{ id: number; nome: string; avatar?: string } | null>(null);
   const [userAvatar, setUserAvatar] = useState<string | undefined>(undefined);
 
   const isLoggedIn = !!token;
@@ -128,8 +129,7 @@ function AppContent() {
           {view === 'login' && (
               <div className="w-full imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
-              <Login onLogin={(avatarDoUser) => handleLoginSuccess(avatarDoUser)} />
-            </section>
+              <Login onLogin={(avatarDoUser, nomeDoUser) => handleLoginSuccess(avatarDoUser, nomeDoUser)} /></section>
           </div>
           )}
           {view == 'registo' &&
@@ -146,14 +146,27 @@ function AppContent() {
           )}
 
           {view === 'comunidade_open' && comunidadeId !== null && (
-            <ComunidadePage
-              comunidadeId={comunidadeId}
-              onVoltar={() => setView('comunidade_list')}
-              onOpenSubComunidade={() =>
-                setView('subcomunidade_list')
-              }
-            />
-          )}
+              <ComunidadePage
+                comunidadeId={comunidadeId}
+                onVoltar={() => setView('comunidade_list')}
+                onOpenSubComunidade={() => setView('subcomunidade_list')}
+                setView={(v) => setView(v as View)}
+                // Passa o objeto completo do membro clicado
+                setPerfilUtilizadorId={(membro) => setMembroClicado(membro)}
+              />
+            )}
+          {view === 'perfil_membro' && membroClicado !== null && (
+              <PaginaPerfilMembro
+                userId={membroClicado.id}
+                nomeMembro={membroClicado.nome}
+                avatarMembro={membroClicado.avatar}
+                onVoltar={() => setView('comunidade_open')}
+                onOpenComunidade={(id) => {
+                  setComunidadeId(id);
+                  setView('comunidade_open');
+                }}
+              />
+            )}
           {view == 'subcomunidade_list' && comunidadeId !== null && (
             <SubComunidadeList
               comunidadeId={comunidadeId}

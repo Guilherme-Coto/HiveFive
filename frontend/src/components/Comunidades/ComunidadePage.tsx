@@ -23,6 +23,8 @@ interface Props {
   comunidadeId: number;
   onVoltar: () => void;
   onOpenSubComunidade: (id: number) => void;
+  setView: (view: string) => void;
+  setPerfilUtilizadorId: (id: number) => void;
 }
 
 interface AlertaState {
@@ -36,7 +38,7 @@ const YELLOW_2 = '#F5D96B';
 
 type tabLateral = 'info' | 'membros'; //uso para as tabs
 
-export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: Props) => {
+export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, setView, setPerfilUtilizadorId }: Props) => {
   const [comunidade, setComunidade] = useState<Comunidade | null>(null); 
   const [membros, setMembros] = useState<Membro[] | []>([]);
   const [criadorId, setCriadorId] = useState<number | null>(null);
@@ -240,8 +242,13 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
                   const isModerador = moderadoresIds.includes(m.id);
 
                   return (
-                    <div key={m.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: `${BROWN}22` }}>
-                      <div
+                    <div key={m.id} onClick={() => {
+                          setPerfilUtilizadorId({ id: m.id, nome: m.nome, avatar: m.avatar });
+                          setView('perfil_membro');
+                        }}
+                      className="flex items-center gap-3 py-2 border-b last:border-0 cursor-pointer hover:bg-[#4f3119]/5 px-2 rounded-lg transition-colors"
+                      style={{ borderColor: `${BROWN}22` }}
+                    ><div
                         className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
                         style={{ borderColor: BROWN, background: YELLOW_2 }}>
                         {m.avatar
