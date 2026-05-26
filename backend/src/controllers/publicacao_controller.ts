@@ -382,3 +382,33 @@ export const getPublicacaoComunidadeIdController = async (req: Request,res: Resp
     });
   }
 };
+
+export const getPublicacaoSubComunidadeIdController = async (req: Request,res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        error: "Utilizador não autenticado.",
+      });
+    }
+
+    const result = idParamSchema.safeParse(req.params);
+
+    if (!result.success) {
+      return res.status(400).json({
+        errors: result.error.issues,
+      });
+    }
+
+    const subComunidadeId = result.data.id;
+
+    const publicacoes = await publicacao_service.findAllPublicacoesSubComunidadeId(subComunidadeId);
+
+    return res.status(200).json(publicacoes);
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Erro ao procurar publicações da subcomunidade",
+    });
+  }
+};

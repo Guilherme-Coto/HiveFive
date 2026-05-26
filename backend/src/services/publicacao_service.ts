@@ -194,3 +194,16 @@ export const findComentariosByPublicacao = async (publicacaoId: number) => {
         },
     });
 };
+
+//Serviço que retorna todas as publicações de uma determinada subcomunidade
+export const findAllPublicacoesSubComunidadeId = async (subComunidadeId: number) => {
+  return await prisma.publicacao.findMany({
+    where: { subComunidadeId },
+    include: {
+      utilizador: true,
+    },
+    orderBy: {
+      id: "desc",
+    },
+  });
+};

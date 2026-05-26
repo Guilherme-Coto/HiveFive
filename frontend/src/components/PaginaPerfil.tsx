@@ -116,7 +116,11 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
               </div>
             )}
             {activeAba === 'guardado' && userId && (
-              <PublicacaoList salvos={true} nomeDonoPerfil={nomeUtilizador} />
+              <PublicacaoList
+                salvos={true}
+                utilizadorId={Number(userId)}
+                nomeDonoPerfil={nomeUtilizador}
+              />
             )}
             {activeAba === 'notificacoes' && (
               <NotificacaoList />

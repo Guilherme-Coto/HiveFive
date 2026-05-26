@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { VotacaoCreateModal } from '../Votacoes/VotacaoCreateModal';
+import { PublicacaoCreate } from '../Publicacoes/PublicacaoCreate';
+import { PublicacaoList } from '../Publicacoes/PublicacaoList';
 
 interface SubComunidade {
   comunidadeId: number,
@@ -44,6 +46,8 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
   const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
   const [mostrarModalEvento, setMostrarModalEvento] = useState(false);
   const [mostrarModalModerador, setMostrarModalModerador] = useState(false);
+  const [mostrarFormPublicacao, setMostrarFormPublicacao] = useState(false);
+  const [refreshPublicacoes, setRefreshPublicacoes] = useState(0);
 
   const { userId } = useAuth();
 
@@ -133,18 +137,27 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
           </div>
 
           <button
+            onClick={() => setMostrarFormPublicacao(!mostrarFormPublicacao)}
             className="w-full rounded-2xl border-2 border-dashed py-4 text-sm font-bold transition-all duration-150 hover:opacity-80 active:scale-95"
-            style={{ borderColor: BROWN, color: BROWN, background: `${YELLOW}88` }}>
-            + Adicionar publicação
+            style={{ borderColor: BROWN, color: BROWN, background: `${YELLOW}88` }}
+          >
+            {mostrarFormPublicacao ? "Cancelar" : "+ Adicionar publicação"}
           </button>
 
-          <div
-            className="rounded-2xl border-2 p-6 flex flex-col items-center justify-center gap-3 min-h-[300px]"
-            style={{ background: `${YELLOW}66`, borderColor: `${BROWN}55`, boxShadow: `4px 4px 0px ${BROWN}33` }}>
-            <span className="text-4xl">🐝</span>
-            <p className="text-sm font-semibold text-center" style={{ color: BROWN }}>
-              Ainda não há publicações aqui.<br />Sê o primeiro a partilhar!</p>
-          </div>
+          {mostrarFormPublicacao && (
+            <PublicacaoCreate
+              subComunidadeId={subComunidadeId}
+              onCreated={() => {
+                setMostrarFormPublicacao(false);
+                setRefreshPublicacoes((v) => v + 1);
+              }}
+            />
+          )}
+
+          <PublicacaoList
+            subComunidadeId={subComunidadeId}
+            refreshKey={refreshPublicacoes}
+          />
         </div>
 
         <div

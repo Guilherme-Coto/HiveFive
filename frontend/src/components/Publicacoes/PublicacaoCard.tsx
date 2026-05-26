@@ -243,7 +243,6 @@ export const PublicacaoCard = ({
       );
 
       setSaved(response.data.saved === true);
-      onChanged?.();
     } catch (error: any) {
       mostrarAlerta(error.response?.data?.error || "Erro ao guardar publicação", "erro");
     } finally {
