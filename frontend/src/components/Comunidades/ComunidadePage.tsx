@@ -3,6 +3,7 @@ import axios from 'axios';
 import { PublicacaoCreate } from "../Publicacoes/PublicacaoCreate";
 import { PublicacaoList } from "../Publicacoes/PublicacaoList";
 //import { useAuth } from '../../context/AuthContext';
+import { VotacaoCreateModal } from '../Votacoes/VotacaoCreateModal';
 
 interface Comunidade { 
   comunidadeId: number; 
@@ -48,6 +49,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, se
   const [mostrarFormPublicacao, setMostrarFormPublicacao] = useState(false);
   const [refreshPublicacoes, setRefreshPublicacoes] = useState(0);
   const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
+  const [tipoVotacao, setTipoVotacao] = useState<'comunidade' | 'subcomunidade' | 'moderador' | 'evento' | null>(null);
 
   const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
     setAlerta({ mensagem, tipo });
@@ -141,6 +143,22 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, se
           style={{ borderColor: BROWN, color: YELLOW, background: BROWN }}
         >
           Explorar Sub-Comunidades
+        </button>
+        
+        <button
+          onClick={() => setTipoVotacao('subcomunidade')}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Propor Subcomunidade
+        </button>
+
+        <button
+          onClick={() => setTipoVotacao('moderador')}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Propor Moderador
         </button>
       </div>
       <div className="flex gap-6 items-start">
@@ -288,6 +306,28 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, se
           </div>
         </div>
       </div>
+      
+      {tipoVotacao === 'subcomunidade' && (
+        <VotacaoCreateModal
+          isOpen={true}
+          onClose={() => setTipoVotacao(null)}
+          onCreated={() => setTipoVotacao(null)}
+          tipo="subcomunidade"
+          comunidadeId={comunidadeId}
+          comunidadeNome={comunidade.nome}
+        />
+      )}
+
+      {tipoVotacao === 'moderador' && (
+        <VotacaoCreateModal
+          isOpen={true}
+          onClose={() => setTipoVotacao(null)}
+          onCreated={() => setTipoVotacao(null)}
+          tipo="moderador"
+          comunidadeId={comunidadeId}
+          comunidadeNome={comunidade.nome}
+        />
+      )}
     </div>
   );
 };
