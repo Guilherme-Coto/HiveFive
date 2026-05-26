@@ -86,7 +86,7 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
 
           <div className="p-6 min-h-[250px] bg-[#f7e9a1]">
             {activeAba === 'posts' && userId && (
-              <PublicacaoList utilizadorId={Number(userId)} />
+              <PublicacaoList utilizadorId={Number(userId)} nomeDonoPerfil={nomeUtilizador} />
             )}
             {activeAba === 'comunidades' && (
               <div className="flex flex-col gap-4 max-w-md mx-auto py-2 texto" >
@@ -106,7 +106,7 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
               </div>
             )}
             {activeAba === 'guardado' && userId && (
-              <PublicacaoList utilizadorId={Number(userId)} salvos />
+              <PublicacaoList utilizadorId={Number(userId)} salvos={true} nomeDonoPerfil={nomeUtilizador} />
             )}
           </div>
         </div>
