@@ -2,13 +2,16 @@ import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { PublicacaoList } from "./Publicacoes/PublicacaoList";
+import { NotificacaoList } from "./Notificacoes/NotificacaoList";
+import { DenunciaList } from "./Denuncias/DenunciaList";
+import { DenunciasRecebidas } from "./Denuncias/DenunciasRecebidas";
 
 interface Comunidade {
   comunidadeId: number;
   nome: string;
 }
 
-type Aba = 'posts' | 'comunidades' | 'guardado';
+type Aba = 'posts' | 'comunidades' | 'guardado' | 'notificacoes' | 'denuncias' | 'denuncias_recebidas';
 
 export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => {
   const [activeAba, setActiveAba] = useState<Aba>('comunidades');
@@ -78,10 +81,13 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
         </div>
 
         <div className="w-full bg-[#f7e9a1] border-2 border-[#4f3119] rounded-xl overflow-hidden shadow-md mt-6">
-          <div className="grid grid-cols-3 border-b-2 border-[#4f3119] font-medium text-center bg-[#4f3119]/5 texto">
+          <div className="grid grid-cols-6 border-b-2 border-[#4f3119] font-medium text-center bg-[#4f3119]/5 texto">
             <button onClick={() => setActiveAba('posts')} className={`py-3 ${activeAba === 'posts' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Posts</button>
             <button onClick={() => setActiveAba('comunidades')} className={`py-3 border-x-2 border-[#4f3119] ${activeAba === 'comunidades' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Comunidade</button>
             <button onClick={() => setActiveAba('guardado')} className={`py-3 ${activeAba === 'guardado' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Guardado</button>
+            <button onClick={() => setActiveAba('notificacoes')} className={`py-3 border-x-2 border-[#4f3119] ${activeAba === 'notificacoes' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Notificações</button>
+            <button onClick={() => setActiveAba('denuncias')} className={`py-3 border-x-2 border-[#4f3119] ${activeAba === 'denuncias' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Denúncias</button>
+            <button onClick={() => setActiveAba('denuncias_recebidas')} className={`py-3 ${activeAba === 'denuncias_recebidas' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Denúncias Contra Mim</button>
           </div>
 
           <div className="p-6 min-h-[250px] bg-[#f7e9a1]">
@@ -100,13 +106,22 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
                     {comunidade.nome}
                   </button>
                 ))}
-                <button onClick={() => setView('comunidade_list')} className="w-full py-3.5 px-6 border-2 border-dashed border-[#4f3119]/60 rounded-full bg-black/5 text-center mt-2 italic hover:bg-[#4f3119]/80 hover:text-[#f7e9a1] transition-all hover: border-dashed hover:border-[#f7e9a1]/60">
+                <button onClick={() => setView('comunidade_list')} className="w-full py-3.5 px-6 border-2 border-dashed border-[#4f3119]/60 rounded-full bg-black/5 text-center mt-2 italic hover:bg-[#4f3119]/80 hover:text-[#f7e9a1] transition-all hover:border-dashed hover:border-[#f7e9a1]/60">
                   Explorar mais...
                 </button>
               </div>
             )}
             {activeAba === 'guardado' && userId && (
-             <PublicacaoList salvos={true} nomeDonoPerfil={nomeUtilizador} />
+              <PublicacaoList salvos={true} nomeDonoPerfil={nomeUtilizador} />
+            )}
+            {activeAba === 'notificacoes' && (
+              <NotificacaoList />
+            )}
+            {activeAba === 'denuncias' && (
+              <DenunciaList />
+            )}
+            {activeAba === 'denuncias_recebidas' && (
+              <DenunciasRecebidas />
             )}
           </div>
         </div>

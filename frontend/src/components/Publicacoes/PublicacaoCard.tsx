@@ -37,6 +37,17 @@ interface Props {
   nomeDonoPerfil?: string;
 }
 
+interface Alerta {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro';
+}
+
+interface PopupState {
+  visivel: boolean;
+  tipo: 'publicacao' | 'comentario' | null;
+  id: number | null;
+}
+
 export const PublicacaoCard = ({
   publicacao,
   onChanged,
@@ -71,6 +82,19 @@ export const PublicacaoCard = ({
   const [tipoEditado, setTipoEditado] = useState<"publico" | "anonimo">(
     publicacao.tipo === "anonimo" ? "anonimo" : "publico"
   );
+
+  const [alerta, setAlerta] = useState<Alerta | null>(null);
+  const [popup, setPopup] = useState<PopupState>({ visivel: false, tipo: null, id: null });
+
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
+
+
+
 
   const [comentarioEditandoId, setComentarioEditandoId] =
     useState<number | null>(null);
@@ -151,7 +175,7 @@ export const PublicacaoCard = ({
       setComentarios(response.data);
       setMostrarComentarios(true);
     } catch (error: any) {
-      alert(error.response?.data?.error || "Erro ao carregar comentários");
+      mostrarAlerta(error.response?.data?.error || "Erro ao carregar comentários", "erro")
     } finally {
       setLoadingComentarios(false);
     }
@@ -168,7 +192,7 @@ export const PublicacaoCard = ({
 
   const like = async () => {
     if (!id || !token) {
-      alert("Tens de fazer login.");
+      mostrarAlerta("Tens de fazer login", "erro");
       return;
     }
 
@@ -193,7 +217,7 @@ export const PublicacaoCard = ({
         novoEstado ? atual + 1 : Math.max(0, atual - 1)
       );
     } catch (error: any) {
-      alert(error.response?.data?.error || "Erro ao processar like");
+      mostrarAlerta(error.response?.data?.error || "Erro ao processar like", "erro");
     } finally {
       setLoadingLike(false);
     }
@@ -201,7 +225,7 @@ export const PublicacaoCard = ({
 
   const salvar = async () => {
     if (!id || !token) {
-      alert("Tens de fazer login.");
+      mostrarAlerta("Tens de fazer login", "erro")
       return;
     }
 
@@ -221,7 +245,7 @@ export const PublicacaoCard = ({
       setSaved(response.data.saved === true);
       onChanged?.();
     } catch (error: any) {
-      alert(error.response?.data?.error || "Erro ao guardar publicação");
+      mostrarAlerta(error.response?.data?.error || "Erro ao guardar publicação", "erro");
     } finally {
       setLoadingSalvar(false);
     }
@@ -231,17 +255,17 @@ export const PublicacaoCard = ({
     e.preventDefault();
 
     if (!id || !token) {
-      alert("Tens de fazer login.");
+      mostrarAlerta("Tens de fazer login", "erro")
       return;
     }
 
     if (!utilizadorAtualId) {
-      alert("Utilizador inválido.");
+      mostrarAlerta("Utilizador inválido", "erro")
       return;
     }
 
     if (!comentario.trim()) {
-      alert("Escreve um comentário.");
+      mostrarAlerta("Escreve um comentario", "erro")
       return;
     }
 
@@ -268,43 +292,38 @@ export const PublicacaoCard = ({
 
       await carregarComentarios();
     } catch (error: any) {
-      alert(error.response?.data?.error || "Erro ao criar comentário");
+      mostrarAlerta(error.response?.data?.error || "Erro ao criar comentário", "erro");
     } finally {
       setLoadingComentario(false);
     }
   };
 
   const apagarPublicacao = async () => {
-    if (!id || !token) {
-      alert("Tens de fazer login.");
-      return;
-    }
+      if (!id || !token) {
+        mostrarAlerta("Tens de fazer login", "erro");
+        return;
+      }
 
-    if (!confirm("Tens a certeza que queres apagar esta publicação?")) {
-      return;
-    }
+      try {
+        await axios.delete(`http://localhost:3000/publicacao/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-    try {
-      await axios.delete(`http://localhost:3000/publicacao/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      onChanged?.();
-    } catch (error: any) {
-      alert(error.response?.data?.error || "Erro ao apagar publicação");
-    }
-  };
+        mostrarAlerta("Publicação apagada com sucesso! 🐝", "sucesso");
+        onChanged?.();
+      } catch (error: any) {
+        mostrarAlerta(error.response?.data?.error || "Erro ao apagar publicação", "erro");
+      }
+    };
 
   const guardarEdicaoPublicacao = async () => {
     if (!id || !token) {
-      alert("Tens de fazer login.");
+      mostrarAlerta("Tens de fazer login", "erro");
       return;
     }
 
     if (!mensagemEditada.trim()) {
-      alert("A mensagem não pode estar vazia.");
+        mostrarAlerta("A mensagem não pode estar vazia.", "erro");
       return;
     }
 
@@ -353,19 +372,16 @@ export const PublicacaoCard = ({
       onChanged?.();
     } catch (error: any) {
       console.log("ERRO EDITAR PUBLICAÇÃO:", error.response?.data);
-      alert(error.response?.data?.error || "Erro ao editar publicação");
+      mostrarAlerta(error.response?.data?.error || "Erro ao editar publicação", "erro");
     }
 };
 
   const apagarComentario = async (comentarioId: number) => {
     if (!token) {
-      alert("Tens de fazer login.");
+      mostrarAlerta("Tens de fazer login", "erro");
       return;
     }
 
-    if (!confirm("Tens a certeza que queres apagar este comentário?")) {
-      return;
-    }
 
     try {
       await axios.delete(`http://localhost:3000/comentario/${comentarioId}`, {
@@ -373,12 +389,22 @@ export const PublicacaoCard = ({
           Authorization: `Bearer ${token}`,
         },
       });
+       mostrarAlerta("Comentário apagado com sucesso! 🐝", "sucesso");
 
       setComentarios((atuais) => atuais.filter((c) => c.id !== comentarioId));
     } catch (error: any) {
-      alert(error.response?.data?.error || "Erro ao apagar comentário");
+        mostrarAlerta(error.response?.data?.error || "Erro ao apagar comentário", "erro");
     }
   };
+
+  const confirmarExclusao = async () => {
+      if (popup.tipo === 'publicacao' && popup.id) {
+        await apagarPublicacao();
+      } else if (popup.tipo === 'comentario' && popup.id) {
+        await apagarComentario(popup.id);
+      }
+      setPopup({ visivel: false, tipo: null, id: null });
+    };
 
   const iniciarEdicaoComentario = (c: Comentario) => {
     setComentarioEditandoId(c.id);
@@ -392,12 +418,12 @@ export const PublicacaoCard = ({
 
   const guardarEdicaoComentario = async (c: Comentario) => {
     if (!token) {
-      alert("Tens de fazer login.");
+      mostrarAlerta("Tens de fazer login", "erro");
       return;
     }
 
     if (!comentarioEditado.trim()) {
-      alert("O comentário não pode estar vazio.");
+        mostrarAlerta("O comentário não pode estar vazio.", "erro");
       return;
     }
 
@@ -427,7 +453,7 @@ export const PublicacaoCard = ({
 
       cancelarEdicaoComentario();
     } catch (error: any) {
-      alert(error.response?.data?.error || "Erro ao editar comentário");
+        mostrarAlerta(error.response?.data?.error || "Erro ao editar comentário", "erro");
     }
   };
 
@@ -604,7 +630,7 @@ export const PublicacaoCard = ({
             </button>
 
             <button
-              onClick={apagarPublicacao}
+              onClick={() => setPopup({ visivel: true, tipo: 'publicacao', id: id || 0 })}
               className="rounded-full px-4 py-2 border-2 border-red-700 bg-red-600 text-white font-bold"
             >
               🗑️ Apagar
@@ -699,7 +725,7 @@ export const PublicacaoCard = ({
                             </button>
 
                             <button
-                              onClick={() => apagarComentario(c.id)}
+                              onClick={() => setPopup({ visivel: true, tipo: 'comentario', id: c.id })}
                               className="text-sm font-bold text-red-700"
                             >
                               Apagar comentário
@@ -715,6 +741,48 @@ export const PublicacaoCard = ({
           )}
         </div>
       )}
+      {alerta && alerta.tipo && (
+          <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+            <div className={`px-6 py-4 rounded-xl border-4 shadow-[4px_4px_0px_0px_rgba(79,49,25,0.15)] text-base font-black flex items-center gap-3 transition-all duration-300 max-w-md ${
+              alerta.tipo === 'sucesso'
+                ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]'
+                : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+            }`}>
+              <span className="text-xl shrink-0">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+              <span className="leading-snug">{alerta.mensagem}</span>
+            </div>
+          </div>
+        )}
+        {popup.visivel && (
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn">
+            <div className="bg-[#f7e9a1] border-4 border-[#4f3119] p-0 rounded-[24px] max-w-sm w-full mx-4 overflow-hidden shadow-2xl">
+              <div className="bg-[#f8bc45] border-b-4 border-[#4f3119] py-3 text-center">
+                <h3 className="font-bold text-lg text-[#4f3119] uppercase">Tens a certeza?</h3>
+              </div>
+              <div className="p-6 text-center">
+                <p className="text-lg font-bold text-[#3B1F0E]">
+                  {popup.tipo === 'publicacao'
+                    ? "Desejas apagar esta publicação?"
+                    : "Desejas apagar este comentário?"}
+                </p>
+              </div>
+              <div className="p-4 flex justify-center gap-4">
+                <button
+                  onClick={() => setPopup({ visivel: false, tipo: null, id: null })}
+                  className="px-6 py-2.5 font-bold texto text-[#4f3119] bg-[#f7e9a1] border-4 border-[#4f3119] rounded-full hover:bg-[#4f3119] hover:text-[#f7e9a1]"
+                >
+                  CANCELAR
+                </button>
+                <button
+                  onClick={confirmarExclusao}
+                  className="px-6 py-2.5 font-bold text-[#f7e9a1] bg-[#cf391f] border-4 border-[#cf391f] rounded-full hover:bg-[#a62d18]"
+                >
+                  APAGAR
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
     </div>
   );
 };
