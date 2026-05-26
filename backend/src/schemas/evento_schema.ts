@@ -21,3 +21,10 @@ export const eventoID = z.object({
         error: "O ID tem de ser um número válido",
     }).int().positive()
 });
+
+//Verifica se as informações para o chat é fácil
+export const chatSchema = z.object({
+    utilizador_id: z.coerce.number().int().positive("O evento deve ter um utilizador."),
+    nome: z.string().min(3, "O nome do utilizador deve ter um nome com o mínimo de 3 caracteres."),
+    mensagem: z.string().min(1, "A mensagem deve ter um mínimo de 1 caracter.")
+})

@@ -12,16 +12,18 @@ import { ComunidadePage } from './components/Comunidades/ComunidadePage';
 import { ComunidadeUserList} from './components/Comunidades/ComunidadeUserList';
 import { SubComunidadeList } from './components/SubComunidades/SubComunidadeList';
 import { SubComunidadePage } from './components/SubComunidades/SubComunidadePage';
+import { EventoPage } from './components/Eventos/EventoPage';
 import { motion } from "framer-motion";
 
 
-type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 'perfil';
+type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 'perfil' | 'evento';
 
 function AppContent() {
   const { token, userId, logout: authLogout } = useAuth();
   const [view, setView] = useState<View>('home');
   const [comunidadeId, setComunidadeId] = useState<number | null>(null);
   const [subComunidadeId, setSubComunidadeId] = useState<number | null>(null);
+  const [eventoId, setEventoId] = useState<number | null>(null);
 
   const [userAvatar, setUserAvatar] = useState<string | undefined>(undefined);
 
@@ -177,11 +179,21 @@ function AppContent() {
             <section>
               <SubComunidadePage
                 subComunidadeId={subComunidadeId}
-                onVoltar={() => setView('comunidade_user')}
+                onVoltar={() => setView('subcomunidade_list')}
+                onOpenEvento={(id)=> {
+                  setEventoId(id);
+                  setView('evento');
+                }}
               />
             </section>
           )}
-
+          {view == 'evento' && eventoId != null && (
+            <EventoPage
+              eventoID={eventoId}
+              onVoltar={() => setView('subcomunidade_open')}
+            />
+          )}
+          
           {view === 'perfil' && (
                 <PaginaPerfil
                   userId={userId}

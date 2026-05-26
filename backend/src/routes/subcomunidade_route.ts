@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { getSubComunidadesController, createSubComunidadeController, atualizarSubComunidadeController, eliminarSubComunidadeController, getModeradoresSubController, getMembrosFromSubComunidadeController,getSubComunidadeByIdController } from '../controllers/subcomunidade_controller.js';
+import { getSubComunidadesController, createSubComunidadeController, atualizarSubComunidadeController, eliminarSubComunidadeController, getModeradoresSubController, getMembrosFromSubComunidadeController,getSubComunidadeByIdController, getEventosFromSubComunidadesController} from '../controllers/subcomunidade_controller.js';
 import { joinUtilizadorToSubComunidadeController, unjoinUtilizadorToSubComunidadeController} from '../controllers/membro_controller.js';
 
 import { authGuard } from '../middlewares/authGuard.js';
@@ -17,8 +17,9 @@ router.get('/:id/moderadores', authGuard, getModeradoresSubController);
 
 //Rotas para os membros
 router.get('/:id/membro',authGuard, getMembrosFromSubComunidadeController); //Rota GET que retorna os membros de uma subcomunidade
-
 router.post('/:id/membro', authGuard, joinUtilizadorToSubComunidadeController) //Rota POST que adiciona um membro a uma subcomunidade
 router.delete('/:id/membro',authGuard, unjoinUtilizadorToSubComunidadeController)
+
+router.get('/:id/evento', authGuard, getEventosFromSubComunidadesController);
 
 export default router;
