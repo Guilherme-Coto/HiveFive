@@ -8,9 +8,36 @@ export const findAllEventos = async () => {
 
 //Serviço que retorna um evento com o dado id
 export const findEvento = async (id:number) => {
-    return await prisma.evento.findUnique({
+    const evento = prisma.evento.findUnique({
         where: { id },
     });
+
+    const agora = new Date();
+    const dataInicio = new Date(evento.data_inicio);
+    const dataFim = new Date(dataInicio.getTime() + evento.duracao * 60000);
+
+    let statusCalculado = evento.status;
+
+
+    if (agora < dataInicio) {
+        statusCalculado = 'agendado';
+    } else if (agora >= dataInicio && agora <= dataFim) {
+        statusCalculado = 'ativo';
+    } else if (agora > dataFim) {
+        statusCalculado = 'terminado';
+    }
+
+    console.log("ESTADO:")
+    console.log(statusCalculado);
+
+    if (statusCalculado !== evento.status) {
+        return await prisma.evento.update({
+            where: { id },
+            data: { status: statusCalculado },
+        });
+    }
+
+    return evento;
 };
 
 //Serviço que cria um evento na base de dados e retorna-o

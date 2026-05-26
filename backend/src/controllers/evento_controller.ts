@@ -191,7 +191,8 @@ export const getMessageInChatEventoController = async(req: Request, res: Respons
                 (issue) => `${issue.path}: ${issue.message}`,),
             });
         }
-
+        
+        await evento_service.findEvento(resultID.data.id); //isto vai fazer com que atualize o estado
         const chat = await chat_service.getMessagesInChat(resultID.data.id);
         res.status(201).json(chat)
     }

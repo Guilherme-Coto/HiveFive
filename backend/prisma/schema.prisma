@@ -96,7 +96,7 @@ model Evento {
   nome String
   duracao Int //em segundos
   data_inicio DateTime
-  status String @default("ativo") //ou ativo ou terminado
+  status String @default("agendado") //agendado ou ativo ou terminado
   comunidadeId Int //Chave estrangeira para a tabela das comunidades
   subComunidade SubComunidade @relation(fields: [comunidadeId], references: [id], onDelete: Cascade)
 }
