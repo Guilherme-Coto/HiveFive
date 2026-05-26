@@ -57,7 +57,7 @@ export const VotacaoList = () => {
   const votar = async (votacaoId: number, voto: string) => {
     setVotando(votacaoId);
     try {
-      await axios.post(`http://localhost:3000/votacao/${votacaoId}/votar`,
+      await axios.put(`http://localhost:3000/votacao/${votacaoId}`,
         { utilizador_id: userId, voto },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -106,7 +106,6 @@ export const VotacaoList = () => {
       <div className="max-w-4xl mx-auto">
         <h1 className="text-2xl font-bold mb-6" style={{ color: BROWN }}>Votações</h1>
 
-        {/* Filtro por Estado */}
         <div className="flex gap-3 mb-4">
           <button
             onClick={() => setFiltroEstado('todas')}
@@ -137,7 +136,6 @@ export const VotacaoList = () => {
           </button>
         </div>
 
-        {/* Filtro por Tipo */}
         <div className="flex flex-wrap gap-2 mb-6">
           {tipos.map(tipo => (
             <button
