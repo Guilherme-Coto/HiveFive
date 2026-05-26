@@ -56,9 +56,24 @@ export const createNotificacao = async (utilizador_id: number, tipo: string, tit
     return notificacao;
 };
 
-//Serviço que atualiza uma notificação (agora por id numérico)
+//Serviço que atualiza uma notificação - CORRIGIDO com merge do metadata
 export const updateNotificacao = async (id: number, updates: any) => {
-    const notificacao = await Notificacao.findOneAndUpdate({ id }, updates, { new: true });
+    const notificacaoExistente = await Notificacao.findOne({ id });
+    if (!notificacaoExistente) return null;
+    
+    // Se houver metadata, fazer merge com o existente
+    if (updates.metadata) {
+        updates.metadata = {
+            ...notificacaoExistente.metadata,
+            ...updates.metadata
+        };
+    }
+    
+    const notificacao = await Notificacao.findOneAndUpdate(
+        { id }, 
+        { $set: updates }, 
+        { new: true }
+    );
     return notificacao;
 };
 
