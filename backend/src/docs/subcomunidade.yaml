@@ -195,7 +195,23 @@ paths:
           description: Erro ao adicionar o membro à comunidade.
         '404':
           description: Utilizador ou comunidade não encontrados.
-
+  /subcomunidade/{id}/evento:
+    get:
+      tags: [Sub-Comunidades]
+      summary: Retorna os eventos de uma dada sub-comunidade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:  
+        200:
+          description: Sucesso
+        404:
+          description: SubComunidade não encontrada.
 
 components:
   schemas:

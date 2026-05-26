@@ -3,6 +3,7 @@ import * as subcomunidade_service from '../services/subcomunidade_service.js';
 import * as membro_service from '../services/membro_service.js';
 import * as moderador_service from '../services/moderador_service.js';
 import * as criador_service from '../services/criador_service.js';
+import * as evento_service from '../services/evento_service.js';
 import { subComunidadeCreateSchema, subComunidadeIdParamSchema, comunidadePaiIdParamSchema } from "../schemas/subcomunidade_schema.js";
 
 // GET todas as subcomunidades
@@ -241,3 +242,29 @@ export const getMembrosFromSubComunidadeController = async (req: Request, res: R
         return res.status(404).json({ error: "SubComunidade não encontrada" });
     }
 };
+
+//Função que chama o serviço dos eventos que retorna os eventos das subcomunidades
+export const getEventosFromSubComunidadesController = async(req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    
+    try {
+        const parsed = subComunidadeIdParamSchema.safeParse(req.params);
+
+        if (!parsed.success) {
+        return res.status(400).json({
+            error: "ID inválido",
+            details: parsed.error.issues
+        });
+        }
+
+        const id = parsed.data.id;
+        const eventos = await evento_service.getEventosByComunidade(id);
+
+        return res.status(200).json(eventos);
+
+    } catch {
+        return res.status(404).json({ error: "SubComunidade não encontrada" });
+    }
+}

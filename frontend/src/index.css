@@ -73,6 +73,7 @@ textarea:focus{
   width: 99vw;
   position: relative;
   height: 100vh;
+  background-attachment: fixed;
 
   /* Impede que qualquer elemento "saia" para fora e crie scroll */
   overflow: hidden;
@@ -81,6 +82,7 @@ textarea:focus{
 .imagem-bgrelva{
   background-image: url('../bgrelva.png');
   background-position: center 80%;
+  background-attachment: fixed;
 
   overflow: hidden;
 }

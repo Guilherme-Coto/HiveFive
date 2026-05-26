@@ -12,6 +12,7 @@ interface SubComunidade {
 
 interface Props {
   subComunidadeId: number;
+  onOpenEvento: (id: number) => void;
   onVoltar: () => void;
 }
 
@@ -22,17 +23,23 @@ interface Membro {
   avatar: string;
 }
 
-const YELLOW  = '#FAEAA0';
-const BROWN   = '#4f3119';
-const BROWN_LITE = '#4f3119';
+interface Evento {
+  id: number;
+  nome: number;
+  status: string;
+}
+
+const YELLOW   = '#FAEAA0';
+const BROWN    = '#4f3119';
 const YELLOW_2 = '#F5D96B';
 
-type tabLateral = 'info' | 'membros'; //uso para as tabs
+type tabLateral = 'info' | 'membros' | 'eventos'; //uso para as tabs
 
 
-export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
+export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: Props) => {
   const [subcomunidade, setSubComunidade] = useState<SubComunidade>();
   const [membros, setMembros] = useState<Membro[] | []>([]);
+  const [eventos, setEventos] = useState<Evento[]>([]);
   const [loading, setLoading] = useState(true);
   const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
 
@@ -48,17 +55,22 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
 
     try {
       setLoading(true);
-      const [subcomunidade_atual, membros] = await Promise.all([
+      const [subcomunidade_atual, membros, eventos] = await Promise.all([
         axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
         axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}/membro`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
+        axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}/evento`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
       ]);
 
       setSubComunidade(subcomunidade_atual.data);
       setMembros(membros.data.map((m: any) => m.utilizador));
+      setEventos(eventos.data);
+
     } catch (error) {
       console.error("Erro ao carregar a comunidade: ", error);
       alert("Erro ao carregar a comunidade ou as subcomunidades");
@@ -115,14 +127,14 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
             style={{ background: `${YELLOW}66`, borderColor: `${BROWN}55`, boxShadow: `4px 4px 0px ${BROWN}33` }}>
             {/*emoji da abelha fixe*/}
             <span className="text-4xl">🐝</span>
-            <p className="text-sm font-semibold text-center" style={{ color: BROWN_LITE }}>
+            <p className="text-sm font-semibold text-center" style={{ color: BROWN }}>
               Ainda não há publicações aqui.<br />Sê o primeiro a partilhar!</p>
           </div>
         </div>
         <div
-          className="w-72 shrink-0 rounded-2xl border-2 overflow-hidden"
+          className="w-80 shrink-0 rounded-2xl border-2 overflow-hidden"
           style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
-          <div className="grid grid-cols-2 border-b-2" style={{ borderColor: BROWN }}>
+          <div className="grid grid-cols-3 border-b-2" style={{ borderColor: BROWN }}>
             <button
               onClick={() => setTabLateral('info')}
               className="py-3 text-sm font-bold transition-all duration-150"
@@ -134,12 +146,21 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
             </button>
             <button
               onClick={() => setTabLateral('membros')}
-              className="py-3 text-sm font-bold border-l-2 transition-all duration-150"
+              className="py-3 text-sm font-bold border-x-2 transition-all duration-150"
               style={tabLateral === 'membros'
                 ? { background: BROWN, color: YELLOW, borderColor: BROWN }
                 : { background: 'transparent', color: BROWN, borderColor: BROWN }
               }>
               Membros
+            </button>
+            <button
+              onClick={() => setTabLateral('eventos')}
+              className="py-3 text-sm font-bold transition-all duration-150"
+              style={tabLateral === 'eventos'
+                ? { background: BROWN, color: YELLOW }
+                : { background: 'transparent', color: BROWN }
+              }>
+              Eventos
             </button>
           </div>
           {/*mostra informação*/}
@@ -147,14 +168,14 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
             {/*tab das infos da comunidade*/}
             {tabLateral === 'info' && (
               <>
-                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN_LITE }}>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
                   Sobre
                 </p>
                 <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
                   {subcomunidade.descricao}
                 </p>
                 <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
-                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN }}>
                     Regras
                   </p>
                   <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
@@ -166,11 +187,11 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
             {/*tab dos membros*/}
             {tabLateral === 'membros' && (
               <>
-                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN_LITE }}>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
                   Membros ({membros.length})
                 </p>
                 {membros.length === 0 && (
-                  <p className="text-sm font-semibold text-center py-6" style={{ color: BROWN_LITE }}>
+                  <p className="text-sm font-semibold text-center py-6" style={{ color: BROWN }}>
                     Sem membros ainda.
                   </p>
                 )}
@@ -185,6 +206,32 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar }: Props) => {
                       }
                     </div>
                     <span className="text-sm font-semibold truncate" style={{ color: BROWN }}>{m.nome}</span>
+                  </div>
+                ))}
+              </>
+            )}
+            {/*tab dos eventos*/}
+            {tabLateral === 'eventos' && (
+              <>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
+                  Eventos ({eventos.length})
+                </p>
+                {eventos.length === 0 && (
+                  <p className="text-sm font-semibold text-center py-6" style={{ color: BROWN }}>
+                    Sem eventos ainda.
+                  </p>
+                )}
+                {eventos.map(e => (
+                  <div
+                    key={e.id}
+                    className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 border-2"
+                    style={{ borderColor: BROWN, background: `${YELLOW_2}88` }}>
+                    <span className="text-sm font-semibold truncate" style={{ color: BROWN }}>{e.nome}</span>
+                    <button onClick={() => onOpenEvento(e.id)}
+                      className="shrink-0 text-xs font-bold rounded-full px-3 py-1 border-2 transition-all duration-150 hover:opacity-80 active:scale-95"
+                      style={{ borderColor: BROWN, color: YELLOW, background: BROWN }}>
+                      Ver
+                    </button>
                   </div>
                 ))}
               </>

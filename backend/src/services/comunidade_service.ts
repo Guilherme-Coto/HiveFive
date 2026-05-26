@@ -120,7 +120,7 @@ export const getComunidadeByNome = async (nome: string) => {
 //Serviço que retorna todos as publicações de uma determinada comunidade na base de dados (Mongo)
 export const findAllPublicacoesComunidadeId = async (comunidadeId: number) => {
     const publicacoes = await PublicacaoMongo.find({
-        "metadata.comunidade.id": comunidadeId,  "metadata.topico": { $exists: true}
+        "metadata.ci, menomunidade.id": comunidadeId,  "metadata.topico": { $exists: true}
     })
         .sort({ timestamp: -1 })
         .lean();

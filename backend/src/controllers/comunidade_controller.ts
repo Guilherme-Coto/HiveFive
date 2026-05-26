@@ -344,25 +344,3 @@ export const getMembrosFromComunidadeController = async(req: Request, res: Respo
         res.status(404).json({ error: "Comunidade não encontrada" });
     }
 }
-
-
-
-/*Função que chama o serviço para encontrar as comunidades com dado nome
-export const getComunidadeByNomeController = async(req: Request, res: Response) => {
-    try{
-        const result = nomeValido.safeParse(req.params.nome);
-        if (!result.success) {
-            return res.status(400).json({
-                errors: result.error.issues.map(
-                (issue) => `${issue.path}: ${issue.message}`,),
-            });
-        }
-        const comunidades = await comunidade_service.getComunidadeByNome(result.data.nome)
-
-        res.status(200).json(comunidades)
-    }
-    catch(error){
-        res.status(400).json({ error: "Nome inválido."})
-    }
-}
-*/

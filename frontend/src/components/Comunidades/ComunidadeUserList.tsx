@@ -30,8 +30,16 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
   const [leaving, setLeaving] = useState<number | null>(null);
   const [leavingSub, setLeavingSub] = useState<number | null>(null);
 
-  const { userId } = useAuth();
+  const [popup, setPopup] = useState<PopupState>({ visivel: false, tipo: null, id: null, nome: '' });
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
 
+  const { userId } = useAuth();
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
   const fetchComunidades = useCallback(async () => {
     setLoading(true);
 
@@ -51,8 +59,8 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
       setSubComunidades(subcomunidades.data)
     }
     catch(error){
-      console.error('Erro ao carregar comunidades ou subcomunidades:', error);
-      alert("Erro ao carregar as comunidades do utilizador.")
+      console.error('Erro ao carregar comunidades:', error);
+      mostrarAlerta("Erro ao carregar as tuas comunidades.", "erro");
     }
     finally{
       setLoading(false);
@@ -73,13 +81,13 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
         }
       })
     .then(() => {
-      alert('Saiste da comunidade!');
+      mostrarAlerta('Saíste da comunidade com sucesso! 🐝', 'sucesso');
       setLeaving(null);
       fetchComunidades();
     })
     .catch(error => {
       console.error('Erro ao sair da comunidade:', error);
-      alert('Erro ao sair da comunidade.');
+      mostrarAlerta('Erro ao tentar sair da comunidade.', 'erro');
       setLeaving(null);
     });
   }, [userId]);
@@ -97,16 +105,28 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
         }
       })
     .then(() => {
-      alert('Saiste da sub-comunidade!');
-      setLeavingSub(null);
+      mostrarAlerta('Saíste da sub-comunidade com sucesso! 🐝', 'sucesso');
+      setLeaving(null);
       fetchComunidades();
     })
     .catch(error => {
-      console.error('Erro ao sair da sub-comunidade:', error);
-      alert('Erro ao sair da sub-comunidade.');
+      console.error('Erro ao sair da subcomunidade:', error);
+      mostrarAlerta('Erro ao tentar sair da subcomunidade.', 'erro');
       setLeavingSub(null);
     });
   }, [userId]);
+
+  const confirmarSair = () => {
+    if (popup.id === null) return;
+
+    if (popup.tipo === 'comunidade') {
+      handleSair(popup.id);
+    } else if (popup.tipo === 'subcomunidade') {
+      handleSairSubComunidade(popup.id);
+    }
+
+    setPopup({ visivel: false, tipo: null, id: null, nome: '' });
+  };
 
   useEffect(() => { fetchComunidades(); }, [fetchComunidades]);
 
@@ -126,7 +146,7 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
           <p><span className="text-base font-bold mt-1">Regras: </span>{c.regras}</p>
           <div className="flex gap-2 mt-4">
             <button 
-                onClick={() => handleSair(c.comunidadeId)}
+                onClick={() => setPopup({ visivel: true, tipo: 'comunidade', id: c.comunidadeId, nome: c.nome })}
                 disabled={leaving === c.comunidadeId} 
                 className="bg-red-400 px-4 py-2 rounded-lg hover:bg-red-500 disabled:opacity-50">
                 {leaving === c.comunidadeId ? 'A sair...' : 'Sair'}
@@ -151,7 +171,7 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
           <p><span className="text-base font-bold mt-1">Regras: </span>{s.regras}</p>
           <div className="flex gap-2 mt-4">
             <button 
-                onClick={() => handleSairSubComunidade(s.comunidadeId)}
+                onClick={() => setPopup({ visivel: true, tipo: 'subcomunidade', id: s.comunidadeId, nome: s.nome })}
                 disabled={leavingSub === s.comunidadeId} 
                 className="bg-red-400 px-4 py-2 rounded-lg hover:bg-red-500 disabled:opacity-50">
                 {leavingSub === s.comunidadeId ? 'A sair...' : 'Sair'}
@@ -165,6 +185,59 @@ export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
         </div>
       ))}
       </div>
+    {popup.visivel && (
+      <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn">
+        <div className="bg-[#f7e9a1] border-4 border-[#4f3119] p-0 rounded-[24px] max-w-md w-full mx-4  overflow-hidden transform scale-100 transition-all">
+
+          {/* Cabeçalho do Popup */}
+          <div className="bg-[#f8bc45] border-b-4 border-[#4f3119] py-3 text-center">
+            <h3 className="font-climate text-lg md:text-xl tracking-tight text-[#4f3119] uppercase">
+              TENS A CERTEZA?
+            </h3>
+          </div>
+
+          {/* Corpo do Popup */}
+          <div className="p-4 text-center">
+            <p className="texto md:text-lg font-medium leading-relaxed">
+              Desejas mesmo abandonar a colmeia...
+              <span className="block mt-2 font-bold text-xl text-[#cf391f]">
+                {popup.nome}
+              </span>
+            </p>
+          </div>
+
+          {/* Botões */}
+          <div className="p-4  flex justify-center gap-4">
+            <button
+              onClick={() => setPopup({ visivel: false, tipo: null, id: null, nome: '' })}
+              className="px-6 py-2.5 texto font-bold text-[#4f3119] bg-[#f7e9a1] border-4 border-[#4f3119] rounded-full hover:bg-[#4f3119] hover:text-[#f7e9a1] transition-all duration-150 active:scale-95"
+            >
+              CANCELAR
+            </button>
+            <button
+              onClick={confirmarSair}
+              className="px-6 py-2.5 texto font-bold text-[#4f3119] bg-[#f7e9a1] border-4 border-[#4f3119] rounded-full hover:bg-[#cf391f] hover:border-[#cf391f] hover:text-[#f7e9a1] transition-all duration-150 active:scale-95"
+            >
+              SIM, QUERO SAIR
+            </button>
+          </div>
+
+        </div>
+      </div>
+    )}
+
+      {alerta.tipo && (
+          <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+            <div className={`px-6 py-4 rounded-xl shadow-md border-2 text-base font-bold flex items-center gap-3 transition-all duration-300 ${
+              alerta.tipo === 'sucesso'
+                ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]'
+                : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+            }`}>
+              <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+              {alerta.mensagem}
+            </div>
+          </div>
+        )}
     </div>
   );
 };
