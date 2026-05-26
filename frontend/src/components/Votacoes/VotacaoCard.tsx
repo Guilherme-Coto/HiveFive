@@ -1,4 +1,4 @@
-import { Votacao } from './VotacaoList';
+import type { Votacao } from './VotacaoList';
 
 const BROWN = '#4f3119';
 

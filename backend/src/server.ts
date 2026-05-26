@@ -49,8 +49,16 @@ const limiter = rateLimit({
     max: 300, // Limite de 300 pedidos por IP
     message: { error: "Demasiados pedidos a partir deste IP, tente novamente mais tarde." }
 });
+
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
+
 app.use(limiter);
 
+app.use("/uploads", express.static("uploads"));
 app.use('/utilizador', utilizador_route);
 app.use('/login', login_route);
 app.use('/moderador', moderador_route);

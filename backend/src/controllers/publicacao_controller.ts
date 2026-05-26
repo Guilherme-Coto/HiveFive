@@ -84,13 +84,12 @@ export const createPublicacaoController = async (req: Request, res: Response) =>
             });
         }
 
-        if (!req.is("application/json")) {
-            return res.status(415).json({
-                error: "Content-Type deve ser application/json."
-            });
-        }
+        const body = {
+            ...req.body,
+            midia: req.file ? `/uploads/${req.file.filename}` : undefined
+        };
 
-        const parsed = publicacaoCreateSchema.safeParse(req.body);
+        const parsed = publicacaoCreateSchema.safeParse(body);
 
         if (!parsed.success) {
             return res.status(422).json({
@@ -315,7 +314,14 @@ export const atualizarPublicacaoController = async (req: Request, res: Response)
             });
         }
 
-        const bodyResult = publicacaoUpdateSchema.safeParse(req.body);
+        const body = {
+        ...req.body,
+        midia: req.file
+            ? `/uploads/${req.file.filename}`
+            : req.body.midia
+        };
+
+        const bodyResult = publicacaoUpdateSchema.safeParse(body);
 
 
         if (!bodyResult.success) {

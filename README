@@ -31,6 +31,8 @@ npm install -D @types/mongoose
 npm install helmet cors express-rate-limit jsonwebtoken bcryptjs
 npm install -D @types/jsonwebtoken @types/bcryptjs
 npm install @google/genai
+npm install multer
+npm install -D @types/multer
 
 Dentro da pasta do frontend(cd frontend):
 

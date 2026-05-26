@@ -17,7 +17,8 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const isLoginRequest = error.config && error.config.url && error.config.url.includes('/utilizador/login');
+    if (error.response && error.response.status === 401 && !isLoginRequest) {
       localStorage.removeItem('authToken'); // Limpa o token inválido
       window.location.href = '/login';
     }
