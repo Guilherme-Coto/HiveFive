@@ -12,6 +12,11 @@ interface Props {
   subcomunidadeId?: number;
 }
 
+interface Alerta {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro';
+}
+
 const BROWN = '#4f3119';
 
 export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidadeId, comunidadeNome, subcomunidadeId }: Props) => {
@@ -24,7 +29,12 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
   const [subcomunidadeIdManual, setSubcomunidadeIdManual] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { token, userId } = useAuth();
+  const [alerta, setAlerta] = useState<Alerta | null>(null);
 
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => setAlerta(null), 3000);
+  };
   if (!isOpen) return null;
 
   const getTitulo = () => {
@@ -84,19 +94,20 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
     }
 
     try {
-      await axios.post('http://localhost:3000/votacao/', data, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      alert('Votação criada com sucesso!');
-      onCreated();
-      onClose();
-    } catch (error: any) {
-      console.error('Erro:', error.response?.data || error.message);
-      alert('Erro: ' + JSON.stringify(error.response?.data || error.message));
-    } finally {
-      setSubmitting(false);
-    }
-  };
+        await axios.post('http://localhost:3000/votacao/', data, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        mostrarAlerta('Votação criada com sucesso! 🐝', 'sucesso');
+        setTimeout(() => {
+          onCreated();
+          onClose();
+        }, 1500);
+      } catch (error: any) {
+        mostrarAlerta(error.response?.data?.error || 'Erro ao criar votação.', 'erro');
+      } finally {
+        setSubmitting(false);
+      }
+    };
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -198,6 +209,18 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
             </button>
           </div>
         </form>
+        {alerta && alerta.tipo && (
+          <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+            <div className={`px-6 py-4 rounded-xl shadow-md border-2 text-base font-bold flex items-center gap-3 transition-all duration-300 ${
+              alerta.tipo === 'sucesso'
+                ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]'
+                : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+            }`}>
+              <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+              {alerta.mensagem}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

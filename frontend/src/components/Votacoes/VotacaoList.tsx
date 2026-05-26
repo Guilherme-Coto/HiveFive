@@ -30,6 +30,11 @@ export interface Votacao {
   timestamp: string;
 }
 
+interface Alerta {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro';
+}
+
 const BROWN = '#4f3119';
 
 export const VotacaoList = () => {
@@ -39,7 +44,12 @@ export const VotacaoList = () => {
   const [filtroEstado, setFiltroEstado] = useState<'todas' | 'ativas' | 'aprovadas'>('todas');
   const [filtroTipo, setFiltroTipo] = useState<string>('todas');
   const { token, userId } = useAuth();
+  const [alerta, setAlerta] = useState<Alerta | null>(null);
 
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+      setAlerta({ mensagem, tipo });
+      setTimeout(() => setAlerta(null), 3000);
+  };
   const fetchVotacoes = useCallback(async () => {
     setLoading(true);
     try {
@@ -55,25 +65,22 @@ export const VotacaoList = () => {
   }, [token]);
 
   const votar = async (votacaoId: number, voto: string) => {
-    setVotando(votacaoId);
-    try {
-      await axios.put(`http://localhost:3000/votacao/${votacaoId}`,
-        { utilizador_id: userId, voto },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      alert('Voto registado com sucesso!');
-      fetchVotacoes();
-    } catch (error: any) {
-      console.error('Erro ao votar:', error);
-      if (error.response?.data?.error) {
-        alert(error.response.data.error);
-      } else {
-        alert('Erro ao registar voto.');
+      setVotando(votacaoId);
+      try {
+        await axios.put(`http://localhost:3000/votacao/${votacaoId}`,
+          { utilizador_id: userId, voto },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        mostrarAlerta('Voto registado com sucesso! 🐝', 'sucesso');
+        fetchVotacoes();
+      } catch (error: any) {
+        console.error('Erro ao votar:', error);
+        mostrarAlerta(error.response?.data?.error || 'Erro ao registar voto.', 'erro');
+      } finally {
+        setVotando(null);
       }
-    } finally {
-      setVotando(null);
-    }
-  };
+    };
 
   useEffect(() => { fetchVotacoes(); }, [fetchVotacoes]);
 
@@ -167,6 +174,18 @@ export const VotacaoList = () => {
                 userId={userId} 
               />
             ))}
+          </div>
+        )}
+        {alerta && alerta.tipo && (
+          <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+            <div className={`px-6 py-4 rounded-xl shadow-md border-2 text-base font-bold flex items-center gap-3 transition-all duration-300 ${
+              alerta.tipo === 'sucesso'
+                ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]'
+                : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+            }`}>
+              <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+              {alerta.mensagem}
+            </div>
           </div>
         )}
       </div>
