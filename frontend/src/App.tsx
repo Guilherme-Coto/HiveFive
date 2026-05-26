@@ -42,14 +42,10 @@ function AppContent() {
   const [username, setUsername] = useState<string | null>(localStorage.getItem('nome'));
 
   useEffect(() => {
-    if (token) {
-      if (view === 'home' || view === 'login' ) {
-        setView('comunidade_list');
-      }
-    } else {
-      setView('home');
+    if (token && view === 'home') {
+      setView('comunidade_list');
     }
-  }, [token]);
+  }, [token, view]);
 
   const handleLoginSuccess = (avatarUrlDoBackend?: string, usernameDoBackend?: string) => {
       if (usernameDoBackend) {

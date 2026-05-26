@@ -6,29 +6,63 @@ interface Props {
   onRegistar: () => void;
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 export const Registo = ({ onRegistar }: Props) => {
   const [nome, setNome] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
-  
+
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
+
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 4000);
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     
-    axios.post(`http://localhost:3000/utilizador/`, 
-      { nome: nome,
+    try {
+      await axios.post(`http://localhost:3000/utilizador/`, {
+        nome: nome,
         email: email,
         password: password,
         avatar: ''
-    },)
-    .then(() => {
-      alert('Registo com sucesso');
-      onRegistar();
-    })
-    .catch(error => {
-      console.error('Erro ao criar utilizador:', error);
-      alert('Erro ao criar utilizador.');
-    });
+      });
 
+      mostrarAlerta('Conta criada com sucesso! Bem-vindo ao Hive Five 🐝', 'sucesso');
+
+      setTimeout(() => {
+        onRegistar();
+      }, 1500);
+    }catch (error: any) {
+      console.error('Erro ao criar utilizador:', error);
+
+      if (error.response && error.response.data) {
+        const data = error.response.data;
+
+       if (Array.isArray(data.message)) {
+          mostrarAlerta(data.message.join(' | '), 'erro');
+        }
+        else if (typeof data.message === 'string') {
+          mostrarAlerta(data.message, 'erro');
+        }
+        else {
+          mostrarAlerta(data.error || 'Erro nos dados introduzidos.', 'erro');
+        }
+      } else {
+        mostrarAlerta('Não foi possível conectar ao servidor🐓', 'erro');
+      }
+      setEmail('');
+      setPassword('');
+      setNome('');
+    }
   };
 
   return (<div className="flex justify-center items-center py-10 px-10">
@@ -78,6 +112,18 @@ export const Registo = ({ onRegistar }: Props) => {
             </div>
       </form>
     </div>
+    {alerta.tipo && (
+        <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+          <div className={`px-6 py-4 rounded-xl border-4 shadow-[4px_4px_0px_0px_rgba(79,49,25,0.15)] text-base font-black flex items-center gap-3 transition-all duration-300 max-w-md ${
+            alerta.tipo === 'sucesso'
+              ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]'
+              : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+          }`}>
+            <span className="text-xl shrink-0">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+            <span className="leading-snug">{alerta.mensagem}</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

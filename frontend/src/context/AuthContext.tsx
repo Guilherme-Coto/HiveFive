@@ -3,10 +3,15 @@ import type { ReactNode } from 'react';
 import api from '../services/api';
 
 
+interface LoginResult {
+  sucesso: boolean;
+  erroSwagger?: any;
+}
+
 interface AuthContextType {
   token: string | null;
   userId: number | null; //id do utilizador
-  login: (email?: string, password?: string) => Promise<boolean>;
+  login: (email?: string, password?: string) => Promise<LoginResult>;
   logout: () => void;
 }
 
@@ -46,17 +51,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.log('Resposta da API:', response.data);
       const newToken = response.data.token;
       const payload = JSON.parse(atob(newToken.split('.')[1]));
-
+      if (!newToken) {
+        throw new Error('Token não recebido da API');
+      }
       localStorage.setItem('authToken', newToken);
       api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
 
       setUserId(payload.id); 
       setToken(newToken);
 
-      return true;
+      return { sucesso: true };
     } catch (error) {
       console.error('Erro ao fazer login:', error);
-      return false;
+      localStorage.removeItem('authToken');
+      delete api.defaults.headers.common['Authorization'];
+
+      setToken(null);
+      setUserId(null);
+      return {
+        sucesso: false,
+        erroSwagger: error.response?.data
+      };
     }
   };
 
