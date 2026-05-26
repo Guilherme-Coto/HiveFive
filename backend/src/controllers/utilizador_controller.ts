@@ -47,7 +47,8 @@ export const createUserController = async (req: Request, res: Response) => {
         if (!result.success) {
             return res.status(400).json({errors: result.error.issues.map((issue) => `${issue.path}: ${issue.message}`,),});
         }
-        const newUser = await userService.createUser(result.data.nome, result.data.email, result.data.password, result.data.avatar);
+        const avatarPath = req.file ? `/uploads/${req.file.filename}` : null;
+        const newUser = await userService.createUser(result.data.nome, result.data.email, result.data.password, avatarPath);
         res.status(201).json(newUser);
     } catch (error) {
         res.status(400).json({ error: "Invalid data or email already exists" });

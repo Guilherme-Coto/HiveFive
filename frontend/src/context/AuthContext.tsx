@@ -11,6 +11,7 @@ interface LoginResult {
 interface AuthContextType {
   token: string | null;
   userId: number | null; //id do utilizador
+  user: any | null;
   login: (email?: string, password?: string) => Promise<LoginResult>;
   logout: () => void;
 }
@@ -18,6 +19,10 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<any | null>(() => {
+      const saved = localStorage.getItem('userData');
+      return saved ? JSON.parse(saved) : null;
+    });
   const [token, setToken] = useState<string | null>(() => {
     const savedToken = localStorage.getItem('authToken');
 
@@ -38,27 +43,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   });
 
   useEffect(() => {
-    if (token) {
-      localStorage.setItem('authToken', token);
-    } else {
-      localStorage.removeItem('authToken');
-    }
-  }, [token]);
+      const carregarDadosUtilizador = async () => {
+        const token = localStorage.getItem('authToken');
+        if (token && !user) {
+          try {
+            const response = await api.get(`/utilizador/${userId}`);
+            setUser(response.data); 
+          } catch (error) {
+            console.error("Erro ao recuperar perfil:", error);
+          }
+        }
+      };
+      carregarDadosUtilizador();
+    }, [token, userId]);
 
   const login = async (email?: string, password?: string): Promise<boolean> => {
     try {
       const response = await api.post('/utilizador/login', { "email": email, "password": password });
-      console.log('Resposta da API:', response.data);
-      const newToken = response.data.token;
-      const payload = JSON.parse(atob(newToken.split('.')[1]));
-      if (!newToken) {
+      const { token, user } = response.data;
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (!token) {
         throw new Error('Token não recebido da API');
       }
-      localStorage.setItem('authToken', newToken);
-      api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+      localStorage.setItem('authToken', token);
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
       setUserId(payload.id); 
-      setToken(newToken);
+      setToken(token);
+      setUser(user.utilizador);
 
       return { sucesso: true };
     } catch (error) {
@@ -82,7 +94,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ token, userId, login, logout }}>
+    <AuthContext.Provider value={{ token, user, userId, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -31,17 +31,15 @@ type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create
   'votacoes_comunidade' | 'votacoes_utilizador' | 'produtos';
 
 function AppContent() {
-  const { token, userId, logout: authLogout } = useAuth();
+  const { token, userId, logout: authLogout, user } = useAuth();
   const [view, setView] = useState<View>('home');
   const [comunidadeId, setComunidadeId] = useState<number | null>(null);
   const [subComunidadeId, setSubComunidadeId] = useState<number | null>(null);
   const [eventoId, setEventoId] = useState<number | null>(null);
   const [membroClicado, setMembroClicado] = useState<{ id: number; nome: string; avatar?: string } | null>(null);
-  const [userAvatar, setUserAvatar] = useState<string | undefined>(undefined);
-
   const isLoggedIn = !!token;
   const [username, setUsername] = useState<string | null>(localStorage.getItem('nome'));
-
+  
   useEffect(() => {
     if (token && view === 'home') {
       setView('comunidade_list');
@@ -54,12 +52,6 @@ function AppContent() {
         setUsername(usernameDoBackend);
       }
 
-      if (avatarUrlDoBackend) {
-          const urlCompletaDaFoto = `http://localhost:3000/${avatarUrlDoBackend}`;
-          setUserAvatar(urlCompletaDaFoto);
-      } else {
-          setUserAvatar(undefined);
-      }
       setView('comunidade_list');
     };
 
@@ -76,7 +68,6 @@ function AppContent() {
     }
 
     localStorage.removeItem('nome');
-    setUserAvatar(undefined);
     setUsername(null);
 
     authLogout();
@@ -89,7 +80,7 @@ function AppContent() {
           setView={(v) => setView(v as View)}
           currentView={view}
           isLoggedIn={isLoggedIn}
-          userAvatar={userAvatar}
+          userAvatar={user?.avatar}
           onLogout={handleLogout}
         />
         <main>
@@ -217,7 +208,7 @@ function AppContent() {
           {view === 'perfil' && (
                 <PaginaPerfil
                   userId={userId}
-                  userAvatar={userAvatar}
+                  userAvatar={user?.avatar ? `http://localhost:3000${user.avatar}` : undefined}
                   username={username || "utilizador"}
                   setView={(v) => setView(v as View)}
                   onOpenComunidade={(id) => {

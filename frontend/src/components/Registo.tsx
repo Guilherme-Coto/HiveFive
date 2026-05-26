@@ -15,6 +15,7 @@ export const Registo = ({ onRegistar }: Props) => {
   const [nome, setNome] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
+  const [avatar, setAvatar] = useState<File | null>(null);
 
   const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
 
@@ -27,13 +28,15 @@ export const Registo = ({ onRegistar }: Props) => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const formData = new FormData();
+    formData.append('nome', nome);
+    formData.append('email', email);
+    formData.append('password', password);
+    if (avatar) formData.append('avatar', avatar);
     
     try {
-      await axios.post(`http://localhost:3000/utilizador/`, {
-        nome: nome,
-        email: email,
-        password: password,
-        avatar: ''
+      await axios.post(`http://localhost:3000/utilizador/`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
       });
 
       mostrarAlerta('Conta criada com sucesso! Bem-vindo ao Hive Five 🐝', 'sucesso');
@@ -66,7 +69,7 @@ export const Registo = ({ onRegistar }: Props) => {
   };
 
   return (<div className="flex justify-center items-center py-10 px-10">
-    <div className="bg-[#f7e9a1] w-full py-[70px] px-20 shadow-sm rounded-lg w-[60vh] h-[60vh]">
+    <div className="bg-[#f7e9a1] w-full py-[70px] px-20 shadow-sm rounded-lg w-[60vh] h-[70vh]">
       <h2 className="titulo flex justify-center" style={{ color: "#cf391f" }}>Registar</h2>
       <form onSubmit={handleSubmit}>
         <div >
@@ -97,6 +100,18 @@ export const Registo = ({ onRegistar }: Props) => {
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
             required 
+          />
+        </div>
+        <div>
+          <label className="texto block mb-1" style={{ fontWeight: "bold" }}>Foto de Perfil:</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setAvatar(e.target.files?.[0] || null)}
+            className="w-full texto text-sm text-[#4f3119] file
+              /* Estilo da caixa */
+              p-2 border-2 border-[#bdbdbb] rounded-lg bg-[rgba(255,255,255,0.8)] outline-none transition-all duration-300
+              "
           />
         </div>
         <div className="flex justify-center pt-10">

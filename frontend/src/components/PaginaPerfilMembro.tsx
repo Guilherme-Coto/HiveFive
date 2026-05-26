@@ -63,8 +63,13 @@ export const PaginaPerfilMembro = ({ userId, nomeMembro, avatarMembro, onVoltar,
         <div className="relative flex flex-col items-center gap-2">
           <div className="relative w-28 h-28 rounded-full border-4 border-[#4f3119] flex items-center justify-center overflow-hidden bg-[#f7e9a1]/50 shadow-lg">
             {avatarMembro ? (
-              <img src={avatarMembro.startsWith('http') ? avatarMembro : `http://localhost:3000/${avatarMembro}`} alt="Avatar" className="w-full h-full object-cover" />
-            ) : (
+              <img
+                src={avatarMembro.startsWith('http')
+                     ? avatarMembro
+                     : `http://localhost:3000${avatarMembro.startsWith('/') ? '' : '/'}${avatarMembro}`}
+                alt="Avatar"
+                className="w-full h-full object-cover"
+              />) : (
               <svg className="w-16 h-16 text-[#4f3119]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>

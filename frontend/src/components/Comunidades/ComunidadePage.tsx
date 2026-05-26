@@ -269,10 +269,21 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, se
                     ><div
                         className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
                         style={{ borderColor: BROWN, background: YELLOW_2 }}>
-                        {m.avatar
-                          ? <img src={`http://localhost:3000/${m.avatar}`} alt={m.nome} className="w-full h-full object-cover" />
-                          : <span className="text-xs font-bold" style={{ color: BROWN }}>{m.nome.charAt(0).toUpperCase()}</span>
-                        }
+                        {m.avatar ? (
+                            <img
+                              src={`http://localhost:3000${m.avatar.startsWith('/') ? '' : '/'}${m.avatar}`}
+                              alt={m.nome}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                e.currentTarget.parentElement?.querySelector('span')?.classList.remove('hidden');
+                              }}
+                            />
+                          ) : (
+                            <span className="text-xs font-bold" style={{ color: BROWN }}>
+                              {m.nome.charAt(0).toUpperCase()}
+                            </span>
+                          )}
                       </div>
 
                       {/* Contentor para alinhar o nome e o ícone na mesma linha */}
