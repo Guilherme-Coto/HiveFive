@@ -11,6 +11,7 @@ import { ComunidadePage } from './components/Comunidades/ComunidadePage';
 import { ComunidadeUserList} from './components/Comunidades/ComunidadeUserList';
 import { SubComunidadeList } from './components/SubComunidades/SubComunidadeList';
 import { SubComunidadePage } from './components/SubComunidades/SubComunidadePage';
+import { EventoPage } from './components/Eventos/EventoPage';
 import { motion } from "framer-motion";
 
 import { NotificacaoList } from './components/Notificacoes/NotificacaoList';
@@ -25,7 +26,7 @@ import { VotacaoList as VotacaoUtilizadorList } from './components/Votacoes/Vota
 
 type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 
   'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 
-  'perfil' | 'notificacoes' | 'denuncias' | 'denuncias_recebidas' | 'votacoes' | 
+  'perfil' | 'evento' | 'notificacoes' | 'denuncias' | 'denuncias_recebidas' | 'votacoes' | 
   'votacoes_comunidade' | 'votacoes_utilizador' | 'produtos';
 
 function AppContent() {
@@ -33,6 +34,7 @@ function AppContent() {
   const [view, setView] = useState<View>('home');
   const [comunidadeId, setComunidadeId] = useState<number | null>(null);
   const [subComunidadeId, setSubComunidadeId] = useState<number | null>(null);
+  const [eventoId, setEventoId] = useState<number | null>(null);
 
   const [userAvatar, setUserAvatar] = useState<string | undefined>(undefined);
 
@@ -188,11 +190,21 @@ function AppContent() {
             <section>
               <SubComunidadePage
                 subComunidadeId={subComunidadeId}
-                onVoltar={() => setView('comunidade_user')}
+                onVoltar={() => setView('subcomunidade_list')}
+                onOpenEvento={(id)=> {
+                  setEventoId(id);
+                  setView('evento');
+                }}
               />
             </section>
           )}
-
+          {view == 'evento' && eventoId != null && (
+            <EventoPage
+              eventoID={eventoId}
+              onVoltar={() => setView('subcomunidade_open')}
+            />
+          )}
+          
           {view === 'perfil' && (
                 <PaginaPerfil
                   userId={userId}

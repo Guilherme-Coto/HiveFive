@@ -3,34 +3,13 @@ import { z } from "zod";
 const tipoEnum = z.enum(["publico", "anonimo"]);
 
 export const publicacaoCreateSchema = z.object({
-  mensagem: z
-    .string()
-    .min(1, "A mensagem é obrigatória.")
-    .max(500, "Máximo de 500 caracteres.")
-    .trim(),
+  mensagem: z.string().min(1, "A mensagem é obrigatória.").max(500, "Máximo de 500 caracteres.").trim(),
 
-  comunidadeId: z.coerce
-    .number({
-      error: "O ID da comunidade tem de ser um número válido",
-    })
-    .int()
-    .positive()
-    .optional(),
+  comunidadeId: z.coerce.number({error: "O ID da comunidade tem de ser um número válido",}).int().positive().optional(),
 
-  subComunidadeId: z.coerce
-    .number({
-      error: "O ID da subcomunidade tem de ser um número válido",
-    })
-    .int()
-    .positive()
-    .optional(),
+  subComunidadeId: z.coerce.number({error: "O ID da subcomunidade tem de ser um número válido",}).int().positive().optional(),
 
-  utilizadorId: z.coerce
-    .number({
-      error: "O ID do utilizador tem de ser um número válido",
-    })
-    .int()
-    .positive(),
+  utilizadorId: z.coerce.number({error: "O ID do utilizador tem de ser um número válido",}).int().positive().optional(),
 
   tipo: tipoEnum,
 

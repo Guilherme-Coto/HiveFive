@@ -75,6 +75,7 @@ export const getPublicacaoByIdController = async (req: Request, res: Response) =
 };
 
 // POST /publicacao
+// POST /publicacao
 export const createPublicacaoController = async (req: Request, res: Response) => {
     try {
         if (!req.user) {
@@ -102,20 +103,11 @@ export const createPublicacaoController = async (req: Request, res: Response) =>
             mensagem,
             midia,
             tipo,
-            utilizadorId,
             comunidadeId,
             subComunidadeId
         } = parsed.data;
 
-
-        console.log("REQ USER:", req.user);
-        console.log("BODY UTILIZADOR ID:", utilizadorId);
-
-        if (req.user.id !== utilizadorId) {
-            return res.status(403).json({
-                error: "Não pode criar publicações neste utilizador."
-            });
-        }
+        const utilizadorId = req.user.id;
 
         let eMembro = null;
 
@@ -153,7 +145,9 @@ export const createPublicacaoController = async (req: Request, res: Response) =>
             data: newPublicacao
         });
 
-    } catch {
+    } catch (error) {
+        console.error("ERRO AO CRIAR PUBLICAÇÃO:", error);
+
         return res.status(500).json({
             error: "Erro interno do servidor."
         });

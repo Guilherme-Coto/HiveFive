@@ -25,9 +25,13 @@ interface Props {
   onOpenSubComunidade: (id: number) => void;
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 const YELLOW  = '#FAEAA0';
 const BROWN   = '#4f3119';
-const BROWN_LITE = '#4f3119';
 const YELLOW_2 = '#F5D96B';
 
 type tabLateral = 'info' | 'membros'; //uso para as tabs
@@ -36,11 +40,19 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
   const [comunidade, setComunidade] = useState<Comunidade | null>(null); 
   const [membros, setMembros] = useState<Membro[] | []>([]);
   const [criadorId, setCriadorId] = useState<number | null>(null);
-  const [moderadorId, setModeradorId] = useState<number | null>(null);
+  const [moderadoresIds, setModeradoresIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
   const [mostrarFormPublicacao, setMostrarFormPublicacao] = useState(false);
   const [refreshPublicacoes, setRefreshPublicacoes] = useState(0);
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
+
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
 
   //const { userId } = useAuth();
 
@@ -52,7 +64,7 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
     try{
       setLoading(true)      
 
-      const [comunidade_atual, membros, criador, moderador] = await Promise.all([
+      const [comunidade_atual, membros, criador, moderadores] = await Promise.all([
         axios.get(`http://localhost:3000/comunidade/${comunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
@@ -80,15 +92,16 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
       if (criador.data && criador.data.length > 0) {
         setCriadorId(criador.data[0].id_utilizador);
         }
-      if (moderador && moderador.data && moderador.data.length > 0) {
-        setModeradorId(moderador.data[0].id_utilizador);
+      if (moderadores && moderadores.data && moderadores.data.length > 0) {
+        const ids = moderadores.data.map((mod: any) => mod.id_utilizador);
+        setModeradoresIds(ids);
       } else {
-        setModeradorId(null);
+        setModeradoresIds([]);
       }
     }
     catch(error){
       console.log("Erro ao carregar a comunidade: ", error)
-      alert("Erro ao carregar a comunidade ou as subcomunidades")
+      mostrarAlerta("Erro ao carregar os dados da colmeia.", "erro");
     }
     finally{
       setLoading(false)      
@@ -184,14 +197,14 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
             {/*tab das infos da comunidade*/}
             {tabLateral === 'info' && (
               <>
-                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN_LITE }}>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
                   Sobre
                 </p>
                 <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
                   {comunidade.descricao}
                 </p>
                 <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
-                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN }}>
                     Regras
                   </p>
                   <p className="text-sm font-semibold leading-snug" style={{ color: BROWN }}>
@@ -199,12 +212,12 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
                   </p>
                 </div>
                 <div className="border-t pt-3 mt-1" style={{ borderColor: `${BROWN}44` }}>
-                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN_LITE }}>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: BROWN }}>
                     Tópico
                   </p>
                   <span
                     className="inline-block text-xs font-bold px-3 py-1 rounded-full border-2"
-                    style={{ borderColor: BROWN, color: BROWN, background: BROWN_LITE }}
+                    style={{ borderColor: BROWN, color: BROWN, background: BROWN }}
                   >
                     {comunidade.topico}
                   </span>
@@ -214,17 +227,17 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
             {/*tab dos membros*/}
             {tabLateral === 'membros' && (
               <>
-                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN_LITE }}>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
                   Membros ({membros.length})
                 </p>
                 {membros.length === 0 && (
-                  <p className="text-sm font-semibold text-center py-6" style={{ color: BROWN_LITE }}>
+                  <p className="text-sm font-semibold text-center py-6" style={{ color: BROWN }}>
                     Sem membros ainda.
                   </p>
                 )}
                 {membros.map(m => {
                   const isCriador = m.id === criadorId;
-                  const isModerador = m.id === moderadorId;
+                  const isModerador = moderadoresIds.includes(m.id);
 
                   return (
                     <div key={m.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: `${BROWN}22` }}>
