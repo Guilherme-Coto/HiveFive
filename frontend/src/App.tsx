@@ -4,7 +4,6 @@ import { Login } from './components/Login';
 import { Registo } from './components/Registo';
 import { PaginaPerfil } from './components/PaginaPerfil';
 
-//import { TopicoList } from './components/Topico'
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ComunidadeList } from './components/Comunidades/ComunidadeList';
 import { ComunidadeCreate } from './components/Comunidades/ComunidadeCreate';
@@ -14,8 +13,20 @@ import { SubComunidadeList } from './components/SubComunidades/SubComunidadeList
 import { SubComunidadePage } from './components/SubComunidades/SubComunidadePage';
 import { motion } from "framer-motion";
 
+import { NotificacaoList } from './components/Notificacoes/NotificacaoList';
+import { DenunciaList } from './components/Denuncias/DenunciaList';
+import { DenunciasRecebidas } from './components/Denuncias/DenunciasRecebidas';
+import { ProdutoList } from './components/Produtos/ProdutoList';
+import { VotacaoList } from './components/Votacoes/VotacaoList';
 
-type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 'perfil';
+// Manter as tuas votações antigas se quiseres
+import { VotacaoList as VotacaoComunidadeList } from './components/Votacoes/VotacaoComunidadeList';
+import { VotacaoList as VotacaoUtilizadorList } from './components/Votacoes/VotacaoUtilizador';
+
+type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 
+  'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 
+  'perfil' | 'notificacoes' | 'denuncias' | 'denuncias_recebidas' | 'votacoes' | 
+  'votacoes_comunidade' | 'votacoes_utilizador' | 'produtos';
 
 function AppContent() {
   const { token, userId, logout: authLogout } = useAuth();
@@ -194,6 +205,22 @@ function AppContent() {
                   }}
                 />
           )}
+
+          {/* Notificacoes */}
+          {view === 'notificacoes' && <NotificacaoList />}
+          
+          {/* Denuncias */}
+          {view === 'denuncias' && <DenunciaList />}
+          {view === 'denuncias_recebidas' && <DenunciasRecebidas />}
+          
+          {/* Produtos */}
+          {view === 'produtos' && <ProdutoList />}
+          
+          {/* Votacoes */}
+          {view === 'votacoes' && <VotacaoList />}
+          {view === 'votacoes_comunidade' && <VotacaoComunidadeList />}
+          {view === 'votacoes_utilizador' && <VotacaoUtilizadorList />}
+
         </main>
       </div>
   );
@@ -206,4 +233,3 @@ export default function App() {
     </AuthProvider>
   );
 }
-
