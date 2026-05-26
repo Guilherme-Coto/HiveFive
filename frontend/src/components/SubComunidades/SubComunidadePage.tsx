@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
+import { VotacaoCreateModal } from '../Votacoes/VotacaoCreateModal';
 
 interface SubComunidade {
   comunidadeId: number,
@@ -25,7 +26,7 @@ interface Membro {
 
 interface Evento {
   id: number;
-  nome: number;
+  nome: string;
   status: string;
 }
 
@@ -33,8 +34,7 @@ const YELLOW   = '#FAEAA0';
 const BROWN    = '#4f3119';
 const YELLOW_2 = '#F5D96B';
 
-type tabLateral = 'info' | 'membros' | 'eventos'; //uso para as tabs
-
+type tabLateral = 'info' | 'membros' | 'eventos';
 
 export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: Props) => {
   const [subcomunidade, setSubComunidade] = useState<SubComunidade>();
@@ -42,13 +42,14 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [loading, setLoading] = useState(true);
   const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
+  const [mostrarModalEvento, setMostrarModalEvento] = useState(false);
+  const [mostrarModalModerador, setMostrarModalModerador] = useState(false);
 
   const { userId } = useAuth();
 
-  console.log("ID da subcomunidade",subComunidadeId);
+  console.log("ID da subcomunidade", subComunidadeId);
 
   const fetchSubComunidade = useCallback(async () => {
-
     if (!userId || !subComunidadeId) return;
 
     const token = localStorage.getItem("authToken");
@@ -70,10 +71,9 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
       setSubComunidade(subcomunidade_atual.data);
       setMembros(membros.data.map((m: any) => m.utilizador));
       setEventos(eventos.data);
-
     } catch (error) {
-      console.error("Erro ao carregar a comunidade: ", error);
-      alert("Erro ao carregar a comunidade ou as subcomunidades");
+      console.error("Erro ao carregar a subcomunidade: ", error);
+      alert("Erro ao carregar a subcomunidade");
     } finally {
       setLoading(false);
     }
@@ -82,7 +82,6 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
   useEffect(() => {
     fetchSubComunidade();
   }, [fetchSubComunidade]);
-
 
   if (loading) {
     return <div className="text-center animate-pulse py-20">A carregar sub-comunidade...</div>;
@@ -99,7 +98,7 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
 
   return (
     <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
-      <div className="flex items-center gap-3 mb-8">
+      <div className="flex items-center gap-3 mb-8 flex-wrap">
         <button
           onClick={onVoltar}
           className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-x-1"
@@ -107,7 +106,24 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
         >
           Voltar
         </button>
+
+        <button
+          onClick={() => setMostrarModalEvento(true)}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Propor Novo Evento
+        </button>
+
+        <button
+          onClick={() => setMostrarModalModerador(true)}
+          className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-y-0.5"
+          style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+        >
+          Propor Moderador
+        </button>
       </div>
+
       <div className="flex gap-6 items-start">
         <div className="flex flex-col gap-5 flex-1 min-w-0">
           <div
@@ -115,22 +131,22 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
             style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
             <h1 className="text-center text-2xl font-bold mb-1" style={{ color: BROWN }}>Bem vindo à {subcomunidade.nome}</h1>
           </div>
-          {/*botão para adicionar uma publicação*/}
+
           <button
             className="w-full rounded-2xl border-2 border-dashed py-4 text-sm font-bold transition-all duration-150 hover:opacity-80 active:scale-95"
             style={{ borderColor: BROWN, color: BROWN, background: `${YELLOW}88` }}>
             + Adicionar publicação
           </button>
-          {/*Publicações, Diogo modifica aqui para mostrar as publicações*/}
+
           <div
             className="rounded-2xl border-2 p-6 flex flex-col items-center justify-center gap-3 min-h-[300px]"
             style={{ background: `${YELLOW}66`, borderColor: `${BROWN}55`, boxShadow: `4px 4px 0px ${BROWN}33` }}>
-            {/*emoji da abelha fixe*/}
             <span className="text-4xl">🐝</span>
             <p className="text-sm font-semibold text-center" style={{ color: BROWN }}>
               Ainda não há publicações aqui.<br />Sê o primeiro a partilhar!</p>
           </div>
         </div>
+
         <div
           className="w-80 shrink-0 rounded-2xl border-2 overflow-hidden"
           style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
@@ -163,9 +179,8 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
               Eventos
             </button>
           </div>
-          {/*mostra informação*/}
+
           <div className="p-4 flex flex-col gap-3">
-            {/*tab das infos da comunidade*/}
             {tabLateral === 'info' && (
               <>
                 <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
@@ -184,7 +199,7 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
                 </div>
               </>
             )}
-            {/*tab dos membros*/}
+
             {tabLateral === 'membros' && (
               <>
                 <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
@@ -210,7 +225,7 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
                 ))}
               </>
             )}
-            {/*tab dos eventos*/}
+
             {tabLateral === 'eventos' && (
               <>
                 <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: BROWN }}>
@@ -239,6 +254,26 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
           </div>
         </div>
       </div>
+
+      {mostrarModalEvento && (
+        <VotacaoCreateModal
+          isOpen={mostrarModalEvento}
+          onClose={() => setMostrarModalEvento(false)}
+          onCreated={() => setMostrarModalEvento(false)}
+          tipo="evento"
+          subcomunidadeId={subComunidadeId}
+        />
+      )}
+
+      {mostrarModalModerador && (
+        <VotacaoCreateModal
+          isOpen={mostrarModalModerador}
+          onClose={() => setMostrarModalModerador(false)}
+          onCreated={() => setMostrarModalModerador(false)}
+          tipo="moderador"
+          subcomunidadeId={subComunidadeId}
+        />
+      )}
     </div>
   );
 };
