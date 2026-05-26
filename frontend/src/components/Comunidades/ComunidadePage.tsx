@@ -35,6 +35,8 @@ type tabLateral = 'info' | 'membros'; //uso para as tabs
 export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: Props) => {
   const [comunidade, setComunidade] = useState<Comunidade | null>(null); 
   const [membros, setMembros] = useState<Membro[] | []>([]);
+  const [criadorId, setCriadorId] = useState<number | null>(null);
+  const [moderadorId, setModeradorId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
   const [mostrarFormPublicacao, setMostrarFormPublicacao] = useState(false);
@@ -50,17 +52,39 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
     try{
       setLoading(true)      
 
-      const [comunidade_atual, membros] = await Promise.all([
+      const [comunidade_atual, membros, criador, moderador] = await Promise.all([
         axios.get(`http://localhost:3000/comunidade/${comunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
         axios.get(`http://localhost:3000/comunidade/${comunidadeId}/membro`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
+        axios.get(`http://localhost:3000/criador/${comunidadeId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+        }),
+        axios.get(`http://localhost:3000/comunidade/${comunidadeId}/moderadores`, {
+            headers: { Authorization: `Bearer ${token}` }
+        }).catch(err => {
+          console.log("Nota: Comunidade sem moderadores (404)");
+          return { data: [] };
+         }),
       ]);
 
       setComunidade(comunidade_atual.data);
-      setMembros(membros.data.map((m: any) => m.utilizador));
+      setMembros(membros.data.map((m: any) => ({
+          id: m.id_utilizador || m.user?.id_utilizador || m.utilizador?.id, // Garante que apanha o ID correto
+          nome: m.utilizador.nome,
+          email: m.utilizador.email,
+          avatar: m.utilizador.avatar
+        })));
+      if (criador.data && criador.data.length > 0) {
+        setCriadorId(criador.data[0].id_utilizador);
+        }
+      if (moderador && moderador.data && moderador.data.length > 0) {
+        setModeradorId(moderador.data[0].id_utilizador);
+      } else {
+        setModeradorId(null);
+      }
     }
     catch(error){
       console.log("Erro ao carregar a comunidade: ", error)
@@ -198,19 +222,47 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade }: 
                     Sem membros ainda.
                   </p>
                 )}
-                {membros.map(m => (
-                  <div key={m.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: `${BROWN}22` }}>
-                    <div
-                      className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
-                      style={{ borderColor: BROWN, background: YELLOW_2 }}>
-                      {m.avatar
-                        ? <img src={`http://localhost:3000/${m.avatar}`} alt={m.nome} className="w-full h-full object-cover" />
-                        : <span className="text-xs font-bold" style={{ color: BROWN }}>{m.nome.charAt(0).toUpperCase()}</span>
-                      }
+                {membros.map(m => {
+                  const isCriador = m.id === criadorId;
+                  const isModerador = m.id === moderadorId;
+
+                  return (
+                    <div key={m.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: `${BROWN}22` }}>
+                      <div
+                        className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
+                        style={{ borderColor: BROWN, background: YELLOW_2 }}>
+                        {m.avatar
+                          ? <img src={`http://localhost:3000/${m.avatar}`} alt={m.nome} className="w-full h-full object-cover" />
+                          : <span className="text-xs font-bold" style={{ color: BROWN }}>{m.nome.charAt(0).toUpperCase()}</span>
+                        }
+                      </div>
+
+                      {/* Contentor para alinhar o nome e o ícone na mesma linha */}
+                      <div className="flex items-center gap-1.5 min-w-0 justify-between w-full">
+                        <span className="text-sm font-semibold truncate w-full" style={{ color: BROWN }}>
+                          {m.nome}
+                        </span>
+
+                        {isCriador && (
+                          <img
+                              src="../../apicultor.png"
+                              alt="Criador"
+                              title="Criador da Comunidade"
+                              className="w-6 h-6 shrink-0  ml-auto"
+                            />
+                        )}
+                        {isModerador && (
+                          <img
+                              src="../../coroa.png"
+                              alt="Moderador"
+                              title="Moderador da Comunidade"
+                              className="w-6 h-6 shrink-0  ml-auto"
+                            />
+                        )}
+                      </div>
                     </div>
-                    <span className="text-sm font-semibold truncate" style={{ color: BROWN }}>{m.nome}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </>
             )}
           </div>

@@ -30,7 +30,7 @@ function AppContent() {
 
   useEffect(() => {
     if (token) {
-      if (view === 'home' || view === 'login' || view === 'registo') {
+      if (view === 'home' || view === 'login' ) {
         setView('comunidade_list');
       }
     } else {
@@ -126,7 +126,7 @@ function AppContent() {
           {view == 'registo' &&
           (<div className="w-full min-h-screen imagem-bg px-5 py-10">
             <section className="max-w-4xl mx-auto">
-            <Registo onRegistar={(newUser) => handleLoginSuccess(newUser?.avatar)} />
+            <Registo onRegistar={() => setView('login')}/>
             </section> </div>)}
 
           {view === 'comunidade_list' && (
@@ -206,3 +206,4 @@ export default function App() {
     </AuthProvider>
   );
 }
+
