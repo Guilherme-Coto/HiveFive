@@ -1,4 +1,4 @@
-import { Notificacao } from './NotificacaoList';
+import type { Notificacao } from './NotificacaoList';
 
 const BROWN = '#4f3119';
 const BROWN_LITE = '#4f3119';

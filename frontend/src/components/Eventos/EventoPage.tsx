@@ -164,7 +164,7 @@ export const EventoPage = ({ eventoID, onVoltar }: Props) => {
                 className="flex items-center gap-2 mb-6 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-x-1 cursor-pointer"
                 style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}>
                 Voltar
-            </button>            
+            </button>
             <div className="flex gap-6 items-start">
                 <div
                     className="flex flex-col flex-1 min-w-0 rounded-2xl border-2 overflow-hidden"
@@ -176,55 +176,72 @@ export const EventoPage = ({ eventoID, onVoltar }: Props) => {
                     </div>
                     {/*Mensagens*/}
                     <div className="flex flex-col gap-3 p-5 h-[450px] flex-1 overflow-y-auto">
-                        {mensagem.length === 0 && (
-                            <div className="flex flex-col items-center justify-center flex-1 gap-2 py-16 opacity-60">
-                                <span className="text-4xl">🐝</span>
+                        {evento.status === 'agendado' && (
+                            <div className="flex flex-col items-center justify-center flex-1 gap-2 py-16 opacity-80">
+                                <span className="text-4xl">🕐</span>
                                 <p className="text-sm font-semibold text-center" style={{ color: BROWN }}>
-                                    Ainda não há mensagens.<br />Começa a conversa!
+                                    Este evento ainda não começou.<br />Volta mais tarde!
                                 </p>
                             </div>
                         )}
-                        
-                        {mensagem.map((m, i) => {
-                            //isto verifica se a mensagem é minha
-                            const eMinha = m.nome === username;
-
-                            return (
-                                <div 
-                                    key={`msg-${m.id}-${i}`} 
-                                    className={`flex flex-col gap-0.5 max-w-[75%] ${eMinha ? 'self-end items-end' : 'self-start items-start'}`}>
-                                    {!eMinha && (
-                                        <span className="text-xs font-bold" style={{ color: BROWN }}>
-                                            {m.nome}
-                                        </span>
-                                    )}
-                                    <div
-                                        className={`rounded-2xl px-4 py-2 text-sm font-semibold break-words border-2 ${
-                                            eMinha 
-                                                ? 'rounded-tr-none text-white' 
-                                                : 'rounded-tl-none'}`}
-                                        style={{ 
-                                            background: eMinha ? BROWN : YELLOW_2, 
-                                            color: eMinha ? YELLOW : BROWN, 
-                                            borderColor: BROWN 
-                                        }}>
-                                        {m.mensagem}
+                        {evento.status === 'terminado' && (
+                            <div className="flex flex-col items-center justify-center flex-1 gap-2 py-16 opacity-80">
+                                <span className="text-4xl">🐓</span>
+                                <p className="text-sm font-semibold text-center" style={{ color: BROWN }}>
+                                    Este evento já terminou.<br />O chat está fechado.
+                                </p>
+                            </div>
+                        )}
+                        {evento.status === 'ativo' && (
+                            <>
+                                {mensagem.length === 0 && (
+                                    <div className="flex flex-col items-center justify-center flex-1 gap-2 py-16 opacity-60">
+                                        <span className="text-4xl">🐝</span>
+                                        <p className="text-sm font-semibold text-center" style={{ color: BROWN }}>
+                                            Ainda não há mensagens.<br />Começa a conversa!
+                                        </p>
                                     </div>
-                                </div>
-                            );
-                        })}
+                                )}
+                                {mensagem.map((m, i) => {
+                                    //isto verifica se a mensagem é minha
+                                    const eMinha = m.nome === username;
+
+                                    return (
+                                        <div
+                                            key={`msg-${m.id}-${i}`}
+                                            className={`flex flex-col gap-0.5 max-w-[75%] ${eMinha ? 'self-end items-end' : 'self-start items-start'}`}>
+                                            {!eMinha && (
+                                                <span className="text-xs font-bold" style={{ color: BROWN }}>
+                                                    {m.nome}
+                                                </span>
+                                            )}
+                                            <div
+                                                className={`rounded-2xl px-4 py-2 text-sm font-semibold break-words border-2 ${
+                                                    eMinha ? 'rounded-tr-none text-white' : 'rounded-tl-none'}`}
+                                                style={{
+                                                    background: eMinha ? BROWN : YELLOW_2,
+                                                    color: eMinha ? YELLOW : BROWN,
+                                                    borderColor: BROWN
+                                                }}>
+                                                {m.mensagem}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </>
+                        )}
                         <div ref={chatEndRef} />
                     </div>
-
-                    {/* Input de mensagem */}
+                    {/*input da mensagem*/}
                     <div className="flex gap-3 px-5 py-4 border-t-2" style={{ borderColor: BROWN }}>
                         <input
                             type="text"
-                            placeholder="Escreve uma mensagem..."
+                            placeholder={evento.status === 'ativo' ? "Escreve uma mensagem..." : "Chat indisponível"}
                             value={inputMensagem}
+                            disabled={evento.status !== 'ativo'}
                             onChange={e => setInputMensagem(e.target.value)}
                             onKeyDown={e => e.key === 'Enter' && handleEnviarMensagem()}
-                            className="flex-1 rounded-full px-4 py-2 text-sm font-semibold border-2 outline-none transition-all duration-150"
+                            className="flex-1 rounded-full px-4 py-2 text-sm font-semibold border-2 outline-none transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
                             style={{
                                 background: `${YELLOW}88`,
                                 borderColor: BROWN,
@@ -234,14 +251,15 @@ export const EventoPage = ({ eventoID, onVoltar }: Props) => {
                         />
                         <button
                             onClick={handleEnviarMensagem}
-                            className="rounded-full px-5 py-2 text-sm font-bold border-2 transition-all duration-150 active:scale-95 hover:opacity-80 cursor-pointer"
+                            disabled={evento.status !== 'ativo'}
+                            className="rounded-full px-5 py-2 text-sm font-bold border-2 transition-all duration-150 active:scale-95 hover:opacity-80 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             style={{ background: BROWN, color: YELLOW, borderColor: BROWN }}>
                             Enviar
                         </button>
                     </div>
                 </div>
 
-                {/* Coluna do lado direito */}
+                {/*coluna direita*/}
                 <div
                     className="w-80 shrink-0 rounded-2xl border-2 overflow-hidden"
                     style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}` }}>
@@ -284,8 +302,8 @@ export const EventoPage = ({ eventoID, onVoltar }: Props) => {
                             </p>
                             <p className="text-sm font-semibold" style={{ color: BROWN }}>
                                 {evento.duracao >= 60
-                                ? `${Math.floor(evento.duracao / 60)}h${evento.duracao % 60 > 0 ? ` ${evento.duracao % 60}min` : ''}`
-                                : `${evento.duracao} min`
+                                    ? `${Math.floor(evento.duracao / 60)}h${evento.duracao % 60 > 0 ? ` ${evento.duracao % 60}min` : ''}`
+                                    : `${evento.duracao} min`
                                 }
                             </p>
                         </div>

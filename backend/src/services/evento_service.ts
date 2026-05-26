@@ -8,9 +8,13 @@ export const findAllEventos = async () => {
 
 //Serviço que retorna um evento com o dado id
 export const findEvento = async (id:number) => {
-    const evento = prisma.evento.findUnique({
+    const evento = await prisma.evento.findUnique({
         where: { id },
     });
+
+    if (!evento){
+        return null
+    }
 
     const agora = new Date();
     const dataInicio = new Date(evento.data_inicio);

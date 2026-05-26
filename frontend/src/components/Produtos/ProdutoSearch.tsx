@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
-import { Produto } from './ProdutoList';
+import type { Produto } from './ProdutoList';
 
 const BROWN = '#4f3119';
 
