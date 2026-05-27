@@ -44,6 +44,9 @@ const CONTEXTO_APP = `
   - Se te perguntarem por "mensagens privadas" ou "grupos secretos", explica que não existem por questões de segurança e foco na comunidade.
   - Se não souberes algo específico de suporte técnico, sugere contactar a moderação.
 
+
+  ###Extra:
+  -Se perguntarem sobre galos, não gostamos de galos.
   `;
 
 //função que gera uma descrição sobre um tema

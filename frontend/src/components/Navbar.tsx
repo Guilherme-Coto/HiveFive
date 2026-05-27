@@ -166,11 +166,10 @@ export const Navbar = ({ setView, currentView, isLoggedIn, userAvatar, onLogout 
                 <div
                     className="fixed bottom-5 right-6 z-50 w-80 rounded-2xl border-2 overflow-hidden flex flex-col"
                     style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}`, maxHeight: '480px' }}>
-                    {/**/}
                     <div
                         className="flex items-center justify-between px-4 py-3 border-b-2 font-bold text-sm"
                         style={{ background: YELLOW_2, borderColor: BROWN, color: BROWN }}>
-                        <span>🐝 Abelhinha</span>
+                        <span>🐝 Assistente Abelhinha </span>
                         <button
                             onClick={() => setChatAberto(false)}
                             className="font-bold hover:opacity-60 transition-opacity"

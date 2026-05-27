@@ -30,6 +30,28 @@ paths:
         '400': 
           description: Erro ao criar o tópico
   /topico/{id}:
+    get:
+      tags: [Tópicos]
+      summary: Atualiza um tópico existente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Tópico atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topico'
+        '400':
+          description: "Erro nos dados"
+        '404':
+          description: Tópico não encontrado
     put:
       tags: [Tópicos]
       summary: Atualiza um tópico existente

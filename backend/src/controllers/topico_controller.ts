@@ -16,6 +16,27 @@ export const getTopicoController = async (req: Request, res: Response) => {
     return res.json(topico);
 };
 
+export const getTopicoByIdController = async (req: Request, res: Response) => {
+    if (!req.user) {
+        return res.status(401).json({ error: "Utilizador não autenticado." });
+    }
+    try {
+        const resultID = topicoID.safeParse(req.params);
+
+        if (!resultID.success) {
+            return res.status(400).json({
+                errors: resultID.error.issues.map(
+                    (issue) => `${issue.path}: ${issue.message}`
+                ),
+            });
+        }
+        const topico = await topico_service.findTopicoById(resultID.data.id);
+        return res.json(topico);
+    } catch (error) {
+        return res.status(400).json({ error: "Invalid data" });
+    }
+};
+
 
 // CREATE tópico
 export const createTopicoController = async (req: Request, res: Response) => {

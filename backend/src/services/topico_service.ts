@@ -6,6 +6,11 @@ export const findAllTopicos = async () => {
     return await prisma.topico.findMany();
 };
 
+//Serviço que retorna um tópico da base de dados
+export const findTopicoById = async (id: number) => {
+    return await prisma.topico.findUnique({where: { id }})
+}
+
 //Serviço que cria um tópico na base de dados e retorna-o
 export const createTopico = async (nome: string, descricao: string) => {
     return await prisma.topico.create({

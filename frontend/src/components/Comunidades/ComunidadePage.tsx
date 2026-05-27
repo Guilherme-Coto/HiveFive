@@ -10,7 +10,12 @@ interface Comunidade {
   nome: string; 
   descricao: string; 
   regras: string;
-  topico: string;
+  topicoId: number;
+}
+
+interface Topico {
+  id: number;
+  nome: string;
 }
 
 interface Membro {
@@ -41,6 +46,7 @@ type tabLateral = 'info' | 'membros'; //uso para as tabs
 
 export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, setView, setPerfilUtilizadorId }: Props) => {
   const [comunidade, setComunidade] = useState<Comunidade | null>(null); 
+  const [topico, setTopico] = useState<Topico | null>(null);
   const [membros, setMembros] = useState<Membro[] | []>([]);
   const [criadorId, setCriadorId] = useState<number | null>(null);
   const [moderadoresIds, setModeradoresIds] = useState<number[]>([]);
@@ -87,6 +93,20 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, se
       ]);
 
       setComunidade(comunidade_atual.data);
+
+      //vai buscar o topico correto
+      if (comunidade_atual.data.topicoId) {
+        try {
+          const topicoRes = await axios.get(`http://localhost:3000/topico/${comunidade_atual.data.topicoId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          setTopico(topicoRes.data);
+        } catch {
+          setTopico(null);
+        }
+      }
+
+      
       setMembros(membros.data.map((m: any) => ({
           id: m.id_utilizador || m.user?.id_utilizador || m.utilizador?.id, // Garante que apanha o ID correto
           nome: m.utilizador.nome,
@@ -237,9 +257,8 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, se
                   </p>
                   <span
                     className="inline-block text-xs font-bold px-3 py-1 rounded-full border-2"
-                    style={{ borderColor: BROWN, color: BROWN, background: BROWN }}
-                  >
-                    {comunidade.topico}
+                    style={{ borderColor: BROWN, color: YELLOW, background: BROWN }}>
+                    {topico?.nome ?? '—'}
                   </span>
                 </div>
               </>
