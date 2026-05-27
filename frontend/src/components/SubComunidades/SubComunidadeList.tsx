@@ -84,10 +84,10 @@ export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) 
   const handleJuntar = useCallback((comunidadeId: number) => {
     if (!userId) return;
 
-    setJoining(comunidadeId); 
+    setJoining(comunidadeId);
     const token = localStorage.getItem("authToken");
 
-    axios.post(`http://localhost:3000/subcomunidade/${comunidadeId}/membro`, 
+    axios.post(`http://localhost:3000/subcomunidade/${comunidadeId}/membro`,
       { id_utilizador: userId },
       { headers: { Authorization: `Bearer ${token}` } }
     )
@@ -98,7 +98,7 @@ export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) 
     })
     .catch(error => {
       console.error('Erro ao entrar na sub-comunidade:', error);
-      mostrarAlerta("Erro ao entrar na sub-comunidade.", "erro");
+      mostrarAlerta("Erro ao entrar na sub-comunidade, tens de pertencer à comunidade Pai", "erro");
       setJoining(null);
     });
   }, [userId]);

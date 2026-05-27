@@ -13,6 +13,7 @@ import { ComunidadeUserList} from './components/Comunidades/ComunidadeUserList';
 import { SubComunidadeList } from './components/SubComunidades/SubComunidadeList';
 import { SubComunidadePage } from './components/SubComunidades/SubComunidadePage';
 import { EventoPage } from './components/Eventos/EventoPage';
+import { EventoCreate } from './components/Eventos/EventoCreate';
 import { motion } from "framer-motion";
 
 import { NotificacaoList } from './components/Notificacoes/NotificacaoList';
@@ -28,7 +29,7 @@ import { VotacaoList as VotacaoUtilizadorList } from './components/Votacoes/Vota
 type View = 'home' | 'login'| 'registo' | 'comunidade_list' | 'comunidade_create' | 
   'comunidade_open' | 'comunidade_user' | 'subcomunidade_open' | 'subcomunidade_list' | 
   'perfil' | 'perfil_membro' | 'evento' | 'notificacoes' | 'denuncias' | 'denuncias_recebidas' | 'votacoes' |
-  'votacoes_comunidade' | 'votacoes_utilizador' | 'produtos';
+  'votacoes_comunidade' | 'votacoes_utilizador' | 'produtos' | 'evento_create';
 
 function AppContent() {
   const { token, userId, logout: authLogout, user } = useAuth();
@@ -235,10 +236,28 @@ function AppContent() {
             onCriarComunidade ={() => {
               setView("comunidade_create")
             }}
+            onCriarEvento={(id) => {
+              setSubComunidadeId(id);
+              setView("evento_create");
+            }}
           />)}
           {view === 'votacoes_comunidade' && <VotacaoComunidadeList />}
           {view === 'votacoes_utilizador' && <VotacaoUtilizadorList />}
-
+            
+          {view === 'evento_create' && subComunidadeId !== null && (
+            <div className="w-full min-h-screen imagem-bg px-5 py-10">
+            <section className="max-w-4xl mx-auto">
+              <EventoCreate 
+                  subComunidadeId={subComunidadeId} 
+                  onCreated={() => {
+                    setView('subcomunidade_open');
+                    setEventoId(null); 
+                  }} 
+                />
+            </section>
+            </div>
+          )}
+          
         </main>
       </div>
   );

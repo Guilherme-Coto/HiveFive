@@ -37,9 +37,15 @@ interface Alerta {
   tipo: 'sucesso' | 'erro';
 }
 
+interface Props {
+  onCriarComunidade: (nomeComunidade: string) => void;
+  onCriarEvento: (subComunidadeId: number) => void;
+}
+
+
 const BROWN = '#4f3119';
 
-export const VotacaoList = () => {
+export const VotacaoList = ({ onCriarComunidade, onCriarEvento }: Props) => {
   const [votacoes, setVotacoes] = useState<Votacao[]>([]);
   const [loading, setLoading] = useState(true);
   const [votando, setVotando] = useState<number | null>(null);
