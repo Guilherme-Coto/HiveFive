@@ -119,7 +119,7 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
           ))}
         </select>
       </div>
-        <div>
+      <div>
       <label className="texto" style={{ fontWeight: "bold"}}>Descrição:</label>
         <textarea
           value={descricao}
@@ -134,7 +134,7 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
         >
           {loadingDesc ? "A gerar..." : "Gerar descrição"}
         </button>
-        </div>
+      </div>
 
         <label className="texto" style={{ fontWeight: "bold"}}>Regras:</label>
       <textarea

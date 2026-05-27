@@ -54,7 +54,7 @@ export async function gerarDescricao(tema: string): Promise<string> {
 
   try {
       const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-2.5-flash-lite',
         contents: prompt,
       });
 
@@ -65,12 +65,11 @@ export async function gerarDescricao(tema: string): Promise<string> {
     }
 }
 
-
 export async function chatAjuda(mensagemUtilizador: string, historico: any[] = []) {
   try {
     //crio o chat do gemini
     const chat = ai.chats.create({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-2.5-flash-lite',
       history: historico,
       config: {
         systemInstruction: CONTEXTO_APP, //contexto da aplicação

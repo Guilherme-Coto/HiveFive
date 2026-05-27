@@ -4,14 +4,13 @@ import { useAuth } from '../context/AuthContext';
 import { PublicacaoList } from "./Publicacoes/PublicacaoList";
 import { NotificacaoList } from "./Notificacoes/NotificacaoList";
 import { DenunciaList } from "./Denuncias/DenunciaList";
-import { DenunciasRecebidas } from "./Denuncias/DenunciasRecebidas";
 
 interface Comunidade {
   comunidadeId: number;
   nome: string;
 }
 
-type Aba = 'posts' | 'comunidades' | 'guardado' | 'notificacoes' | 'denuncias' | 'denuncias_recebidas';
+type Aba = 'posts' | 'comunidades' | 'guardado' | 'notificacoes' | 'denuncias';
 
 export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => {
   const [activeAba, setActiveAba] = useState<Aba>('comunidades');
@@ -68,12 +67,8 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
         <div className="relative flex flex-col items-center gap-2">
           <div className="relative w-28 h-28 rounded-full border-4 border-[#4f3119] flex items-center justify-center overflow-hidden bg-[#f7e9a1]/50 shadow-lg">
             {userAvatar ? (
-                <img
-                  src={userAvatar}
-                  alt="Perfil"
-                  className="w-32 h-32 rounded-full border-4 border-[#4f3119] object-cover mx-auto mb-4"
-                />
-                ) : (
+              <img src={userAvatar} alt="Avatar" className="w-full h-full object-cover" />
+            ) : (
               <svg className="w-16 h-16 text-[#4f3119]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
@@ -85,13 +80,12 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
         </div>
 
         <div className="w-full bg-[#f7e9a1] border-2 border-[#4f3119] rounded-xl overflow-hidden shadow-md mt-6">
-          <div className="grid grid-cols-6 border-b-2 border-[#4f3119] font-medium text-center bg-[#4f3119]/5 texto">
+          <div className="grid grid-cols-5 border-b-2 border-[#4f3119] font-medium text-center bg-[#4f3119]/5 texto">
             <button onClick={() => setActiveAba('posts')} className={`py-3 ${activeAba === 'posts' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Posts</button>
             <button onClick={() => setActiveAba('comunidades')} className={`py-3 border-x-2 border-[#4f3119] ${activeAba === 'comunidades' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Comunidade</button>
             <button onClick={() => setActiveAba('guardado')} className={`py-3 ${activeAba === 'guardado' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Guardado</button>
             <button onClick={() => setActiveAba('notificacoes')} className={`py-3 border-x-2 border-[#4f3119] ${activeAba === 'notificacoes' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Notificações</button>
-            <button onClick={() => setActiveAba('denuncias')} className={`py-3 border-x-2 border-[#4f3119] ${activeAba === 'denuncias' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Denúncias</button>
-            <button onClick={() => setActiveAba('denuncias_recebidas')} className={`py-3 ${activeAba === 'denuncias_recebidas' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Denúncias Contra Mim</button>
+            <button onClick={() => setActiveAba('denuncias')} className={`py-3 ${activeAba === 'denuncias' ? 'bg-[#4f3119] text-[#f7e9a1] font-bold' : ''}`}>Denúncias</button>
           </div>
 
           <div className="p-6 min-h-[250px] bg-[#f7e9a1]">
@@ -116,20 +110,13 @@ export const PaginaPerfil = ({ userAvatar, onOpenComunidade, setView }: any) => 
               </div>
             )}
             {activeAba === 'guardado' && userId && (
-              <PublicacaoList
-                salvos={true}
-                utilizadorId={Number(userId)}
-                nomeDonoPerfil={nomeUtilizador}
-              />
+              <PublicacaoList salvos={true} utilizadorId={Number(userId)} nomeDonoPerfil={nomeUtilizador} />
             )}
             {activeAba === 'notificacoes' && (
               <NotificacaoList />
             )}
             {activeAba === 'denuncias' && (
               <DenunciaList />
-            )}
-            {activeAba === 'denuncias_recebidas' && (
-              <DenunciasRecebidas />
             )}
           </div>
         </div>
