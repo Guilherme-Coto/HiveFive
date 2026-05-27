@@ -44,7 +44,6 @@ export const Navbar = ({ setView, currentView, isLoggedIn, userAvatar, onLogout 
         ] : []),
         { id: 'comunidade_list', label: 'Comunidades'},
         ...(isLoggedIn ? [
-            { id: 'comunidade_create', label: 'Criar Comunidade' },
             { id: 'comunidade_user', label: 'Minhas Comunidades' },
             { id: 'votacoes', label: 'Votações' },
             { id: 'produtos', label: 'Produtos' },

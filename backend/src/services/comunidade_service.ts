@@ -2,6 +2,7 @@ import { prisma } from '../lib/prisma.js';
 //import { mongo } from '../lib/mongo.js';
 import { Comunidade } from '../../mongose/comunidade.js';
 import {PublicacaoMongo } from '../../mongose/publicacao.js';
+
 //Serviço que retorna todas as comunidades na base de dados
 export const findAllComunidades = async (nome: string) => {
     let query: any = { "metadata.topico": { $exists: true } }; //filtra para as comunidades apenas
