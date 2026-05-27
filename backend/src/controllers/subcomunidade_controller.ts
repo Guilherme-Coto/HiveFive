@@ -197,14 +197,7 @@ export const getModeradoresSubController = async (req: Request, res: Response) =
 
     const id = parsed.data.id;
 
-    const eMembro = await membro_service.findMembroSub(req.user.id, id);
-
-    if (!eMembro) {
-        return res.status(403).json({
-            error: "Acesso negado. Não pertence a esta subcomunidade."
-        });
-    }
-
+    
     try {
         const mods = await moderador_service.listarModeradoresDaSubComunidade(id);
         return res.json(mods);
