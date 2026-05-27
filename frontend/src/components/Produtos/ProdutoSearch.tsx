@@ -5,11 +5,24 @@ import type { Produto } from './ProdutoList';
 
 const BROWN = '#4f3119';
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 export const ProdutoSearch = ({ onProdutoSeguido, seguidos }: { onProdutoSeguido: () => void; seguidos: number[] }) => {
   const [pesquisa, setPesquisa] = useState('');
   const [resultados, setResultados] = useState<Produto[]>([]);
   const [loading, setLoading] = useState(false);
   const { token } = useAuth();
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
+
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
 
   const pesquisar = async () => {
     if (!pesquisa.trim()) return;
@@ -31,10 +44,11 @@ export const ProdutoSearch = ({ onProdutoSeguido, seguidos }: { onProdutoSeguido
       await axios.post(`http://localhost:3000/produto/${produtoId}/seguir`, {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      alert('Produto adicionado aos seguidos!');
+      mostrarAlerta("Produto adicionado aos seguidos!", "sucesso");
       onProdutoSeguido();
     } catch (error) {
       console.error('Erro ao seguir produto:', error);
+      mostrarAlerta("Erro ao seguir produto", "erro");
     }
   };
 
@@ -77,6 +91,17 @@ export const ProdutoSearch = ({ onProdutoSeguido, seguidos }: { onProdutoSeguido
                 </button>
               </div>
             ))}
+        {/* Alerta */}
+          {alerta.tipo && (
+            <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+              <div className={`px-6 py-4 rounded-2xl border-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] font-black flex items-center gap-3 transition-all ${
+                alerta.tipo === 'sucesso' ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]' : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+              }`}>
+                <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+                {alerta.mensagem}
+              </div>
+            </div>
+          )}
           </div>
         </div>
       )}
