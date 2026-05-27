@@ -22,6 +22,11 @@ interface Props {
   onVoltar: () => void;
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 const YELLOW   = '#FAEAA0';
 const BROWN    = '#4f3119';
 const YELLOW_2 = '#f8bc45';
@@ -32,6 +37,14 @@ export const EventoPage = ({ eventoID, onVoltar }: Props) => {
     const [inputMensagem, setInputMensagem] = useState('');
     const [loading, setLoading] = useState(true);
     const [username, setUsername] = useState('');
+    const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
+
+    const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+      setAlerta({ mensagem, tipo });
+      setTimeout(() => {
+        setAlerta({ mensagem: '', tipo: null });
+      }, 3000);
+    };
 
     const { userId } = useAuth();
     
@@ -86,7 +99,7 @@ export const EventoPage = ({ eventoID, onVoltar }: Props) => {
         } 
         catch (error) {
             console.error("Erro ao carregar o evento: ", error);
-            alert("Erro ao carregar o evento");
+            mostrarAlerta("Erro ao carregar o evento", "erro");
         } 
         finally {
             setLoading(false);
@@ -140,7 +153,7 @@ export const EventoPage = ({ eventoID, onVoltar }: Props) => {
         } 
         catch (error) {
             console.error("Erro ao enviar mensagem", error);
-            alert("Não foi possível enviar a mensagem. Tenta novamente.");
+            mostrarAlerta("Não foi possível enviar a mensagem. Tenta novamente.", "erro");
             setInputMensagem(mensagemParaEnviar);
         }
     };
@@ -310,6 +323,17 @@ export const EventoPage = ({ eventoID, onVoltar }: Props) => {
                     </div>
                 </div>
             </div>
+            {/* Alerta */}
+              {alerta.tipo && (
+                <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+                  <div className={`px-6 py-4 rounded-2xl border-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] font-black flex items-center gap-3 transition-all ${
+                    alerta.tipo === 'sucesso' ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]' : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+                  }`}>
+                    <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+                    {alerta.mensagem}
+                  </div>
+                </div>
+              )}
         </div>
     );
 };

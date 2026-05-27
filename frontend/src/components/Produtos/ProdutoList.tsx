@@ -16,6 +16,11 @@ export interface Produto {
   timestamp: string;
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 const BROWN = '#4f3119';
 
 export const ProdutoList = () => {
@@ -24,6 +29,14 @@ export const ProdutoList = () => {
   const [loading, setLoading] = useState(true);
   const [mostrarCreate, setMostrarCreate] = useState(false);
   const { token } = useAuth();
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
+
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
 
   const fetchProdutosSeguidos = useCallback(async () => {
     setLoading(true);
@@ -47,9 +60,10 @@ export const ProdutoList = () => {
       });
       setSeguidos(prev => prev.filter(id => id !== produtoId));
       setProdutos(prev => prev.filter(p => p.id !== produtoId));
-      alert('Produto removido dos seguidos');
+      mostrarAlerta("Produto removido dos seguidos", "sucesso");
     } catch (error) {
       console.error('Erro ao deixar de seguir:', error);
+      mostrarAlerta("Erro ao deixar de seguir:", "erro");
     }
   };
 
@@ -106,6 +120,17 @@ export const ProdutoList = () => {
             ))}
           </div>
         )}
+      {/* Alerta */}
+      {alerta.tipo && (
+        <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+          <div className={`px-6 py-4 rounded-2xl border-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] font-black flex items-center gap-3 transition-all ${
+            alerta.tipo === 'sucesso' ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]' : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+          }`}>
+            <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+            {alerta.mensagem}
+          </div>
+        </div>
+      )}
       </div>
     </div>
   );
