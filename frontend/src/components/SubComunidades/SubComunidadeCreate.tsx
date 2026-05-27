@@ -15,7 +15,13 @@ interface AlertaState {
   tipo: 'sucesso' | 'erro' | null;
 }
 
-export const SubcomunidadeCreate = ({ onCreated, nomeProposta = '', descricaoProposta = '', comunidadePaiId, comunidadePaiNome = '' }: Props) => {
+export const SubcomunidadeCreate = ({ 
+  onCreated, 
+  nomeProposta = '', 
+  descricaoProposta = '', 
+  comunidadePaiId, 
+  comunidadePaiNome = '' 
+}: Props) => {
   const [nome, setNome] = useState(nomeProposta);
   const [descricao, setDescricao] = useState(descricaoProposta);
   const [regras, setRegras] = useState('');
@@ -52,8 +58,14 @@ export const SubcomunidadeCreate = ({ onCreated, nomeProposta = '', descricaoPro
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      
       mostrarAlerta('Subcomunidade criada com sucesso!', 'sucesso');
+      
+      // Reseta os campos e notifica o pai após sucesso
       setTimeout(() => {
+        setNome("");
+        setDescricao("");
+        setRegras("");
         onCreated();
       }, 1500);
     } catch (error: any) {
