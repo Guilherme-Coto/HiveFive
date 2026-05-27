@@ -146,18 +146,8 @@ function AppContent() {
                 setPerfilUtilizadorId={(membro) => setMembroClicado(membro)}
               />
             )}
-          {view === 'perfil_membro' && membroClicado !== null && (
-              <PaginaPerfilMembro
-                userId={membroClicado.id}
-                nomeMembro={membroClicado.nome}
-                avatarMembro={membroClicado.avatar}
-                onVoltar={() => setView('comunidade_open')}
-                onOpenComunidade={(id) => {
-                  setComunidadeId(id);
-                  setView('comunidade_open');
-                }}
-              />
-            )}
+
+
           {view == 'subcomunidade_list' && comunidadeId !== null && (
             <SubComunidadeList
               comunidadeId={comunidadeId}
@@ -165,7 +155,7 @@ function AppContent() {
                 setSubComunidadeId(id);
                 setView('subcomunidade_open')
               }}
-              onVoltar={() => setView('comunidade_open')}
+              onVoltar={() => setView('comunidade_list')}
             />
           )}
 
@@ -196,9 +186,23 @@ function AppContent() {
                   setEventoId(id);
                   setView('evento');
                 }}
+                setView={(v) => setView(v as View)}
+                setPerfilUtilizadorId={(membro) => setMembroClicado(membro)}
               />
             </section>
           )}
+          {view === 'perfil_membro' && membroClicado !== null && (
+              <PaginaPerfilMembro
+                userId={membroClicado.id}
+                nomeMembro={membroClicado.nome}
+                avatarMembro={membroClicado.avatar}
+                onVoltar={() => setView('comunidade_open')}
+                onOpenComunidade={(id) => {
+                  setComunidadeId(id);
+                  setView('comunidade_open');
+                }}
+              />
+            )}
           {view == 'evento' && eventoId != null && (
             <EventoPage
               eventoID={eventoId}

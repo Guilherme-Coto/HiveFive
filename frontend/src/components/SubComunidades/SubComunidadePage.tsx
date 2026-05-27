@@ -17,6 +17,8 @@ interface Props {
   subComunidadeId: number;
   onOpenEvento: (id: number) => void;
   onVoltar: () => void;
+  setView: (view: string) => void;
+  setPerfilUtilizadorId: (id: number) => void;
 }
 
 interface Membro {
@@ -43,7 +45,7 @@ const YELLOW_2 = '#F5D96B';
 
 type tabLateral = 'info' | 'membros' | 'eventos';
 
-export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: Props) => {
+export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento, setView, setPerfilUtilizadorId }: Props) => {
   const [subcomunidade, setSubComunidade] = useState<SubComunidade>();
   const [membros, setMembros] = useState<Membro[] | []>([]);
   const [criadorId, setCriadorId] = useState<number | null>(null);
