@@ -5,7 +5,6 @@ import { joinUtilizadorToSubComunidadeController, unjoinUtilizadorToSubComunidad
 
 import { authGuard } from '../middlewares/authGuard.js';
 
-
 const router = Router();
 
 router.get('/', authGuard, getSubComunidadesController); //Rota GET para ir buscar todas as sub-comunidades

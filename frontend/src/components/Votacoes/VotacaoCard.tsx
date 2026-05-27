@@ -9,9 +9,10 @@ interface Props {
   votando: number | null;
   userId: number | null;
   onCriarComunidade: (nomeComunidade: string) => void;
+  onCriarEvento: (subComunidadeId: number) => void;
 }
 
-export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunidade }: Props) => {
+export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunidade, onCriarEvento }: Props) => {
   const { id, metadata } = votacao;
   const jaVotou = metadata.votantes?.some((v: any) => v.utilizador_id === userId);
   const ativa = metadata.estado === 'ativa';
@@ -145,6 +146,15 @@ export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunida
           style={{ background: BROWN, color: YELLOW, borderColor: BROWN }}
         >
           🐝 Criar Comunidade
+        </button>
+      )}
+      {/* Botão para criar evento — só aparece quando aprovada e do tipo evento */}
+      {metadata.tipo === 'evento' && metadata.estado === 'aprovada' && (
+        <button
+          onClick={() => onCriarEvento(metadata.subcomunidade_id ?? 0)}
+          className="w-full mt-3 rounded-full py-2 text-sm font-bold border-2 transition-all duration-150 active:scale-95 hover:opacity-80"
+          style={{ background: BROWN, color: YELLOW, borderColor: BROWN }}>
+          🐝 Criar Evento
         </button>
       )}
     </div>

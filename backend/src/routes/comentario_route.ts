@@ -8,4 +8,5 @@ router.post('/',authGuard, createComentarioController); //Rota POST para criar u
 router.put('/:id', authGuard, atualizarComentarioController); //Rota PUT para atualizar um comentário
 router.delete('/:id',authGuard, eliminarComentarioController); //Rota DELETE para eliminar um comentário
 router.get('/:id', authGuard, getComentarioByIdController);
+
 export default router;
