@@ -176,15 +176,16 @@ function AppContent() {
             </section></div>
           )}
           {view == 'comunidade_user' && (
-            <div className="w-full min-h-screen imagem-bg px-5 py-10">
-            <section className="max-w-4xl mx-auto">
-              <ComunidadeUserList
-                onOpenComunidade={(id) => {
-                  setComunidadeId(id);
-                  setView('comunidade_open');
-                }}
-                />
-            </section></div>
+            <ComunidadeUserList
+              onOpenComunidade={(id) => {
+                setComunidadeId(id);
+                setView('comunidade_open');
+              }}
+              onOpenSubComunidade={(id) => {
+                setSubComunidadeId(id);
+                setView('subcomunidade_open');
+              }}
+            />
           )}
           {view == 'subcomunidade_open' && subComunidadeId !== null && (
             <section>
@@ -206,16 +207,16 @@ function AppContent() {
           )}
           
           {view === 'perfil' && (
-                <PaginaPerfil
-                  userId={userId}
-                  userAvatar={user?.avatar ? `http://localhost:3000${user.avatar}` : undefined}
-                  username={username || "utilizador"}
-                  setView={(v) => setView(v as View)}
-                  onOpenComunidade={(id) => {
-                    setComunidadeId(id);
-                    setView('comunidade_open');
-                  }}
-                />
+            <PaginaPerfil
+              userId={userId}
+              userAvatar={user?.avatar ? `http://localhost:3000${user.avatar}` : undefined}
+              username={username || "utilizador"}
+              setView={(v) => setView(v as View)}
+              onOpenComunidade={(id) => {
+                setComunidadeId(id);
+                setView('comunidade_open');
+              }}
+            />
           )}
 
           {/* Notificacoes */}
@@ -229,7 +230,12 @@ function AppContent() {
           {view === 'produtos' && <ProdutoList />}
           
           {/* Votacoes */}
-          {view === 'votacoes' && <VotacaoList />}
+          {view === 'votacoes' && 
+          (<VotacaoList 
+            onCriarComunidade ={() => {
+              setView("comunidade_create")
+            }}
+          />)}
           {view === 'votacoes_comunidade' && <VotacaoComunidadeList />}
           {view === 'votacoes_utilizador' && <VotacaoUtilizadorList />}
 

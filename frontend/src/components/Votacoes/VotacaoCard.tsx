@@ -1,15 +1,17 @@
 import type { Votacao } from './VotacaoList';
 
 const BROWN = '#4f3119';
+const YELLOW = '#FAEAA0';
 
 interface Props {
   votacao: Votacao;
   onVotar: (id: number, voto: string) => void;
   votando: number | null;
   userId: number | null;
+  onCriarComunidade: (nomeComunidade: string) => void;
 }
 
-export const VotacaoCard = ({ votacao, onVotar, votando, userId }: Props) => {
+export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunidade }: Props) => {
   const { id, metadata } = votacao;
   const jaVotou = metadata.votantes?.some((v: any) => v.utilizador_id === userId);
   const ativa = metadata.estado === 'ativa';
@@ -133,6 +135,17 @@ export const VotacaoCard = ({ votacao, onVotar, votando, userId }: Props) => {
         <p className="text-center text-sm opacity-60">
           {metadata.resultado === 'aprovada' ? 'Votação aprovada' : 'Votação encerrada'}
         </p>
+      )}
+
+      {/* Botão para criar comunidade — só aparece quando aprovada e do tipo comunidade */}
+      {metadata.tipo === 'comunidade' && metadata.estado === 'aprovada' && (
+        <button
+          onClick={() => onCriarComunidade(metadata.comunidade_proposta ?? metadata.nome)}
+          className="w-full mt-3 rounded-full py-2 text-sm font-bold border-2 transition-all duration-150 active:scale-95 hover:opacity-80"
+          style={{ background: BROWN, color: YELLOW, borderColor: BROWN }}
+        >
+          🐝 Criar Comunidade
+        </button>
       )}
     </div>
   );

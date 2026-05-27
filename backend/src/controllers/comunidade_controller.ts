@@ -85,6 +85,7 @@ export const createComunidadeController = async (req: Request, res: Response) =>
         res.status(201).json(newComunidade);
 
     } catch (error) {
+        console.log(error.message);
         res.status(400).json({ error: "Invalid data" });
     }
 };
