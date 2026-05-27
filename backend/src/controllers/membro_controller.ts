@@ -1,6 +1,7 @@
 import { type Request, type Response } from 'express';
 import * as membro_service from '../services/membro_service.js'
 import { membroSchema, comunidadeID } from '../schemas/membro_schema.js';
+import * as subcomunidade_service from '../services/subcomunidade_service.js';
 
 //Função que chama o serviço para juntar alguém a uma dada comunidade
 export const joinUtilizadorToComunidadeController = async (req: Request,res: Response) => {
@@ -46,6 +47,19 @@ export const joinUtilizadorToComunidadeRealController = async (req: Request,res:
                 error: "Dados inválidos.",
                 details: parsedID.error.issues
             });
+        }
+        if (tipo === "subcomunidade"){
+            const comunidadeInfo = await subcomunidade_service.findSubComunidadesById(parsedID.data.id)
+            console.log(comunidadeInfo)
+            const comunidadePai = comunidadeInfo.comunidadePaiId
+            console.log(comunidadePai)
+            const membro = await membro_service.findMembroCom(parsed.data.id_utilizador,comunidadePai) || false
+            console.log(membro)
+            if (!membro){
+                return res.status(422).json({
+                error: "Não é membro da comunidade Pai",
+                });
+            }
         }
         
 
