@@ -46,7 +46,7 @@ export const votacaoCreateSchema = z.discriminatedUnion('tipo', [
         descricao: z.string().min(10, "Mínimo 10 caracteres").max(500, "Máximo 500 caracteres"),
         data_fim: z.string().min(1, "Data fim é obrigatória"),
         total_votos_necessarios: z.number().int().positive("Deve ser um número positivo"),
-        subcomunidade_id: z.number().int().positive("A subcomunidade_id é obrigatória"),
+        subcomunidade_id: z.number().int().positive().optional(),
         subcomunidade_proposta: z.string().min(3, "Mínimo 3 caracteres").max(100, "Máximo 100 caracteres"),
         comunidade_pai_id: z.number().int().positive("A comunidade_pai_id é obrigatória")
     })

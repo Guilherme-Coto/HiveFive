@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { VotacaoCard } from './VotacaoCard';
+import { SubcomunidadeCreate } from '../SubComunidades/SubComunidadeCreate';
+import { ComunidadeCreate } from '../Comunidades/ComunidadeCreate';
 
 export interface Votacao {
   id: number;
@@ -35,26 +37,41 @@ interface Alerta {
   tipo: 'sucesso' | 'erro';
 }
 
-interface Props {
-  onCriarComunidade: (nomeComunidade: string) => void;
-}
-
-
 const BROWN = '#4f3119';
 
-export const VotacaoList = ({ onCriarComunidade }: Props) => {
+export const VotacaoList = () => {
   const [votacoes, setVotacoes] = useState<Votacao[]>([]);
   const [loading, setLoading] = useState(true);
   const [votando, setVotando] = useState<number | null>(null);
   const [filtroEstado, setFiltroEstado] = useState<'todas' | 'ativas' | 'aprovadas'>('todas');
   const [filtroTipo, setFiltroTipo] = useState<string>('todas');
+  const [view, setView] = useState<'lista' | 'comunidade_create' | 'subcomunidade_create'>('lista');
+  const [comunidadeData, setComunidadeData] = useState<{
+    votacaoId: number;
+  } | null>(null);
+  const [subcomunidadeData, setSubcomunidadeData] = useState<{
+    nome: string;
+    descricao: string;
+    comunidadePaiId: number;
+    comunidadePaiNome: string;
+    votacaoId: number;
+  } | null>(null);
+  const [votacoesCriadas, setVotacoesCriadas] = useState<Set<number>>(new Set());
   const { token, userId } = useAuth();
   const [alerta, setAlerta] = useState<Alerta | null>(null);
 
   const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
-      setAlerta({ mensagem, tipo });
-      setTimeout(() => setAlerta(null), 3000);
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => setAlerta(null), 3000);
   };
+
+  useEffect(() => {
+    const saved = localStorage.getItem('votacoes_criadas');
+    if (saved) {
+      setVotacoesCriadas(new Set(JSON.parse(saved)));
+    }
+  }, []);
+
   const fetchVotacoes = useCallback(async () => {
     setLoading(true);
     try {
@@ -70,22 +87,51 @@ export const VotacaoList = ({ onCriarComunidade }: Props) => {
   }, [token]);
 
   const votar = async (votacaoId: number, voto: string) => {
-      setVotando(votacaoId);
-      try {
-        await axios.put(`http://localhost:3000/votacao/${votacaoId}`,
-          { utilizador_id: userId, voto },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+    setVotando(votacaoId);
+    try {
+      await axios.put(`http://localhost:3000/votacao/${votacaoId}`,
+        { utilizador_id: userId, voto },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      mostrarAlerta('Voto registado com sucesso!', 'sucesso');
+      fetchVotacoes();
+    } catch (error: any) {
+      console.error('Erro ao votar:', error);
+      mostrarAlerta(error.response?.data?.error || 'Erro ao registar voto.', 'erro');
+    } finally {
+      setVotando(null);
+    }
+  };
 
-        mostrarAlerta('Voto registado com sucesso! 🐝', 'sucesso');
-        fetchVotacoes();
-      } catch (error: any) {
-        console.error('Erro ao votar:', error);
-        mostrarAlerta(error.response?.data?.error || 'Erro ao registar voto.', 'erro');
-      } finally {
-        setVotando(null);
-      }
-    };
+  const handleCriarComunidade = (nomeComunidade: string, votacaoId: number) => {
+    const newSet = new Set(votacoesCriadas);
+    newSet.add(votacaoId);
+    setVotacoesCriadas(newSet);
+    localStorage.setItem('votacoes_criadas', JSON.stringify(Array.from(newSet)));
+    setComunidadeData({ votacaoId });
+    setView('comunidade_create');
+  };
+
+  const handleCriarSubcomunidade = (nome: string, descricao: string, comunidadePaiId: number, comunidadePaiNome: string, votacaoId: number) => {
+    setSubcomunidadeData({ nome, descricao, comunidadePaiId, comunidadePaiNome, votacaoId });
+    setView('subcomunidade_create');
+  };
+
+  const handleComunidadeCreated = (votacaoId: number) => {
+    setComunidadeData(null);
+    setView('lista');
+    fetchVotacoes();
+  };
+
+  const handleSubcomunidadeCreated = (votacaoId: number) => {
+    const newSet = new Set(votacoesCriadas);
+    newSet.add(votacaoId);
+    setVotacoesCriadas(newSet);
+    localStorage.setItem('votacoes_criadas', JSON.stringify(Array.from(newSet)));
+    setSubcomunidadeData(null);
+    setView('lista');
+    fetchVotacoes();
+  };
 
   useEffect(() => { fetchVotacoes(); }, [fetchVotacoes]);
 
@@ -106,6 +152,50 @@ export const VotacaoList = ({ onCriarComunidade }: Props) => {
     if (filtroTipo !== 'todas' && v.metadata.tipo !== filtroTipo) return false;
     return true;
   });
+
+  if (view === 'comunidade_create') {
+    return (
+      <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
+        <div className="max-w-4xl mx-auto">
+          <button
+            onClick={() => {
+              setComunidadeData(null);
+              setView('lista');
+            }}
+            className="mb-4 px-4 py-2 rounded-full border-2 border-[#4f3119] text-[#4f3119] hover:bg-[#4f3119] hover:text-[#FAEAA0] transition-all"
+          >
+            ← Voltar para Votações
+          </button>
+          <ComunidadeCreate onCreated={() => handleComunidadeCreated(comunidadeData?.votacaoId || 0)} />
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'subcomunidade_create' && subcomunidadeData) {
+    return (
+      <div className="w-full min-h-screen imagem-bgcolmeia px-6 py-8">
+        <div className="max-w-4xl mx-auto">
+          <button
+            onClick={() => {
+              setSubcomunidadeData(null);
+              setView('lista');
+            }}
+            className="mb-4 px-4 py-2 rounded-full border-2 border-[#4f3119] text-[#4f3119] hover:bg-[#4f3119] hover:text-[#FAEAA0] transition-all"
+          >
+            ← Voltar para Votações
+          </button>
+          <SubcomunidadeCreate
+            onCreated={() => handleSubcomunidadeCreated(subcomunidadeData.votacaoId)}
+            nomeProposta={subcomunidadeData.nome}
+            descricaoProposta={subcomunidadeData.descricao}
+            comunidadePaiId={subcomunidadeData.comunidadePaiId}
+            comunidadePaiNome={subcomunidadeData.comunidadePaiNome}
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (loading) return (
     <div className="text-center animate-pulse py-20" style={{ color: BROWN }}>
@@ -177,11 +267,14 @@ export const VotacaoList = ({ onCriarComunidade }: Props) => {
                 onVotar={votar} 
                 votando={votando} 
                 userId={userId} 
-                onCriarComunidade={onCriarComunidade}
+                onCriarComunidade={handleCriarComunidade}
+                onCriarSubcomunidade={handleCriarSubcomunidade}
+                votacaoJaCriada={votacoesCriadas.has(v.id)}
               />
             ))}
           </div>
         )}
+        
         {alerta && alerta.tipo && (
           <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
             <div className={`px-6 py-4 rounded-xl shadow-md border-2 text-base font-bold flex items-center gap-3 transition-all duration-300 ${
