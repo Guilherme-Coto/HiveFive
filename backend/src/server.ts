@@ -77,8 +77,8 @@ app.use('/denuncia', denuncia_route);
 app.use('/votacao', votacao_route);
 app.use('/produto', produto_route);
 
-app.listen(3000, () => console.log("Servidor CRUD Prisma ativo em http://localhost:3000"));
-
-
-
-
+const PORT = 3000;
+app.listen(PORT, () => {
+    console.log(`Servidor ativo em http://localhost:${PORT}`);
+});
+export default app;

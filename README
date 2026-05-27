@@ -33,6 +33,12 @@ npm install -D @types/jsonwebtoken @types/bcryptjs
 npm install @google/genai
 npm install multer
 npm install -D @types/multer
+npm install -D vitest supertest @types/supertest
+
+nota: no package.json no scripts por:
+    "scripts": {
+        "test": "vitest run"
+    },
 
 Dentro da pasta do frontend(cd frontend):
 
