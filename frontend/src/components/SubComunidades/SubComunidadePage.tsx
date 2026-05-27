@@ -64,9 +64,6 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
     }, 3000);
   };
   const { userId } = useAuth();
-
-  console.log("ID da subcomunidade", subComunidadeId);
-
   const fetchSubComunidade = useCallback(async () => {
     if (!userId || !subComunidadeId) return;
 
