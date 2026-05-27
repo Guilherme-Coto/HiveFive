@@ -5,7 +5,7 @@ import app from '../server';
 describe('API de Utilizadores (CRUD Completo)', () => {
   let novoUtilizadorId: number;
   let token: string;
-  const emailTeste = `test${Date.now()}@example.com`;
+  const emailTeste = `test3@example.com`;
 
   beforeAll(async () => {
     // 1. Criar utilizador

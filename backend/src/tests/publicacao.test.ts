@@ -8,7 +8,7 @@ describe('API de Publicações (CRUD Completo)', () => {
   let publicacaoId: number;
   let utilId: number;
   let novoUtilizadorId: number;
-  const emailTeste = `test${Date.now()}@example.com`;
+  const emailTeste = `test2@example.com`;
 
 
   beforeAll(async () => {

@@ -6,7 +6,7 @@ describe('API de Comunidades (CRUD Completo)', () => {
   let token: string;
   let novaComunidadeId: number;
   let novoUtilizadorId: number;
-  const emailTeste = `test${Date.now()}@example.com`;
+  const emailTeste = `test1@example.com`;
 
 
   beforeAll(async () => {
