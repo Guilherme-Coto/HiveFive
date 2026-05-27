@@ -8,11 +8,12 @@ interface Props {
   onVotar: (id: number, voto: string) => void;
   votando: number | null;
   userId: number | null;
-  onCriarComunidade: (nomeComunidade: string) => void;
-  onCriarEvento: (subComunidadeId: number) => void;
+  onCriarComunidade: (nomeComunidade: string, votacaoId: number) => void;
+  onCriarSubcomunidade?: (nome: string, descricao: string, comunidadePaiId: number, comunidadePaiNome: string, votacaoId: number) => void;
+  votacaoJaCriada?: boolean;
 }
 
-export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunidade, onCriarEvento }: Props) => {
+export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunidade, onCriarSubcomunidade, votacaoJaCriada = false }: Props) => {
   const { id, metadata } = votacao;
   const jaVotou = metadata.votantes?.some((v: any) => v.utilizador_id === userId);
   const ativa = metadata.estado === 'ativa';
@@ -49,10 +50,11 @@ export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunida
 
   const dataFim = new Date(metadata.data_fim);
   const expirada = dataFim < new Date() && metadata.estado === 'ativa';
+  const comunidadePaiId = metadata.comunidade_pai_id ?? 0;
+  const podeCriar = metadata.estado === 'aprovada' && !votacaoJaCriada;
 
   return (
     <div className="rounded-2xl p-5 border-2 bg-[#FAEAA0] border-[#4f3119] shadow-md">
-      {/* Tipo e Estado */}
       <div className="flex justify-between items-start mb-2">
         <span className="text-xs px-2 py-0.5 rounded-full bg-[#4f3119]/20">
           {getTipoLabel()}
@@ -68,16 +70,13 @@ export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunida
         </span>
       </div>
 
-      {/* Título e Descrição */}
       <h3 className="text-lg font-bold mb-1" style={{ color: BROWN }}>{metadata.nome}</h3>
       <p className="text-sm mb-2 opacity-80">{metadata.descricao}</p>
       
-      {/* Informação extra específica do tipo */}
       {getInfoExtra() && (
         <p className="text-xs mb-2 opacity-60 italic">{getInfoExtra()}</p>
       )}
       
-      {/* Barra de resultados (percentagens) */}
       {totalVotos > 0 && (
         <div className="mb-3">
           <div className="flex justify-between text-xs mb-1">
@@ -93,13 +92,11 @@ export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunida
         </div>
       )}
 
-      {/* Totais e prazo */}
       <div className="flex justify-between items-center text-xs mb-3 opacity-60">
         <span>Necessários: {metadata.total_votos_necessarios} votos</span>
         <span>Fim: {dataFim.toLocaleDateString()}</span>
       </div>
 
-      {/* Botões de voto - só aparece se ativa, não expirada, e user não votou */}
       {ativa && !expirada && !jaVotou && (
         <div className="flex gap-2">
           <button 
@@ -126,26 +123,39 @@ export const VotacaoCard = ({ votacao, onVotar, votando, userId, onCriarComunida
         </div>
       )}
 
-      {/* Mensagem se já votou */}
       {ativa && !expirada && jaVotou && (
         <p className="text-center text-sm font-semibold text-green-700">Já votaste nesta votação</p>
       )}
 
-      {/* Mensagem se votação expirou ou foi aprovada/rejeitada */}
       {(expirada || metadata.estado !== 'ativa') && (
         <p className="text-center text-sm opacity-60">
           {metadata.resultado === 'aprovada' ? 'Votação aprovada' : 'Votação encerrada'}
         </p>
       )}
 
-      {/* Botão para criar comunidade — só aparece quando aprovada e do tipo comunidade */}
-      {metadata.tipo === 'comunidade' && metadata.estado === 'aprovada' && (
+      {metadata.tipo === 'comunidade' && podeCriar && (
         <button
-          onClick={() => onCriarComunidade(metadata.comunidade_proposta ?? metadata.nome)}
+          onClick={() => onCriarComunidade(metadata.comunidade_proposta ?? metadata.nome, id)}
           className="w-full mt-3 rounded-full py-2 text-sm font-bold border-2 transition-all duration-150 active:scale-95 hover:opacity-80"
           style={{ background: BROWN, color: YELLOW, borderColor: BROWN }}
         >
-          🐝 Criar Comunidade
+          Criar Comunidade
+        </button>
+      )}
+
+      {metadata.tipo === 'subcomunidade' && podeCriar && onCriarSubcomunidade && comunidadePaiId > 0 && (
+        <button
+          onClick={() => onCriarSubcomunidade(
+            metadata.subcomunidade_proposta ?? metadata.nome,
+            metadata.descricao,
+            comunidadePaiId,
+            `Comunidade ${comunidadePaiId}`,
+            id
+          )}
+          className="w-full mt-3 rounded-full py-2 text-sm font-bold border-2 transition-all duration-150 active:scale-95 hover:opacity-80"
+          style={{ background: BROWN, color: YELLOW, borderColor: BROWN }}
+        >
+          Criar Subcomunidade
         </button>
       )}
       {/* Botão para criar evento — só aparece quando aprovada e do tipo evento */}

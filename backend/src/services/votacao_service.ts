@@ -1,5 +1,6 @@
 import { Votacao } from '../../mongose/votacao.js';
 import { getNextSequenceValue } from '../lib/counter.js';
+import { adicionarModerador } from './moderador_service.js';
 
 //Serviço que retorna todas as votações na base de dados
 export const findAllVotacoes = async () => {
@@ -66,7 +67,6 @@ export const createVotacao = async (
         metadata.subcomunidade_id = extras.subcomunidade_id;
         metadata.evento_proposto = extras.evento_proposto;
     } else if (tipo === 'subcomunidade') {
-        metadata.subcomunidade_id = extras.subcomunidade_id;
         metadata.subcomunidade_proposta = extras.subcomunidade_proposta;
         metadata.comunidade_pai_id = extras.comunidade_pai_id; 
     }
@@ -107,6 +107,21 @@ export const votar = async (id: number, utilizador_id: number, voto: string) => 
     if (novosVotosSim >= meta.total_votos_necessarios) {
         novoEstado = "aprovada";
         resultado = "aprovada";
+        
+        // Criar recurso conforme o tipo
+        try {
+            if (meta.tipo === 'moderador') {
+                if (meta.comunidade_id) {
+                    await adicionarModerador(meta.candidato_id, meta.comunidade_id, undefined);
+                    console.log(`Moderador ${meta.candidato_id} adicionado à comunidade ${meta.comunidade_id}`);
+                } else if (meta.subcomunidade_id) {
+                    await adicionarModerador(meta.candidato_id, undefined, meta.subcomunidade_id);
+                    console.log(`Moderador ${meta.candidato_id} adicionado à subcomunidade ${meta.subcomunidade_id}`);
+                }
+            }
+        } catch (error) {
+            console.error('Erro ao adicionar moderador:', error);
+        }
     }
     
     const updated = await Votacao.findOneAndUpdate(

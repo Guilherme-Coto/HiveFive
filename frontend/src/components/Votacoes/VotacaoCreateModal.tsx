@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 
@@ -17,6 +17,13 @@ interface Alerta {
   tipo: 'sucesso' | 'erro';
 }
 
+interface Membro {
+  id: number;
+  nome: string;
+  email: string;
+  avatar: string;
+}
+
 const BROWN = '#4f3119';
 
 export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidadeId, comunidadeNome, subcomunidadeId }: Props) => {
@@ -26,8 +33,9 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
   const [totalVotos, setTotalVotos] = useState(5);
   const [nomeProposta, setNomeProposta] = useState('');
   const [candidatoId, setCandidatoId] = useState('');
-  const [subcomunidadeIdManual, setSubcomunidadeIdManual] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [membros, setMembros] = useState<Membro[]>([]);
+  const [loadingMembros, setLoadingMembros] = useState(false);
   const { token, userId } = useAuth();
   const [alerta, setAlerta] = useState<Alerta | null>(null);
 
@@ -35,6 +43,55 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
     setAlerta({ mensagem, tipo });
     setTimeout(() => setAlerta(null), 3000);
   };
+
+  // Carregar membros quando for votação de moderador
+  useEffect(() => {
+    if (isOpen && tipo === 'moderador') {
+      const fetchMembros = async () => {
+        setLoadingMembros(true);
+        try {
+          let url = '';
+          let moderadoresUrl = '';
+          
+          if (comunidadeId) {
+            url = `http://localhost:3000/comunidade/${comunidadeId}/membro`;
+            moderadoresUrl = `http://localhost:3000/comunidade/${comunidadeId}/moderadores`;
+          } else if (subcomunidadeId) {
+            url = `http://localhost:3000/subcomunidade/${subcomunidadeId}/membro`;
+            moderadoresUrl = `http://localhost:3000/subcomunidade/${subcomunidadeId}/moderadores`;
+          }
+          
+          if (url) {
+            const [membrosRes, moderadoresRes, criadorRes] = await Promise.all([
+              axios.get(url, { headers: { Authorization: `Bearer ${token}` } }),
+              axios.get(moderadoresUrl, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })),
+              comunidadeId ? axios.get(`http://localhost:3000/criador/${comunidadeId}`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })) : Promise.resolve({ data: [] })
+            ]);
+            
+            const moderadoresIds = moderadoresRes.data.map((m: any) => m.id_utilizador);
+            const criadorId = criadorRes.data?.[0]?.id_utilizador;
+            
+            const membrosData = membrosRes.data
+              .map((m: any) => ({
+                id: m.id_utilizador || m.utilizador?.id,
+                nome: m.utilizador?.nome || m.nome,
+                email: m.utilizador?.email,
+                avatar: m.utilizador?.avatar
+              }))
+              .filter((m: any) => !moderadoresIds.includes(m.id) && m.id !== criadorId);
+            
+            setMembros(membrosData);
+          }
+        } catch (error) {
+          console.error('Erro ao carregar membros:', error);
+        } finally {
+          setLoadingMembros(false);
+        }
+      };
+      fetchMembros();
+    }
+  }, [isOpen, tipo, comunidadeId, subcomunidadeId, token, userId]);
+
   if (!isOpen) return null;
 
   const getTitulo = () => {
@@ -51,7 +108,7 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
     switch (tipo) {
       case 'comunidade': return 'Nome da Comunidade Proposta';
       case 'subcomunidade': return 'Nome da Subcomunidade Proposta';
-      case 'moderador': return 'ID do Utilizador para Moderador';
+      case 'moderador': return 'Selecione o Candidato a Moderador';
       case 'evento': return 'Nome do Evento Proposto';
       default: return 'Nome Proposto';
     }
@@ -83,7 +140,6 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
     } else if (tipo === 'subcomunidade') {
       data.comunidade_pai_id = comunidadeId;
       data.subcomunidade_proposta = nomeProposta;
-      data.subcomunidade_id = parseInt(subcomunidadeIdManual);
     } else if (tipo === 'moderador') {
       if (comunidadeId) data.comunidade_id = comunidadeId;
       if (subcomunidadeId) data.subcomunidade_id = subcomunidadeId;
@@ -94,20 +150,20 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
     }
 
     try {
-        await axios.post('http://localhost:3000/votacao/', data, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        mostrarAlerta('Votação criada com sucesso! 🐝', 'sucesso');
-        setTimeout(() => {
-          onCreated();
-          onClose();
-        }, 1500);
-      } catch (error: any) {
-        mostrarAlerta(error.response?.data?.error || 'Erro ao criar votação.', 'erro');
-      } finally {
-        setSubmitting(false);
-      }
-    };
+      await axios.post('http://localhost:3000/votacao/', data, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      mostrarAlerta('Votação criada com sucesso!', 'sucesso');
+      setTimeout(() => {
+        onCreated();
+        onClose();
+      }, 1500);
+    } catch (error: any) {
+      mostrarAlerta(error.response?.data?.error || 'Erro ao criar votação.', 'erro');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -167,14 +223,23 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
           <div>
             <label className="block text-sm font-semibold mb-1">{getLabelProposta()}</label>
             {tipo === 'moderador' ? (
-              <input
-                type="number"
-                value={candidatoId}
-                onChange={(e) => setCandidatoId(e.target.value)}
-                className="w-full p-2 rounded-lg border-2 border-[#4f3119] bg-white"
-                placeholder="ID do utilizador"
-                required
-              />
+              loadingMembros ? (
+                <div className="text-center py-2 text-sm">A carregar membros...</div>
+              ) : (
+                <select
+                  value={candidatoId}
+                  onChange={(e) => setCandidatoId(e.target.value)}
+                  className="w-full p-2 rounded-lg border-2 border-[#4f3119] bg-white"
+                  required
+                >
+                  <option value="">Selecione um membro</option>
+                  {membros.map((membro) => (
+                    <option key={membro.id} value={membro.id}>
+                      {membro.nome} ({membro.email})
+                    </option>
+                  ))}
+                </select>
+              )
             ) : (
               <input
                 type="text"
@@ -185,20 +250,6 @@ export const VotacaoCreateModal = ({ isOpen, onClose, onCreated, tipo, comunidad
               />
             )}
           </div>
-
-          {tipo === 'subcomunidade' && (
-            <div>
-              <label className="block text-sm font-semibold mb-1">ID da Subcomunidade</label>
-              <input
-                type="number"
-                value={subcomunidadeIdManual}
-                onChange={(e) => setSubcomunidadeIdManual(e.target.value)}
-                className="w-full p-2 rounded-lg border-2 border-[#4f3119] bg-white"
-                placeholder="ID para a nova subcomunidade"
-                required
-              />
-            </div>
-          )}
 
           <div className="flex gap-3 pt-4">
             <button type="button" onClick={onClose} className="flex-1 py-2 rounded-full font-semibold border-2 border-[#4f3119] text-[#4f3119]">
