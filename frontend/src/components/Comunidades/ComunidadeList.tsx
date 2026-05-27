@@ -29,7 +29,6 @@ interface AlertaState {
 //cores da página
 const YELLOW = '#FAEAA0';
 const BROWN  = '#4f3119';
-const BROWN_LITE = '#4f3119';
 
 const CARDS_POR_PAGINA = 6; //esta variável diz quantos cards tem por página
 
@@ -273,7 +272,7 @@ export const ComunidadeList = ({ onOpenComunidade }: Props) => {
 
       {/*isto aparece caso não hajam comunidades para a pesquisa*/}
       {comunidadesFiltradas.length === 0 && (
-        <p className="text-center text-sm font-semibold py-10" style={{ color: BROWN_LITE }}>
+        <p className="text-center text-sm font-semibold py-10" style={{ color: BROWN }}>
           Nenhuma comunidade encontrada para "<span style={{ color: BROWN }}>{pesquisa}</span>"
         </p>
       )}
@@ -313,7 +312,7 @@ const ComunidadeCard = ({ c, jaMembro, joining, onJuntar, onVer }: CardProps) =>
     <span className="text-xl font-bold tracking-wide" style={{ color: BROWN }}>
       {c.nome}
     </span>
-    <p className="text-sm font-semibold leading-snug flex-1" style={{ color: BROWN_LITE }}>
+    <p className="text-sm font-semibold leading-snug flex-1" style={{ color: BROWN }}>
       {c.descricao}
     </p>
     <div className="flex gap-5 mt-2">

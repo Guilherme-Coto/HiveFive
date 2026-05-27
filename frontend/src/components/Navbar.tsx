@@ -164,9 +164,8 @@ export const Navbar = ({ setView, currentView, isLoggedIn, userAvatar, onLogout 
             {/*chat de ajuda*/}
             {chatAberto && (
                 <div
-                    className="fixed bottom-22 right-6 z-50 w-80 rounded-2xl border-2 overflow-hidden flex flex-col"
-                    style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}`, maxHeight: '480px' }}
-                >
+                    className="fixed bottom-5 right-6 z-50 w-80 rounded-2xl border-2 overflow-hidden flex flex-col"
+                    style={{ background: YELLOW, borderColor: BROWN, boxShadow: `4px 4px 0px ${BROWN}`, maxHeight: '480px' }}>
                     {/**/}
                     <div
                         className="flex items-center justify-between px-4 py-3 border-b-2 font-bold text-sm"
