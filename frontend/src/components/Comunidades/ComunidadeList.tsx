@@ -200,7 +200,7 @@ export const ComunidadeList = ({ onOpenComunidade }: Props) => {
               className="w-9 h-9 rounded-full border-2 font-bold text-sm transition-all duration-150"
               style={i === pagina
                 ? { background: BROWN, color: YELLOW, borderColor: BROWN }
-                : { background: 'transparent', color: BROWN, borderColor: BROWN }
+                : { background: YELLOW, color: BROWN, borderColor: BROWN }
               }
             >
               {i + 1}

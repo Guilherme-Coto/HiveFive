@@ -6,6 +6,11 @@ interface Topico {
   nome: string;
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 //Componente com o formulário para criar uma comunidade
 export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
   const [nome, setNome] = useState("");
@@ -14,7 +19,14 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
   const [topicoId, setTopicoId] = useState(""); // Estado para o ID selecionado
   const [topicos, setTopicos] = useState<Topico[]>([]); // Lista de tópicos da API
   const [loadingDesc, setLoadingDesc] = useState(false); // estado de loading
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
 
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
   //vai buscar os tópicos à base de dados
   useEffect(() => {
     const token = localStorage.getItem("authToken");
@@ -45,10 +57,10 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
     } 
     catch (error: unknown) {
       if (axios.isAxiosError(error) && error.response) {
-        alert("Erro do Servidor: " + JSON.stringify(error.response.data));
+        mostrarAlerta("Erro do Servidor: " + JSON.stringify(error.response.data), "erro");
       } else if (error instanceof Error) {
         console.log("Erro ao configurar pedido:", error.message);
-        alert("Erro ao criar comunidade.");
+        mostrarAlerta("Erro ao criar comunidade.", "erro");
       }
     }
   };
@@ -56,7 +68,7 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
   //handler que substitui a descrição
   const handlerDescription = async () => {
     if (!nome || !topicoId) {
-      alert("Preenche o nome e seleciona um tópico antes de gerar a descrição.");
+      mostrarAlerta("Preenche o nome e seleciona um tópico antes de gerar a descrição.", "erro");
       return;
     }
 
@@ -68,7 +80,7 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
       );  
       setDescricao(res.data.descricao);
     } catch (error) {
-      alert("Erro ao gerar descrição automática.");
+      mostrarAlerta("Erro ao gerar descrição automática.", "erro");
       console.error(error);
     } finally {
       setLoadingDesc(false);
@@ -142,6 +154,17 @@ export const ComunidadeCreate = ({ onCreated }: { onCreated: () => void }) => {
             ">Criar Comunidade </button>
             </div>
     </form>
+    {/* Alerta */}
+      {alerta.tipo && (
+        <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+          <div className={`px-6 py-4 rounded-2xl border-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] font-black flex items-center gap-3 transition-all ${
+            alerta.tipo === 'sucesso' ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]' : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+          }`}>
+            <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+            {alerta.mensagem}
+          </div>
+        </div>
+      )}
     </div>
     </div>
   );

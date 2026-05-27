@@ -339,6 +339,17 @@ export const ComunidadePage = ({ comunidadeId, onVoltar, onOpenSubComunidade, se
           comunidadeNome={comunidade.nome}
         />
       )}
+      {/* Alerta */}
+      {alerta.tipo && (
+        <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+          <div className={`px-6 py-4 rounded-2xl border-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] font-black flex items-center gap-3 transition-all ${
+            alerta.tipo === 'sucesso' ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]' : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+          }`}>
+            <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+            {alerta.mensagem}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

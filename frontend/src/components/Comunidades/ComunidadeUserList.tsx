@@ -22,6 +22,11 @@ interface Props {
   onOpenComunidade: (id: number) => void;
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 //Componente que lista as comunidades
 export const ComunidadeUserList = ({ onOpenComunidade }: Props) => {
   const [comunidades, setComunidades] = useState<Comunidade[]>([]);

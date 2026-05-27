@@ -17,11 +17,23 @@ interface Votacao {
   };
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 export const VotacaoList = () => {
   const [votacao, setVotacao] = useState<Votacao[]>([]);
   const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null); // Estado para feedback de clique
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
 
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
   const fetchVotacoes = useCallback(() => {
     setLoading(true);
     const token = localStorage.getItem("authToken");
@@ -47,12 +59,11 @@ export const VotacaoList = () => {
       await axios.post(`http://localhost:3000/votacao/${votacaoId}/votar`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      
-      alert("Voto registado com sucesso!");
+      mostrarAlerta("Voto registado com sucesso!", "sucesso");
       fetchVotacoes();
     } catch (error) {
       console.error('Erro ao votar:', error);
-      alert("Erro ao processar o seu voto.");
+      mostrarAlerta("Erro ao processar o seu voto.", "erro");
     } finally {
       setVotingId(null);
     }
@@ -88,6 +99,17 @@ export const VotacaoList = () => {
             </button>
         </div>
         ))}
+        {/* Alerta */}
+          {alerta.tipo && (
+            <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+              <div className={`px-6 py-4 rounded-2xl border-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] font-black flex items-center gap-3 transition-all ${
+                alerta.tipo === 'sucesso' ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]' : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+              }`}>
+                <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+                {alerta.mensagem}
+              </div>
+            </div>
+          )}
     </div>
   );    
 }
