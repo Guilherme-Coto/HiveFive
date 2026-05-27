@@ -35,7 +35,7 @@ const BROWN_LITE = '#4f3119';
 const CARDS_POR_PAGINA = 6; //esta variável diz quantos cards tem por página
 
 //Componente que lista as comunidades
-export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) => {
+export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade, onVoltar }: Props) => {
   const [subcomunidades, setSubComunidade] = useState<SubComunidade[]>([]);
   const [subcomunidadeUser, setSubComunidadeUser] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
@@ -130,9 +130,21 @@ export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) 
   );
 
   return (
-    <div className="w-full min-h-screen imagem-bgcolmeia px-20 py-10 text-[#4f3119]">
-      {/*barra de pesquisa*/}
-      <div className="relative w-full max-w-md mx-auto mb-20">
+      <div className="w-full min-h-screen imagem-bgcolmeia px-20 py-10 text-[#4f3119]">
+        
+        {/* Botão voltar */}
+        <div className="mb-6">
+          <button
+            onClick={onVoltar}
+            className="flex items-center gap-2 text-sm font-bold rounded-full px-4 py-2 border-2 transition-all duration-150 hover:-translate-x-1"
+            style={{ borderColor: BROWN, color: BROWN, background: YELLOW }}
+          >
+            Voltar
+          </button>
+        </div>
+
+        {/* barra de pesquisa */}
+        <div className="relative w-full max-w-md mx-auto mb-20">
         <span className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-base" style={{ color: BROWN_LITE }}>
         </span>
         <input

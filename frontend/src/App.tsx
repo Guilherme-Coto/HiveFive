@@ -165,7 +165,7 @@ function AppContent() {
                 setSubComunidadeId(id);
                 setView('subcomunidade_open')
               }}
-              onVoltar={() => setView('comunidade_list')}
+              onVoltar={() => setView('comunidade_open')}
             />
           )}
 
