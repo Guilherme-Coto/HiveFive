@@ -1,3 +1,32 @@
+Repositório:
+
+A internet está cheia de conteúdo, de certa forma, descontrolado e sem restrições e limitações, o que pode ser bom no sentido de liberdade de expressão mas pode tomar caminhos bastante perigosos. O nosso foco será controlar essa exposição de conteúdo, criando comunidades seguras e moderadas.
+As comunidades têm um papel importante na vida de muitas pessoas. É um ambiente onde se conhece pessoas com interesses e paixões semelhantes, o que provoca um sentimento de pertença e validação que todos nós buscamos ter. 
+Esse sentimento pode ser canalizado para fins positivos, como iniciativas de voluntariado, partilha de conhecimento ou ativismo em torno de causas comuns. 
+No entanto, também existe um lado negativo, em que podem surgir relações parassociais excessivas em torno de determinados temas ou figuras públicas, podendo levar à organização de comportamentos hostis, ataques ou ações destrutivas. 
+Esse tipo de dinâmica não é algo que pretendemos incentivar. Dentro das comunidades teremos moderadores que controlam essa vertente. 
+Comunidades privadas não irão existir uma vez que seriam mais difíceis de controlar e moderar, o facto de não existir chats privados também servirá para proteger os utilizadores. 
+O foco estará nas comunidades e nas relações construídas em grupo: partilhar descobertas, dar dicas, discutir temas e aprender em conjunto. Ainda assim, poderá existir a possibilidade de participação anónima em determinadas situações, permitindo que alguém partilhe algo sem receio, vergonha ou sem querer associar diretamente essa publicação ao seu perfil.
+
+
+Contribuições do projeto:
+
+Cada um tratou do backend e frontend de cada um dos seus recursos. Houve alturas que foi necessários
+duas pessoas mexerem no mesmo ficheiro porque os recursos dependiam um do outro.
+
+Diogo Correia - 64123 | 25%
+Recursos feitos: Publicações, Likes, Comentários, Salvo, Tratamento de erros no backend
+
+Guilherme Côto - 64133 | 25%
+Recursos feitos: Tópicos, Comunidades, Sub-Comunidades, Eventos e API do Gemini
+
+Marta Afonso - 64156 | 25%
+Recursos feitos: Utilizador, criador, moderador, sistema de autenticação e autorização, testes
+
+Tiago Almeida - 64134 | 25%
+Recursos feitos: Votações, Denúncias, Notificações e produtos(api)
+
+
 Passos para correr os ficheiros
 
 1.
