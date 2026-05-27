@@ -80,7 +80,7 @@ export const SubcomunidadeCreate = ({
     <div className="flex justify-center items-center min-h-screen py-10 px-4">
       <div className="bg-[#f7e9a1] w-full max-w-2xl py-8 px-8 shadow-lg rounded-2xl border-2 border-[#4f3119]">
         <h3 className="text-2xl font-bold titulo text-center mb-6" style={{ color: '#cf391f' }}>
-          {comunidadePaiNome ? `Nova Subcomunidade em ${comunidadePaiNome}` : 'Nova Subcomunidade'}
+          Nova Subcomunidade
         </h3>
         
         <form onSubmit={handleSubmit} className="space-y-5">
