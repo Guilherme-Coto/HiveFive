@@ -18,7 +18,6 @@ import { motion } from "framer-motion";
 
 import { NotificacaoList } from './components/Notificacoes/NotificacaoList';
 import { DenunciaList } from './components/Denuncias/DenunciaList';
-import { DenunciasRecebidas } from './components/Denuncias/DenunciasRecebidas';
 import { ProdutoList } from './components/Produtos/ProdutoList';
 import { VotacaoList } from './components/Votacoes/VotacaoList';
 
