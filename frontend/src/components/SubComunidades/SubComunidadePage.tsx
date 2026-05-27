@@ -46,6 +46,8 @@ type tabLateral = 'info' | 'membros' | 'eventos';
 export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: Props) => {
   const [subcomunidade, setSubComunidade] = useState<SubComunidade>();
   const [membros, setMembros] = useState<Membro[] | []>([]);
+  const [criadorId, setCriadorId] = useState<number | null>(null);
+  const [moderadoresIds, setModeradoresIds] = useState<number[]>([]);
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [loading, setLoading] = useState(true);
   const [tabLateral, setTabLateral] = useState<tabLateral>('info'); 
@@ -72,7 +74,7 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
 
     try {
       setLoading(true);
-      const [subcomunidade_atual, membros, eventos] = await Promise.all([
+      const [subcomunidade_atual, membros, eventos, criador, moderadores] = await Promise.all([
         axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
@@ -81,10 +83,30 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
         }),
         axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}/evento`, {
           headers: { Authorization: `Bearer ${token}` }
-        })
+        }),
+        axios.get(`http://localhost:3000/criador/${subComunidadeId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+        }),
+        axios.get(`http://localhost:3000/subcomunidade/${subComunidadeId}/moderadores`, {
+            headers: { Authorization: `Bearer ${token}`}
+            }),
       ]);
       setSubComunidade(subcomunidade_atual.data);
-      setMembros(membros.data.map((m: any) => m.utilizador));
+      setMembros(membros.data.map((m: any) => ({
+          id: m.id_utilizador || m.user?.id_utilizador || m.utilizador?.id, // Garante que apanha o ID correto
+          nome: m.utilizador.nome,
+          email: m.utilizador.email,
+          avatar: m.utilizador.avatar
+        })));
+      if (criador.data && criador.data.length > 0) {
+        setCriadorId(criador.data[0].id_utilizador);
+        }
+      if (moderadores && moderadores.data && moderadores.data.length > 0) {
+        const ids = moderadores.data.map((mod: any) => mod.id_utilizador);
+        setModeradoresIds(ids);
+      } else {
+        setModeradoresIds([]);
+      }
       setEventos(eventos.data);
     } catch (error) {
       console.error("Erro ao carregar a subcomunidade: ", error);
@@ -234,12 +256,21 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
                     Sem membros ainda.
                   </p>
                 )}
-                {membros.map(m => (
-                  <div key={m.id} className="flex items-center gap-3 py-2 border-b last:border-0" style={{ borderColor: `${BROWN}22` }}>
-                    <div
-                      className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
-                      style={{ borderColor: BROWN, background: YELLOW_2 }}>
-                      {m.avatar ? (
+                {membros.map(m => {
+                  const isCriador = m.id === criadorId;
+                  const isModerador = moderadoresIds.includes(m.id);
+
+                  return (
+                    <div key={m.id} onClick={() => {
+                          setPerfilUtilizadorId({ id: m.id, nome: m.nome, avatar: m.avatar });
+                          setView('perfil_membro');
+                        }}
+                      className="flex items-center gap-3 py-2 border-b last:border-0 cursor-pointer hover:bg-[#4f3119]/5 px-2 rounded-lg transition-colors"
+                      style={{ borderColor: `${BROWN}22` }}
+                    ><div
+                        className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
+                        style={{ borderColor: BROWN, background: YELLOW_2 }}>
+                        {m.avatar ? (
                             <img
                               src={`http://localhost:3000${m.avatar.startsWith('/') ? '' : '/'}${m.avatar}`}
                               alt={m.nome}
@@ -254,10 +285,35 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
                               {m.nome.charAt(0).toUpperCase()}
                             </span>
                           )}
+                      </div>
+
+                      {/* Contentor para alinhar o nome e o ícone na mesma linha */}
+                      <div className="flex items-center gap-1.5 min-w-0 justify-between w-full">
+                        <span className="text-sm font-semibold truncate w-full" style={{ color: BROWN }}>
+                          {m.nome}
+                        </span>
+
+                        {isCriador && (
+                          <img
+                              src="../../apicultor.png"
+                              alt="Criador"
+                              title="Criador da Comunidade"
+                              className="w-6 h-6 shrink-0  ml-auto"
+                            />
+                        )}
+                        {isModerador && (
+                          <img
+                              src="../../coroa.png"
+                              alt="Moderador"
+                              title="Moderador da Comunidade"
+                              className="w-6 h-6 shrink-0  ml-auto"
+                            />
+                        )}
+                      </div>
                     </div>
-                    <span className="text-sm font-semibold truncate" style={{ color: BROWN }}>{m.nome}</span>
-                  </div>
-                ))}
+                  );
+                })}
+
               </>
             )}
 

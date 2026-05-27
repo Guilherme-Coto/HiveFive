@@ -45,7 +45,6 @@ export const createSubComunidade = async (nome: string, descricao: string, regra
 
     //vai buscar a comunidade pai
     const comunidade = await Comunidade.findOne({"metadata.comunidadeId": comunidadePaiId}).lean(); 
-    const topicoInfo = (comunidade?.metadata as any)?.topico; //filtra o topico
 
     await Comunidade.create({
         metadata: {
@@ -53,10 +52,6 @@ export const createSubComunidade = async (nome: string, descricao: string, regra
             nome: nome,
             descricao: descricao,
             regras: regras,
-            topico: {
-                nome: topicoInfo?.nome,
-                id: topicoInfo?.id,
-            },
             comunidadePai: comunidadePaiId,
         },
     });
