@@ -1,14 +1,29 @@
 import { prisma } from '../lib/prisma.js';
 import { PublicacaoMongo } from '../../mongose/publicacao.js';
 
-//Serviço que retorna todos as publicações na base de dados (FEED - Mongo)
-export const findAllPublicacoes = async () => {
-    //vai buscar as publicações diretamente ao mongo ordenadas por data
-    const publicacoes = await PublicacaoMongo.find({})
-        .sort({ timestamp: -1 })
-        .lean();
 
-    return publicacoes.map(p => p.metadata); //retorna apenas os metadados
+const utilizadorSelect = {
+  id: true,
+  nome: true,
+  email: true,
+  avatar: true,
+};
+
+
+//Serviço que retorna todas as publicações na base de dados (SQL)
+export const findAllPublicacoes = async () => {
+  return await prisma.publicacao.findMany({
+    include: {
+      utilizador: {
+        select: utilizadorSelect,
+      },
+      likes: true,
+      salvos: true,
+    },
+    orderBy: {
+      id: "desc",
+    },
+  });
 };
 
 //Serviço que retorna uma determinada publicação (SQL)
@@ -16,22 +31,50 @@ export const findPublicacaoById = async (id: number) => {
     return await prisma.publicacao.findUnique({
         where: { id },
         include: {
-            utilizador: true,
+            utilizador: {
+                select: {
+                    id: true,
+                    nome: true,
+                    email: true,
+                    avatar: true,
+                },
+            },
         },
     });
 };
 
-//Serviço que retorna todas as publicações de uma determinada comunidade na base de dados (SQL)
+//Serviço que retorna todas as publicações de uma determinada comunidade
 export const findAllPublicacoesComunidadeId = async (comunidadeId: number) => {
-    return await prisma.publicacao.findMany({
-        where: { comunidadeId },
-        include: {
-            utilizador: true,
-        },
-        orderBy: {
-            id: 'desc',
-        },
-    });
+  return await prisma.publicacao.findMany({
+    where: { comunidadeId },
+    include: {
+      utilizador: {
+        select: utilizadorSelect,
+      },
+      likes: true,
+      salvos: true,
+    },
+    orderBy: {
+      id: "desc",
+    },
+  });
+};
+
+//Serviço que retorna todas as publicações de uma determinada subcomunidade
+export const findAllPublicacoesSubComunidadeId = async (subComunidadeId: number) => {
+  return await prisma.publicacao.findMany({
+    where: { subComunidadeId },
+    include: {
+      utilizador: {
+        select: utilizadorSelect,
+      },
+      likes: true,
+      salvos: true,
+    },
+    orderBy: {
+      id: "desc",
+    },
+  });
 };
 
 //Serviço que cria uma publicação na base de dados e retorna-a (SQL + Mongo)
@@ -63,7 +106,14 @@ export const createPublicacao = async (data: {
             subComunidadeId: subComunidadeId ?? undefined
         },
         include: {
-            utilizador: true,
+            utilizador: {
+                select: {
+                    id: true,
+                    nome: true,
+                    email: true,
+                    avatar: true,
+                },
+            },
         },
     });
 
@@ -98,7 +148,8 @@ export const createPublicacao = async (data: {
             utilizador: {
                 id: publicacao.utilizador.id,
                 nome: publicacao.utilizador.nome,
-                email: publicacao.utilizador.email
+                email: publicacao.utilizador.email,
+                avatar: publicacao.utilizador.avatar,
             },
             total_likes: publicacao.total_likes
         },
@@ -141,7 +192,14 @@ export const updatePublicacao = async (
             subComunidadeId
         },
         include: {
-            utilizador: true,
+            utilizador: {
+                select: {
+                    id: true,
+                    nome: true,
+                    email: true,
+                    avatar: true,
+                },
+            },
         },
     });
 
@@ -156,7 +214,8 @@ export const updatePublicacao = async (
                 "metadata.utilizador": {
                     id: publicacao.utilizador.id,
                     nome: publicacao.utilizador.nome,
-                    email: publicacao.utilizador.email
+                    email: publicacao.utilizador.email,
+                    avatar: publicacao.utilizador.avatar,
                 },
                 "timestamp": new Date()
             }
@@ -173,7 +232,14 @@ export const deletePublicacao = async (id: number) => {
     const publicacao = await prisma.publicacao.delete({
         where: { id },
         include: {
-            utilizador: true,
+            utilizador: {
+                select: {
+                    id: true,
+                    nome: true,
+                    email: true,
+                    avatar: true,
+                },
+            },
         },
     });
 
@@ -190,20 +256,17 @@ export const findComentariosByPublicacao = async (publicacaoId: number) => {
     return await prisma.comentario.findMany({
         where: { publicacaoId },
         include: {
-            utilizador: true,
+            utilizador: {
+                select: {
+                    id: true,
+                    nome: true,
+                    email: true,
+                    avatar: true,
+                },
+            },
+        },
+        orderBy: {
+            id: "asc",
         },
     });
-};
-
-//Serviço que retorna todas as publicações de uma determinada subcomunidade
-export const findAllPublicacoesSubComunidadeId = async (subComunidadeId: number) => {
-  return await prisma.publicacao.findMany({
-    where: { subComunidadeId },
-    include: {
-      utilizador: true,
-    },
-    orderBy: {
-      id: "desc",
-    },
-  });
 };

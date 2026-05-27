@@ -372,7 +372,13 @@ export const getPublicacaoComunidadeIdController = async (req: Request,res: Resp
 
     const publicacoes = await publicacao_service.findAllPublicacoesComunidadeId(comunidadeId);
 
-    return res.status(200).json(publicacoes);
+    const publicacoesComEstado = publicacoes.map((p) => ({
+    ...p,
+    likedByMe: p.likes.some((like) => like.utilizadorId === req.user!.id),
+    savedByMe: p.salvos.some((salvo) => salvo.utilizadorId === req.user!.id),
+    }));
+
+    return res.status(200).json(publicacoesComEstado);
 
   } catch (error) {
     console.error(error);
@@ -403,7 +409,13 @@ export const getPublicacaoSubComunidadeIdController = async (req: Request,res: R
 
     const publicacoes = await publicacao_service.findAllPublicacoesSubComunidadeId(subComunidadeId);
 
-    return res.status(200).json(publicacoes);
+    const publicacoesComEstado = publicacoes.map((p: any) => ({
+    ...p,
+    likedByMe: p.likes.some((like) => like.utilizadorId === req.user!.id),
+    savedByMe: p.salvos.some((salvo) => salvo.utilizadorId === req.user!.id),
+    }));
+
+    return res.status(200).json(publicacoesComEstado);
   } catch (error) {
     console.error(error);
 

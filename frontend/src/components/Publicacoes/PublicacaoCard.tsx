@@ -11,11 +11,15 @@ export interface Publicacao {
   utilizadorId: number;
   comunidadeId?: number;
   subComunidadeId?: number;
+  likedByMe?: boolean;
+  savedByMe?: boolean;
   utilizador?: {
     id: number;
     nome?: string;
     username?: string;
     email?: string;
+    avatar?: string;
+
   };
 }
 
@@ -28,6 +32,7 @@ interface Comentario {
     id: number;
     nome?: string;
     username?: string;
+    avatar?: string;
   };
 }
 
@@ -69,8 +74,8 @@ export const PublicacaoCard = ({
   const [loadingComentarios, setLoadingComentarios] = useState(false);
 
   const [totalLikes, setTotalLikes] = useState(publicacao.total_likes ?? 0);
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [liked, setLiked] = useState(publicacao.likedByMe ?? false);
+  const [saved, setSaved] = useState(publicacao.savedByMe ?? false);
 
   const [mostrarComentario, setMostrarComentario] = useState(false);
   const [mostrarComentarios, setMostrarComentarios] = useState(false);
@@ -155,6 +160,15 @@ export const PublicacaoCard = ({
     if (midia.startsWith("uploads")) return `http://localhost:3000/${midia}`;
 
     return `http://localhost:3000/${midia}`;
+  };
+
+  const getAvatarUrl = (avatar?: string) => {
+    if (!avatar) return "";
+
+    if (avatar.startsWith("http")) return avatar;
+    if (avatar.startsWith("/uploads")) return `http://localhost:3000${avatar}`;
+
+    return `http://localhost:3000/${avatar}`;
   };
 
   const carregarComentarios = async () => {
@@ -461,8 +475,16 @@ export const PublicacaoCard = ({
   return (
     <div className="rounded-2xl border-2 p-5 bg-[#FAEAA0] border-[#3B1F0E] shadow-[4px_4px_0px_#3B1F0E]">
       <div className="mb-3 flex items-center gap-2">
-        <div className="w-9 h-9 rounded-full bg-[#3B1F0E] text-[#FAEAA0] flex items-center justify-center font-bold">
-          {publicacao.tipo === "anonimo" ? "?" : primeiraLetra}
+        <div className="w-10 h-10 rounded-full bg-[#3B1F0E] text-[#FAEAA0] flex items-center justify-center font-bold overflow-hidden border-2 border-[#3B1F0E]">
+          {publicacao.tipo !== "anonimo" && publicacao.utilizador?.avatar ? (
+            <img
+              src={getAvatarUrl(publicacao.utilizador.avatar)}
+              alt={nome}
+              className="w-full h-full object-cover rounded-full"
+            />
+          ) : (
+            <span>{publicacao.tipo === "anonimo" ? "?" : primeiraLetra}</span>
+          )}
         </div>
 
         <div>
@@ -673,66 +695,88 @@ export const PublicacaoCard = ({
                   c.utilizador?.username ||
                   `Utilizador ${c.utilizadorId}`;
 
-                const souAutorComentario = utilizadorAtualId === c.utilizadorId;
+                const souAutorComentario =
+                  utilizadorAtualId === c.utilizadorId;
 
                 return (
                   <div
                     key={c.id}
                     className="rounded-xl border border-[#3B1F0E] bg-[#FAEAA0] p-3"
                   >
-                    <p className="font-bold text-[#3B1F0E]">
-                      {nomeComentario}
-                    </p>
-
-                    {comentarioEditandoId === c.id ? (
-                      <div className="flex flex-col gap-2 mt-2">
-                        <textarea
-                          value={comentarioEditado}
-                          onChange={(e) =>
-                            setComentarioEditado(e.target.value)
-                          }
-                          className="rounded-xl border-2 border-[#3B1F0E] p-2 bg-white/70 outline-none min-h-16"
-                        />
-
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => guardarEdicaoComentario(c)}
-                            className="rounded-full px-3 py-1 border-2 border-[#3B1F0E] bg-[#3B1F0E] text-[#FAEAA0] font-bold text-sm"
-                          >
-                            Guardar
-                          </button>
-
-                          <button
-                            onClick={cancelarEdicaoComentario}
-                            className="rounded-full px-3 py-1 border-2 border-[#3B1F0E] bg-[#FAEAA0] text-[#3B1F0E] font-bold text-sm"
-                          >
-                            Cancelar
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <p className="text-[#3B1F0E]">{c.comentario}</p>
-
-                        {souAutorComentario && (
-                          <div className="flex gap-3 mt-2">
-                            <button
-                              onClick={() => iniciarEdicaoComentario(c)}
-                              className="text-sm font-bold text-blue-700"
-                            >
-                              Editar comentário
-                            </button>
-
-                            <button
-                              onClick={() => setPopup({ visivel: true, tipo: 'comentario', id: c.id })}
-                              className="text-sm font-bold text-red-700"
-                            >
-                              Apagar comentário
-                            </button>
-                          </div>
+                    <div className="flex items-start gap-3">
+                      
+                      <div className="w-9 h-9 rounded-full bg-[#3B1F0E] text-[#FAEAA0] flex items-center justify-center font-bold overflow-hidden border-2 border-[#3B1F0E] shrink-0">
+                        {c.utilizador?.avatar ? (
+                          <img
+                            src={getAvatarUrl(c.utilizador.avatar)}
+                            alt={nomeComentario}
+                            className="w-full h-full object-cover rounded-full"
+                          />
+                        ) : (
+                          <span>
+                            {nomeComentario.charAt(0).toUpperCase()}
+                          </span>
                         )}
-                      </>
-                    )}
+                      </div>
+
+                      <div className="flex-1">
+                        <p className="font-bold text-[#3B1F0E]">
+                          {nomeComentario}
+                        </p>
+
+                        {comentarioEditandoId === c.id ? (
+                          <div className="flex flex-col gap-2 mt-2">
+                            <textarea
+                              value={comentarioEditado}
+                              onChange={(e) =>
+                                setComentarioEditado(e.target.value)
+                              }
+                              className="rounded-xl border-2 border-[#3B1F0E] p-2 bg-white/70 outline-none min-h-16"
+                            />
+
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => guardarEdicaoComentario(c)}
+                                className="rounded-full px-3 py-1 border-2 border-[#3B1F0E] bg-[#3B1F0E] text-[#FAEAA0] font-bold text-sm"
+                              >
+                                Guardar
+                              </button>
+
+                              <button
+                                onClick={cancelarEdicaoComentario}
+                                className="rounded-full px-3 py-1 border-2 border-[#3B1F0E] bg-[#FAEAA0] text-[#3B1F0E] font-bold text-sm"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="text-[#3B1F0E] mt-1">
+                              {c.comentario}
+                            </p>
+
+                            {souAutorComentario && (
+                              <div className="flex gap-3 mt-2">
+                                <button
+                                  onClick={() => iniciarEdicaoComentario(c)}
+                                  className="text-sm font-bold text-blue-700"
+                                >
+                                  Editar comentário
+                                </button>
+
+                                <button
+                                  onClick={() => apagarComentario(c.id)}
+                                  className="text-sm font-bold text-red-700"
+                                >
+                                  Apagar comentário
+                                </button>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 );
               })}
