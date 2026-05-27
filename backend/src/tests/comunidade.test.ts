@@ -79,4 +79,13 @@ describe('API de Comunidades (CRUD Completo)', () => {
    }
     expect(res.status).toBe(200); //
   });
+  it('DELETE: Deve remover o utilizador criado', async () => {
+    const res = await request(app)
+      .delete(`/utilizador/${novoUtilizadorId}`)
+      .set('Authorization', `Bearer ${token}`);
+    if (res.status !== 200) {
+        console.log("DETALHE DO ERRO DELETE USER:", res.body);
+    }
+    expect(res.status).toBe(200);
+  });
 });

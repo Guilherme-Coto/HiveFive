@@ -55,16 +55,20 @@ para testar o nosso projeto. Basta correr o comando:
 
 npx tsx src/iniciar_bd.ts
 
-4. Correr o servidor
+4. Correr testes
+No backend fazer:
+npm run test
+
+5. Correr o servidor
 Da raiz do projeto:
 
 cd backend
-npx tsx watch src/server.ts 
+npx tsx watch src/server.ts
 
-5. Aceder ao Swagger
+6. Aceder ao Swagger
 http://localhost:3000/api-docs
 
-6. Aceder ao Frontend
+7. Aceder ao Frontend
 Da raiz do projeto:
 
 cd frontend 

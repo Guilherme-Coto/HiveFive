@@ -32,6 +32,11 @@ interface Evento {
   status: string;
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
 const YELLOW   = '#FAEAA0';
 const BROWN    = '#4f3119';
 const YELLOW_2 = '#F5D96B';
@@ -48,7 +53,14 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
   const [mostrarModalModerador, setMostrarModalModerador] = useState(false);
   const [mostrarFormPublicacao, setMostrarFormPublicacao] = useState(false);
   const [refreshPublicacoes, setRefreshPublicacoes] = useState(0);
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
 
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
   const { userId } = useAuth();
 
   console.log("ID da subcomunidade", subComunidadeId);
@@ -71,13 +83,12 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
           headers: { Authorization: `Bearer ${token}` }
         })
       ]);
-
       setSubComunidade(subcomunidade_atual.data);
       setMembros(membros.data.map((m: any) => m.utilizador));
       setEventos(eventos.data);
     } catch (error) {
       console.error("Erro ao carregar a subcomunidade: ", error);
-      alert("Erro ao carregar a subcomunidade");
+      mostrarAlerta("Erro ao carregar a subcomunidade", "erro");
     } finally {
       setLoading(false);
     }
@@ -228,10 +239,21 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
                     <div
                       className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 overflow-hidden"
                       style={{ borderColor: BROWN, background: YELLOW_2 }}>
-                      {m.avatar
-                        ? <img src={`http://localhost:3000/${m.avatar}`} alt={m.nome} className="w-full h-full object-cover" />
-                        : <span className="text-xs font-bold" style={{ color: BROWN }}>{m.nome.charAt(0).toUpperCase()}</span>
-                      }
+                      {m.avatar ? (
+                            <img
+                              src={`http://localhost:3000${m.avatar.startsWith('/') ? '' : '/'}${m.avatar}`}
+                              alt={m.nome}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                e.currentTarget.parentElement?.querySelector('span')?.classList.remove('hidden');
+                              }}
+                            />
+                          ) : (
+                            <span className="text-xs font-bold" style={{ color: BROWN }}>
+                              {m.nome.charAt(0).toUpperCase()}
+                            </span>
+                          )}
                     </div>
                     <span className="text-sm font-semibold truncate" style={{ color: BROWN }}>{m.nome}</span>
                   </div>
@@ -286,6 +308,17 @@ export const SubComunidadePage = ({ subComunidadeId, onVoltar, onOpenEvento }: P
           tipo="moderador"
           subcomunidadeId={subComunidadeId}
         />
+      )}
+      {/* Alerta */}
+      {alerta.tipo && (
+        <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+          <div className={`px-6 py-4 rounded-2xl border-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] font-black flex items-center gap-3 transition-all ${
+            alerta.tipo === 'sucesso' ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]' : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+          }`}>
+            <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+            {alerta.mensagem}
+          </div>
+        </div>
       )}
     </div>
   );

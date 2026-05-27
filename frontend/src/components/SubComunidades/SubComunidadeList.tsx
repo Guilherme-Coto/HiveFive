@@ -16,6 +16,17 @@ interface Props {
   onOpenSubComunidade: (id: number) => void;
 }
 
+interface AlertaState {
+  mensagem: string;
+  tipo: 'sucesso' | 'erro' | null;
+}
+
+interface PopupState {
+  visivel: boolean;
+  id: number | null;
+  nome: string;
+}
+
 //cores da página
 const YELLOW = '#FAEAA0';
 const BROWN  = '#4f3119';
@@ -31,6 +42,15 @@ export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) 
   const [joining, setJoining] = useState<number | null>(null);
   const [pesquisa, setPesquisa] = useState(''); // valor da barra de pesquisa
   const [pagina, setPagina] = useState(0); // página atual
+  const [popup, setPopup] = useState<PopupState>({ visivel: false, id: null, nome: '' });
+  const [alerta, setAlerta] = useState<AlertaState>({ mensagem: '', tipo: null });
+
+  const mostrarAlerta = (mensagem: string, tipo: 'sucesso' | 'erro') => {
+    setAlerta({ mensagem, tipo });
+    setTimeout(() => {
+      setAlerta({ mensagem: '', tipo: null });
+    }, 3000);
+  };
 
   const { userId } = useAuth();
 
@@ -54,7 +74,8 @@ export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) 
         setSubComunidadeUser(subcomunidadeUser.data.map((s: SubComunidade) => s.comunidadeId)); //vai buscar as sub-comunidades
       }
     } catch (error) {
-      console.error('Erro ao carregar comunidades:', error);
+      console.error('Erro ao carregar sub-comunidades:', error);
+      mostrarAlerta("Erro ao carregar sub-comunidade.", "erro");
     } finally {
       setLoading(false);
     }
@@ -71,16 +92,20 @@ export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) 
       { headers: { Authorization: `Bearer ${token}` } }
     )
     .then(() => {
-      alert('Entraste na comunidade!');
+      mostrarAlerta("Entraste na sub-comunidade!", "sucesso");
       setJoining(null);
       fetchSubComunidades();
     })
     .catch(error => {
-      console.error('Erro ao entrar na comunidade:', error);
-      alert('Erro ao entrar na comunidade.');
+      console.error('Erro ao entrar na sub-comunidade:', error);
+      mostrarAlerta("Erro ao entrar na sub-comunidade.", "erro");
       setJoining(null);
     });
   }, [userId]);
+  const confirmarJuntar = () => {
+    if (popup.id !== null) handleJuntar(popup.id);
+    setPopup({ visivel: false, id: null, nome: '' });
+  };
 
   useEffect(() => { fetchSubComunidades(); }, [fetchSubComunidades]);
   useEffect(() => { setPagina(0); }, [pesquisa]);
@@ -132,7 +157,7 @@ export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) 
             s={c}
             jaMembro={subcomunidadeUser.includes(c.comunidadeId)}
             joining={joining}
-            onJuntar={handleJuntar}
+            onJuntar={() => setPopup({ visivel: true, id: c.comunidadeId, nome: c.nome })}
             onVer={onOpenSubComunidade}
           />
         ))}
@@ -179,6 +204,57 @@ export const SubComunidadeList = ({ comunidadeId, onOpenSubComunidade }: Props) 
         <p className="text-center text-sm font-semibold py-10" style={{ color: BROWN_LITE }}>
           Nenhuma comunidade encontrada para "<span style={{ color: BROWN }}>{pesquisa}</span>"
         </p>
+      )}
+      {popup.visivel && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn">
+        <div className="bg-[#f7e9a1] border-4 border-[#4f3119] p-0 rounded-[24px] max-w-md w-full mx-4  overflow-hidden transform scale-100 transition-all">
+
+          {/* Cabeçalho do Popup */}
+          <div className="bg-[#f8bc45] border-b-4 border-[#4f3119] py-3 text-center">
+            <h3 className="font-climate text-lg md:text-xl tracking-tight text-[#4f3119] uppercase">
+              Queres Entrar?
+            </h3>
+          </div>
+
+            {/* Corpo do Popup */}
+          <div className="p-4 text-center">
+            <p className="texto md:text-lg font-medium leading-relaxed">
+              Desejas juntar-te à colmeia
+              <span className="block mt-2 font-bold text-xl text-[#cf391f]">
+                {popup.nome}
+              </span>
+            </p>
+          </div>
+
+          {/* Botões */}
+          <div className="p-4  flex justify-center gap-4">
+            <button
+              onClick={() => setPopup({ visivel: false, tipo: null, id: null, nome: '' })}
+              className="px-6 py-2.5 texto font-bold text-[#4f3119] bg-[#f7e9a1] border-4 border-[#4f3119] rounded-full hover:bg-[#cf391f] hover:border-[#cf391f] hover:text-[#f7e9a1] transition-all duration-150 active:scale-95"
+            >
+              Não
+            </button>
+            <button
+              onClick={confirmarJuntar}
+              className="px-6 py-2.5 texto font-bold text-[#4f3119] bg-[#f7e9a1] border-4 border-[#4f3119] rounded-full hover:bg-[#53802c] hover:border-[#53802c] hover:text-[#f7e9a1] transition-all duration-150 active:scale-95"
+            >
+              SIM
+            </button>
+          </div>
+
+        </div>
+      </div>
+    )}
+      {/* Alerta */}
+      {alerta.tipo && (
+        <div className="fixed bottom-5 right-5 z-50 animate-slideUp">
+          <div className={`px-6 py-4 rounded-2xl border-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] font-black flex items-center gap-3 transition-all ${
+            alerta.tipo === 'sucesso' ? 'bg-[#f7e9a1] border-[#4f3119] text-[#4f3119]' : 'bg-[#f7e9a1] border-[#cf391f] text-[#cf391f]'
+          }`}>
+            <span className="text-xl">{alerta.tipo === 'sucesso' ? '🐝' : '🐓'}</span>
+            {alerta.mensagem}
+          </div>
+        </div>
       )}
     </div>
   );
